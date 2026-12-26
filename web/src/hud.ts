@@ -103,7 +103,11 @@ export class TouchHud {
       event.stopPropagation();
       btn.classList.add("active");
       btn.setPointerCapture(event.pointerId);
-      if (id === "fire") this.input.firePressed = true;
+      if (id === "fire") {
+        this.input.firePressed = true;
+        this.input.fireHeld = true;
+      }
+      if (id === "fireMode") this.input.fireModePressed = true;
       if (id === "ads") {
         this.adsToggle = !this.adsToggle;
         this.input.adsHeld = this.adsToggle;
@@ -127,6 +131,7 @@ export class TouchHud {
       btn.classList.remove("active");
       if (id === "leanL") this.input.leanLeft = false;
       if (id === "leanR") this.input.leanRight = false;
+      if (id === "fire") this.input.fireHeld = false;
     };
     btn.addEventListener("pointerdown", down);
     btn.addEventListener("pointerup", up);

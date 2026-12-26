@@ -76,6 +76,7 @@ namespace ExtractionZero.Player
         public bool IsSliding => _sliding;
         public bool IsVaulting => _vaulting;
         public bool AdsHeld { get; set; }
+        public bool FireHeld { get; set; }
         public Vector2 MoveInput { get; set; }
         public bool SprintHeld { get; set; }
         public bool JumpPressed { get; set; }

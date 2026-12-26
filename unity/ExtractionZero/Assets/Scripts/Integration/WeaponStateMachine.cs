@@ -7,17 +7,23 @@ namespace ExtractionZero.Integration
     public enum WeaponRuntimeState
     {
         Idle,
-        Fire,
-        Reload,
-        Inspect
+        Firing,
+        TacticalReload,
+        EmptyReload,
+        Inspecting,
+        Switching,
+        Sprinting
+    }
+
+    public enum FireMode
+    {
+        Semi,
+        Auto
     }
 
     /// <summary>
-    /// EXTRACTION ZERO weapon state machine.
-    /// Pattern source: Unity FPS Sample ability states (Idle/Fire/Reload) and
-    /// Unity-FPS-Foundation gun trigger/reload/aim behaviours. This adapter does not
-    /// replace Phase 1 movement or the 3P-to-1P ADS/Inspect camera.
-    /// Magazine, reload, and inspect timings come from shared/data/weapons.json.
+    /// EXTRACTION ZERO M4A1 state machine driven by shared/data/weapons.json.
+    /// Does not replace Phase 1 movement or the 3P-to-1P ADS/Inspect camera.
     /// </summary>
     public sealed class WeaponStateMachine : MonoBehaviour
     {
@@ -25,15 +31,29 @@ namespace ExtractionZero.Integration
         [SerializeField] CameraPerspectiveController cameraController;
 
         WeaponRuntimeState _state = WeaponRuntimeState.Idle;
+        FireMode _fireMode = FireMode.Auto;
         float _stateTimer;
+        float _cooldown;
         int _magazine = 30;
+        int _chambered = 1;
         int _reserve = 90;
+        float _durability = 100f;
+        bool _semiLatch;
         WeaponDefinition _weapon;
+        AmmoDefinition _ammo;
 
         public WeaponRuntimeState State => _state;
+        public FireMode Mode => _fireMode;
         public int Magazine => _magazine;
+        public int Chambered => _chambered;
         public int Reserve => _reserve;
+        public float Durability => _durability;
         public WeaponDefinition Weapon => _weapon;
+        public AmmoDefinition Ammo => _ammo;
+        public bool IsInspecting => _state == WeaponRuntimeState.Inspecting;
+        public event System.Action ShotFired;
+        public event System.Action DryFired;
+        public event System.Action<bool> ReloadStarted;
 
         void Awake()
         {
@@ -47,6 +67,10 @@ namespace ExtractionZero.Integration
             cameraController = camera;
             if (movement != null) movement.WeaponHookFired += OnWeaponHook;
             ApplyWeaponData();
+            if (cameraController != null && _weapon != null)
+            {
+                cameraController.ConfigureWeaponFeel(_weapon.adsFov, _weapon.recoilRecoveryRate);
+            }
         }
 
         void OnDestroy()
@@ -56,52 +80,176 @@ namespace ExtractionZero.Integration
 
         void Update()
         {
-            if (_stateTimer <= 0f) return;
-            _stateTimer -= Time.deltaTime;
-            if (_stateTimer > 0f) return;
-
-            if (_state == WeaponRuntimeState.Reload)
+            float dt = Mathf.Min(0.25f, Time.deltaTime);
+            _cooldown = Mathf.Max(0f, _cooldown - dt);
+            if (_stateTimer > 0f)
             {
-                int capacity = MagCapacity();
-                int need = capacity - _magazine;
-                int take = Mathf.Min(need, _reserve);
-                _magazine += take;
-                _reserve -= take;
+                _stateTimer -= dt;
+                if (_stateTimer <= 0f) FinishTimedState();
             }
-            _state = WeaponRuntimeState.Idle;
+
+            bool sprinting = movement != null && movement.IsSprinting;
+            bool ads = movement != null && movement.AdsHeld;
+            bool fireHeld = movement != null && movement.FireHeld;
+
+            if (sprinting)
+            {
+                InterruptInspect();
+                if (_state == WeaponRuntimeState.Idle || _state == WeaponRuntimeState.Firing || _state == WeaponRuntimeState.Sprinting)
+                {
+                    _state = WeaponRuntimeState.Sprinting;
+                }
+                _semiLatch = false;
+                return;
+            }
+            if (_state == WeaponRuntimeState.Sprinting) _state = WeaponRuntimeState.Idle;
+
+            if (_state == WeaponRuntimeState.Inspecting && (fireHeld || ads))
+            {
+                InterruptInspect();
+            }
+
+            if (_state == WeaponRuntimeState.TacticalReload ||
+                _state == WeaponRuntimeState.EmptyReload ||
+                _state == WeaponRuntimeState.Switching ||
+                _state == WeaponRuntimeState.Inspecting)
+            {
+                return;
+            }
+
+            bool wantsShot = _fireMode == FireMode.Auto ? fireHeld : fireHeld && !_semiLatch;
+            if (!fireHeld) _semiLatch = false;
+            if (!wantsShot)
+            {
+                if (_state == WeaponRuntimeState.Firing) _state = WeaponRuntimeState.Idle;
+                return;
+            }
+            if (_fireMode == FireMode.Semi) _semiLatch = true;
+            TryFire();
+        }
+
+        public void ToggleFireMode()
+        {
+            _fireMode = _fireMode == FireMode.Auto ? FireMode.Semi : FireMode.Auto;
+        }
+
+        public float CurrentSpread(bool ads, bool moving, PlayerStance stance)
+        {
+            float spread = ads ? WeaponOrDefault().adsSpreadDeg : WeaponOrDefault().hipSpreadDeg;
+            if (moving) spread *= ads ? 1.18f : 1.45f;
+            if (stance == PlayerStance.Crouch) spread *= 0.78f;
+            if (stance == PlayerStance.Prone) spread *= 0.62f;
+            return spread;
         }
 
         void OnWeaponHook(WeaponActionHook hook, int slot)
         {
             if (hook == WeaponActionHook.Fire)
             {
-                if (_magazine <= 0)
-                {
-                    BeginReload(false);
-                    return;
-                }
-                _magazine -= 1;
-                Enter(WeaponRuntimeState.Fire, 0.12f);
+                if (movement != null) movement.FireHeld = true;
+                TryFire();
             }
             else if (hook == WeaponActionHook.Reload || hook == WeaponActionHook.TacticalReload)
             {
-                BeginReload(hook == WeaponActionHook.TacticalReload);
+                BeginReload();
             }
             else if (hook == WeaponActionHook.Inspect)
             {
-                float inspect = _weapon != null ? _weapon.inspectDurationSec : 2.05f;
-                Enter(WeaponRuntimeState.Inspect, inspect);
+                BeginInspect();
+            }
+            else if (hook == WeaponActionHook.Switch)
+            {
+                InterruptInspect();
+                Enter(WeaponRuntimeState.Switching, 0.28f);
             }
         }
 
-        void BeginReload(bool tactical)
+        void TryFire()
         {
-            int capacity = MagCapacity();
-            if (_reserve <= 0 || _magazine >= capacity) return;
-            float duration = tactical
-                ? (_weapon != null ? _weapon.tacticalReloadSec : 2.15f)
-                : (_weapon != null ? _weapon.emptyReloadSec : 2.85f);
-            Enter(WeaponRuntimeState.Reload, duration);
+            if (_state == WeaponRuntimeState.TacticalReload ||
+                _state == WeaponRuntimeState.EmptyReload ||
+                _state == WeaponRuntimeState.Switching ||
+                _state == WeaponRuntimeState.Sprinting)
+            {
+                return;
+            }
+            if (_cooldown > 0f) return;
+            if (_chambered <= 0)
+            {
+                _cooldown = 0.12f;
+                DryFired?.Invoke();
+                if (_reserve > 0 || _magazine > 0) BeginReload();
+                return;
+            }
+
+            _chambered = 0;
+            if (_magazine > 0)
+            {
+                _magazine -= 1;
+                _chambered = 1;
+            }
+            _durability = Mathf.Max(0f, _durability - WeaponOrDefault().durabilityLossPerShot);
+            _cooldown = 60f / Mathf.Max(1f, WeaponOrDefault().fireRateRpm);
+            _state = WeaponRuntimeState.Firing;
+            ShotFired?.Invoke();
+        }
+
+        void BeginReload()
+        {
+            if (_state == WeaponRuntimeState.TacticalReload || _state == WeaponRuntimeState.EmptyReload || _state == WeaponRuntimeState.Switching)
+            {
+                return;
+            }
+            if (_reserve <= 0) return;
+            if (_magazine >= MagCapacity() && _chambered > 0) return;
+            InterruptInspect();
+            bool empty = _magazine <= 0 && _chambered <= 0;
+            float duration = empty ? WeaponOrDefault().emptyReloadSec : WeaponOrDefault().tacticalReloadSec;
+            Enter(empty ? WeaponRuntimeState.EmptyReload : WeaponRuntimeState.TacticalReload, duration);
+            ReloadStarted?.Invoke(empty);
+        }
+
+        void BeginInspect()
+        {
+            if (_state == WeaponRuntimeState.TacticalReload || _state == WeaponRuntimeState.EmptyReload || _state == WeaponRuntimeState.Switching)
+            {
+                return;
+            }
+            Enter(WeaponRuntimeState.Inspecting, WeaponOrDefault().inspectDurationSec);
+        }
+
+        void InterruptInspect()
+        {
+            if (_state == WeaponRuntimeState.Inspecting)
+            {
+                _state = WeaponRuntimeState.Idle;
+                _stateTimer = 0f;
+            }
+        }
+
+        void FinishTimedState()
+        {
+            if (_state == WeaponRuntimeState.TacticalReload)
+            {
+                int need = MagCapacity() - _magazine;
+                int take = Mathf.Min(need, _reserve);
+                _magazine += take;
+                _reserve -= take;
+            }
+            else if (_state == WeaponRuntimeState.EmptyReload)
+            {
+                int need = MagCapacity() - _magazine;
+                int take = Mathf.Min(need, _reserve);
+                _magazine += take;
+                _reserve -= take;
+                if (_chambered <= 0 && _magazine > 0)
+                {
+                    _magazine -= 1;
+                    _chambered = 1;
+                }
+            }
+            _state = WeaponRuntimeState.Idle;
+            _stateTimer = 0f;
         }
 
         void Enter(WeaponRuntimeState state, float duration)
@@ -114,12 +262,21 @@ namespace ExtractionZero.Integration
         {
             SharedGameDataLoader.EnsureLoaded();
             _weapon = SharedGameDataLoader.GetWeapon("m4a1");
+            _ammo = SharedGameDataLoader.GetAmmo(_weapon.defaultAmmoId);
             _magazine = MagCapacity();
+            _chambered = _weapon.chamberCapacity > 0 ? 1 : 0;
+            _durability = _weapon.durabilityMax;
+            _fireMode = FireMode.Auto;
         }
 
         int MagCapacity()
         {
-            return _weapon != null && _weapon.magCapacity > 0 ? _weapon.magCapacity : 30;
+            return WeaponOrDefault().magCapacity > 0 ? WeaponOrDefault().magCapacity : 30;
+        }
+
+        WeaponDefinition WeaponOrDefault()
+        {
+            return _weapon ?? SharedGameDataLoader.GetWeapon("m4a1");
         }
     }
 }

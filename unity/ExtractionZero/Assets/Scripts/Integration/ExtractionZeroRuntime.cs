@@ -3,6 +3,7 @@ using ExtractionZero.Extraction;
 using ExtractionZero.Player;
 using ExtractionZero.ThirdParty.FreeSurvivalZombieKitAdapted;
 using ExtractionZero.UI;
+using ExtractionZero.Weapons;
 using UnityEngine;
 
 namespace ExtractionZero.Integration
@@ -29,9 +30,11 @@ namespace ExtractionZero.Integration
             RaidSessionController raid = gameObject.GetComponent<RaidSessionController>() ?? gameObject.AddComponent<RaidSessionController>();
             WeaponInspectHooks inspect = gameObject.GetComponent<WeaponInspectHooks>() ?? gameObject.AddComponent<WeaponInspectHooks>();
             AdaptedSurvivalSystems survival = gameObject.GetComponent<AdaptedSurvivalSystems>() ?? gameObject.AddComponent<AdaptedSurvivalSystems>();
+            M4A1CombatRuntime combat = gameObject.GetComponent<M4A1CombatRuntime>() ?? gameObject.AddComponent<M4A1CombatRuntime>();
 
             bridge.Bind(movement, camera, gyro, touch, layout, graphics, weapons);
             inspect.Bind(weapons);
+            combat.Bind(weapons, movement, camera);
             if (movement != null) ticks.Bind(movement.transform, perf);
             if (raid.backpack.items.Count == 0)
             {

@@ -58,6 +58,7 @@ namespace ExtractionZero.UI
                 Btn("toggleCam", 0.12f, 0.16f, 0.90f, 0.80f),
                 Btn("inspect", 0.24f, 0.16f, 0.85f, 0.76f),
                 Btn("sprint", 0.22f, 0.78f, 0.95f, 0.80f),
+                Btn("fireMode", 0.36f, 0.16f, 0.85f, 0.76f),
                 Btn("settings", 0.92f, 0.10f, 0.85f, 0.82f)
             };
         }

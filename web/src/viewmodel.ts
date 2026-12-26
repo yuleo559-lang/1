@@ -38,14 +38,25 @@ export class WeaponViewmodel {
   private readonly rifle = new THREE.Group();
   private readonly models: Partial<Record<WeaponSlot, THREE.Object3D>> = {};
   private readonly muzzle: THREE.PointLight;
+  private readonly flash: THREE.Mesh;
   private ads = 0;
   private bob = 0;
+  private recoil = 0;
+  reloadDuration = 1.6;
+  inspectDuration = 2.05;
 
   constructor() {
     this.group.add(this.rifle);
     this.muzzle = new THREE.PointLight(0xffc27a, 0, 4, 2);
     this.muzzle.position.set(0, 0.02, -0.55);
     this.group.add(this.muzzle);
+    this.flash = new THREE.Mesh(
+      new THREE.ConeGeometry(0.035, 0.12, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0 }),
+    );
+    this.flash.rotation.x = -Math.PI / 2;
+    this.flash.position.set(0, 0.02, -0.58);
+    this.group.add(this.flash);
     this.group.position.set(0.22, -0.22, -0.42);
   }
 
@@ -71,8 +82,19 @@ export class WeaponViewmodel {
     if (model) this.rifle.add(model);
   }
 
-  play(action: WeaponAction): void {
+  play(action: WeaponAction, duration?: number): void {
     this.action = action;
+    this.actionTime = 0;
+    if (action === "reload" || action === "tacticalReload") {
+      this.reloadDuration = duration ?? (action === "reload" ? 2.85 : 2.15);
+    }
+    if (action === "inspect") this.inspectDuration = duration ?? 2.05;
+    if (action === "fire") this.recoil = 1;
+  }
+
+  kick(): void {
+    this.recoil = 1;
+    this.action = "fire";
     this.actionTime = 0;
   }
 
@@ -101,15 +123,19 @@ export class WeaponViewmodel {
     let ry = sprinting && this.ads < 0.2 ? 0.38 : 0.015;
     let rz = Math.sin(this.bob * 0.5) * 0.01;
 
+    this.recoil = THREE.MathUtils.damp(this.recoil, 0, 14, dt);
+    z += this.recoil * 0.04;
+    rx -= this.recoil * 0.08;
+
     if (this.action === "reload" || this.action === "tacticalReload") {
-      const dur = this.action === "reload" ? 1.6 : 1.15;
+      const dur = this.reloadDuration;
       const t = Math.min(1, this.actionTime / dur);
       y -= sampleKeys(t, [[0, 0], [0.25, 0.08], [0.55, 0.14], [0.8, 0.06], [1, 0]]);
       rx += sampleKeys(t, [[0, 0], [0.3, 0.28], [0.6, 0.42], [1, 0]]);
       rz += sampleKeys(t, [[0, 0], [0.35, -0.18], [0.7, 0.12], [1, 0]]);
       if (t >= 1) this.action = "idle";
     } else if (this.action === "inspect") {
-      const t = Math.min(1, this.actionTime / 2.05);
+      const t = Math.min(1, this.actionTime / this.inspectDuration);
       ry += sampleKeys(t, [[0, 0], [0.18, 0.55], [0.42, 1.15], [0.68, 0.35], [0.86, -0.25], [1, 0]]);
       rx += sampleKeys(t, [[0, 0], [0.22, -0.18], [0.5, 0.22], [0.78, -0.08], [1, 0]]);
       rz += sampleKeys(t, [[0, 0], [0.3, 0.28], [0.62, -0.22], [1, 0]]);
@@ -122,12 +148,16 @@ export class WeaponViewmodel {
       z += (1 - t) * 0.035;
       rx -= (1 - t) * 0.07;
       this.muzzle.intensity = (1 - t) * 6;
+      (this.flash.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.9;
+      this.flash.scale.setScalar(0.8 + (1 - t) * 0.8);
       if (t >= 1) {
         this.action = "idle";
         this.muzzle.intensity = 0;
+        (this.flash.material as THREE.MeshBasicMaterial).opacity = 0;
       }
     } else {
-      this.muzzle.intensity = 0;
+      this.muzzle.intensity = Math.max(this.muzzle.intensity, this.recoil * 4);
+      (this.flash.material as THREE.MeshBasicMaterial).opacity = this.recoil * 0.7;
     }
 
     this.group.position.set(x, y, z);
