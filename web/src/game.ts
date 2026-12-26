@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { loadArtAssets, type ArtAssets } from "./assets";
 import { PerspectiveCameraRig } from "./camera";
 import { TouchHud } from "./hud";
 import { InputState } from "./input";
@@ -6,7 +7,7 @@ import { PlayerController } from "./player";
 import { qualityConfig, type ControlSettings } from "./settings";
 import { SoldierAvatar } from "./soldier";
 import { WeaponViewmodel } from "./viewmodel";
-import { applyWorldQuality, buildWorld, type WorldBuild } from "./world";
+import { applyArtToWorld, applyWorldQuality, buildWorld, type WorldBuild } from "./world";
 
 export class Game {
   private readonly renderer: THREE.WebGLRenderer;
@@ -16,6 +17,7 @@ export class Game {
   private world: WorldBuild;
   private soldier: SoldierAvatar;
   private viewmodel: WeaponViewmodel;
+  private art: ArtAssets | null = null;
   private readonly clock = new THREE.Clock();
   private running = false;
   private paused = false;
@@ -25,6 +27,7 @@ export class Game {
   private frameMs = 0;
   private lastFrame = 0;
   private hintTimer = 0;
+  private inspectReturnToThird = false;
   onSettingsRequest: (() => void) | null = null;
   private readonly hud: {
     root: HTMLElement;
@@ -47,13 +50,13 @@ export class Game {
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.28;
+    this.renderer.toneMappingExposure = 1.12;
     this.renderer.shadowMap.enabled = true;
 
     const quality = qualityConfig(settings.quality);
     this.world = buildWorld(this.scene, quality);
-    this.soldier = new SoldierAvatar(this.world.textures);
-    this.viewmodel = new WeaponViewmodel(this.world.textures);
+    this.soldier = new SoldierAvatar();
+    this.viewmodel = new WeaponViewmodel();
     this.scene.add(this.soldier.group);
     this.rig = new PerspectiveCameraRig(window.innerWidth / window.innerHeight);
     this.rig.camera.add(this.viewmodel.group);
@@ -74,6 +77,14 @@ export class Game {
     window.addEventListener("resize", this.onResize);
     this.onResize();
     this.applySettings(settings);
+  }
+
+  async loadArt(): Promise<void> {
+    const quality = qualityConfig(this.settings.quality);
+    this.art = await loadArtAssets(quality.anisotropy);
+    applyArtToWorld(this.world, this.scene, this.renderer, this.art);
+    await this.soldier.load(this.art.soldier, this.art.rifle);
+    this.viewmodel.attachModels(this.art.rifle, this.art.smg, this.art.pistol);
   }
 
   start(): void {
@@ -106,6 +117,28 @@ export class Game {
     this.hud.hint.textContent = text;
     this.hud.hint.classList.remove("hidden");
     this.hintTimer = 2.2;
+  }
+
+  setFirstPerson(firstPerson: boolean): void {
+    this.rig.firstPerson = firstPerson;
+  }
+
+  beginAds(): void {
+    this.input.adsHeld = true;
+  }
+
+  endAds(): void {
+    this.input.adsHeld = false;
+  }
+
+  beginInspect(): void {
+    this.startInspect();
+  }
+
+  private startInspect(): void {
+    if (!this.rig.firstPerson) this.inspectReturnToThird = true;
+    this.player.requestWeaponHook("inspect");
+    this.viewmodel.play("inspect");
   }
 
   private onResize = (): void => {
@@ -145,6 +178,7 @@ export class Game {
     }
     if (this.input.toggleCamPressed) {
       this.rig.toggle();
+      this.inspectReturnToThird = false;
       this.showHint(this.rig.firstPerson ? "第一人称 1P" : "第三人称 3P");
     }
     if (this.input.weaponSlot) {
@@ -158,17 +192,22 @@ export class Game {
       this.viewmodel.play(tactical ? "tacticalReload" : "reload");
     }
     if (this.input.inspectPressed) {
-      this.player.requestWeaponHook("inspect");
-      this.viewmodel.play("inspect");
+      this.startInspect();
     }
     if (this.input.firePressed) {
       this.player.requestWeaponHook("fire");
       this.viewmodel.play("fire");
+      if (this.inspectReturnToThird) {
+        this.inspectReturnToThird = false;
+      }
     }
 
     const ads = this.input.adsHeld;
+    if (ads || this.input.wantsSprint() || this.input.firePressed) {
+      if (this.viewmodel.inspecting) this.viewmodel.cancelInspect();
+    }
     this.player.ads = ads;
-    const look = this.input.consumeLook(this.settings, ads, this.rig.firstPerson);
+    const look = this.input.consumeLook(this.settings, ads, this.rig.firstPerson || ads || this.viewmodel.inspecting);
     this.player.yaw -= look.x;
     this.player.pitch = THREE.MathUtils.clamp(this.player.pitch - look.y, -1.25, 1.25);
 
@@ -192,7 +231,12 @@ export class Game {
       this.world.colliders,
     );
 
-    this.rig.update(dt, this.player, this.world.colliders, ads);
+    const inspecting = this.viewmodel.inspecting;
+    if (this.inspectReturnToThird && !inspecting && !ads) {
+      this.inspectReturnToThird = false;
+    }
+    const forceFirstPerson = ads || inspecting || this.inspectReturnToThird;
+    this.rig.update(dt, this.player, this.world.colliders, ads, forceFirstPerson);
     const firstPersonView = this.rig.blendAmount < 0.45;
     this.soldier.setVisible(!firstPersonView);
     this.viewmodel.setVisible(firstPersonView);
@@ -207,6 +251,8 @@ export class Game {
         vaulting: this.player.vaulting,
         sliding: this.player.sliding,
         time: this.clock.elapsedTime,
+        pitch: this.player.pitch,
+        ads,
       },
       dt,
     );
@@ -230,7 +276,8 @@ export class Game {
                 : "STAND";
     this.hud.stance.textContent = `${stanceLabel}${this.player.lean < -0.2 ? " · LEAN L" : this.player.lean > 0.2 ? " · LEAN R" : ""}`;
     this.hud.stamina.style.width = `${Math.round(this.player.stamina * 100)}%`;
-    this.hud.weapon.textContent = `${this.viewmodel.weaponName} · ${this.rig.firstPerson ? "1P" : "3P"}`;
+    const visualFp = firstPersonView;
+    this.hud.weapon.textContent = `${this.viewmodel.weaponName} · ${visualFp ? "1P" : "3P"}${ads ? " · ADS" : ""}${inspecting ? " · INSPECT" : ""}`;
     if (this.settings.showFps) {
       this.hud.fps.textContent = `FPS ${this.fpsValue.toFixed(0)} · ${this.frameMs.toFixed(1)} ms`;
     }

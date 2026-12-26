@@ -28,9 +28,9 @@ export class PerspectiveCameraRig {
     this.camera.updateProjectionMatrix();
   }
 
-  update(dt: number, player: PlayerController, colliders: AABB[], adsHeld: boolean): void {
+  update(dt: number, player: PlayerController, colliders: AABB[], adsHeld: boolean, forceFirstPerson = false): void {
     this.ads = THREE.MathUtils.damp(this.ads, adsHeld ? 1 : 0, 10, dt);
-    const targetBlend = this.firstPerson ? 0 : 1;
+    const targetBlend = this.firstPerson || forceFirstPerson ? 0 : 1;
     this.blend = THREE.MathUtils.damp(this.blend, targetBlend, 8, dt);
 
     const eye = player.eyeHeight();

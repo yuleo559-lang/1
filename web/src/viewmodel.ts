@@ -1,21 +1,34 @@
 import * as THREE from "three";
-import { pbr, type TextureSet } from "./textures";
 
 export type WeaponSlot = 1 | 2 | 3;
 export type WeaponAction = "idle" | "reload" | "tacticalReload" | "inspect" | "fire";
 
 interface WeaponSpec {
   name: string;
-  length: number;
-  magDepth: number;
-  color: number;
 }
 
 const WEAPONS: Record<WeaponSlot, WeaponSpec> = {
-  1: { name: "M4A1", length: 0.72, magDepth: 0.16, color: 0x3d4438 },
-  2: { name: "MP5", length: 0.52, magDepth: 0.18, color: 0x2f3330 },
-  3: { name: "M9", length: 0.28, magDepth: 0.12, color: 0x3a3a38 },
+  1: { name: "M4A1" },
+  2: { name: "MP5" },
+  3: { name: "M9" },
 };
+
+function easeInOut(t: number): number {
+  return t * t * (3 - 2 * t);
+}
+
+function sampleKeys(t: number, keys: Array<[number, number]>): number {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i += 1) {
+    if (t <= keys[i][0]) {
+      const [t0, v0] = keys[i - 1];
+      const [t1, v1] = keys[i];
+      const u = easeInOut((t - t0) / Math.max(0.0001, t1 - t0));
+      return THREE.MathUtils.lerp(v0, v1, u);
+    }
+  }
+  return keys[keys.length - 1][1];
+}
 
 export class WeaponViewmodel {
   readonly group = new THREE.Group();
@@ -23,45 +36,28 @@ export class WeaponViewmodel {
   action: WeaponAction = "idle";
   private actionTime = 0;
   private readonly rifle = new THREE.Group();
-  private readonly mag: THREE.Mesh;
+  private readonly models: Partial<Record<WeaponSlot, THREE.Object3D>> = {};
   private readonly muzzle: THREE.PointLight;
   private ads = 0;
   private bob = 0;
 
-  constructor(textures: TextureSet) {
-    const metal = pbr(textures.metal, 0x8a9184, 0.35, 0.72);
-    const polymer = new THREE.MeshStandardMaterial({ color: 0x4a5046, roughness: 0.7, metalness: 0.15 });
-    const glove = pbr(textures.camo, 0x6d735c, 0.85, 0.02);
-
-    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.42), metal);
-    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.34, 10), metal);
-    barrel.rotation.x = Math.PI / 2;
-    barrel.position.z = -0.36;
-    const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, 0.22), polymer);
-    handguard.position.z = -0.22;
-    const stock = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 0.2), polymer);
-    stock.position.set(0, -0.01, 0.28);
-    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.08), metal);
-    sight.position.set(0, 0.08, -0.04);
-    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.12, 0.05), polymer);
-    grip.position.set(0, -0.1, 0.08);
-    this.mag = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.16, 0.07), polymer);
-    this.mag.position.set(0, -0.12, -0.02);
-
-    const handR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.12), glove);
-    handR.position.set(0.02, -0.1, 0.1);
-    const handL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.14), glove);
-    handL.position.set(-0.02, -0.06, -0.18);
-
-    this.rifle.add(receiver, barrel, handguard, stock, sight, grip, this.mag, handR, handL);
+  constructor() {
     this.group.add(this.rifle);
-
     this.muzzle = new THREE.PointLight(0xffc27a, 0, 4, 2);
     this.muzzle.position.set(0, 0.02, -0.55);
     this.group.add(this.muzzle);
-
     this.group.position.set(0.22, -0.22, -0.42);
-    this.applyWeapon(1);
+  }
+
+  attachModels(rifle: THREE.Object3D, smg: THREE.Object3D, pistol: THREE.Object3D): void {
+    this.models[1] = this.prepare(rifle, 0.62, new THREE.Vector3(0.02, -0.04, -0.08));
+    this.models[2] = this.prepare(smg, 0.48, new THREE.Vector3(0.02, -0.04, -0.06));
+    this.models[3] = this.prepare(pistol, 0.28, new THREE.Vector3(0.02, -0.05, -0.04));
+    this.applyWeapon(this.slot);
+  }
+
+  get inspecting(): boolean {
+    return this.action === "inspect";
   }
 
   get weaponName(): string {
@@ -70,22 +66,18 @@ export class WeaponViewmodel {
 
   applyWeapon(slot: WeaponSlot): void {
     this.slot = slot;
-    const spec = WEAPONS[slot];
-    this.rifle.scale.set(slot === 3 ? 0.7 : 1, 1, spec.length / 0.72);
-    this.mag.scale.y = spec.magDepth / 0.16;
-    this.rifle.traverse((obj) => {
-      if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
-        if (obj !== this.mag) {
-          obj.material = obj.material.clone();
-          obj.material.color.setHex(spec.color);
-        }
-      }
-    });
+    this.rifle.clear();
+    const model = this.models[slot];
+    if (model) this.rifle.add(model);
   }
 
   play(action: WeaponAction): void {
     this.action = action;
     this.actionTime = 0;
+  }
+
+  cancelInspect(): void {
+    if (this.action === "inspect") this.action = "idle";
   }
 
   setVisible(visible: boolean): void {
@@ -94,38 +86,41 @@ export class WeaponViewmodel {
 
   update(dt: number, moving: boolean, sprinting: boolean, adsHeld: boolean, speed: number): void {
     this.ads = THREE.MathUtils.damp(this.ads, adsHeld ? 1 : 0, 12, dt);
-    this.bob += dt * (moving ? 8 + speed : 2);
+    this.bob += dt * (moving ? 8 + speed : 1.6);
     this.actionTime += dt;
 
-    const restX = THREE.MathUtils.lerp(0.22, 0.0, this.ads);
-    const restY = THREE.MathUtils.lerp(-0.22, -0.14, this.ads);
-    const restZ = THREE.MathUtils.lerp(-0.42, -0.32, this.ads);
-    const bobAmp = moving && this.ads < 0.5 ? 0.012 : 0.003;
+    const restX = THREE.MathUtils.lerp(0.16, 0.0, this.ads);
+    const restY = THREE.MathUtils.lerp(-0.18, -0.09, this.ads);
+    const restZ = THREE.MathUtils.lerp(-0.38, -0.26, this.ads);
+    const breath = Math.sin(this.bob * 0.35) * (this.ads > 0.6 ? 0.0015 : 0.004);
+    const bobAmp = moving && this.ads < 0.5 ? 0.01 : 0.0025;
     let x = restX + Math.sin(this.bob) * bobAmp;
-    let y = restY + Math.abs(Math.cos(this.bob)) * bobAmp;
+    let y = restY + Math.abs(Math.cos(this.bob)) * bobAmp + breath;
     let z = restZ;
-    let rx = sprinting && this.ads < 0.2 ? 0.35 : 0.04;
-    let ry = sprinting && this.ads < 0.2 ? 0.4 : 0.02;
-    let rz = 0;
+    let rx = sprinting && this.ads < 0.2 ? 0.42 : 0.03;
+    let ry = sprinting && this.ads < 0.2 ? 0.38 : 0.015;
+    let rz = Math.sin(this.bob * 0.5) * 0.01;
 
     if (this.action === "reload" || this.action === "tacticalReload") {
-      const t = Math.min(1, this.actionTime / (this.action === "reload" ? 1.6 : 1.15));
-      y -= Math.sin(t * Math.PI) * 0.12;
-      rx += Math.sin(t * Math.PI) * 0.4;
-      this.mag.position.y = -0.12 - Math.sin(t * Math.PI) * 0.18;
-      if (t >= 1) {
-        this.action = "idle";
-        this.mag.position.y = -0.12;
-      }
+      const dur = this.action === "reload" ? 1.6 : 1.15;
+      const t = Math.min(1, this.actionTime / dur);
+      y -= sampleKeys(t, [[0, 0], [0.25, 0.08], [0.55, 0.14], [0.8, 0.06], [1, 0]]);
+      rx += sampleKeys(t, [[0, 0], [0.3, 0.28], [0.6, 0.42], [1, 0]]);
+      rz += sampleKeys(t, [[0, 0], [0.35, -0.18], [0.7, 0.12], [1, 0]]);
+      if (t >= 1) this.action = "idle";
     } else if (this.action === "inspect") {
-      const t = Math.min(1, this.actionTime / 1.8);
-      ry += Math.sin(t * Math.PI) * 0.9;
-      rz += Math.sin(t * Math.PI * 2) * 0.25;
+      const t = Math.min(1, this.actionTime / 2.05);
+      ry += sampleKeys(t, [[0, 0], [0.18, 0.55], [0.42, 1.15], [0.68, 0.35], [0.86, -0.25], [1, 0]]);
+      rx += sampleKeys(t, [[0, 0], [0.22, -0.18], [0.5, 0.22], [0.78, -0.08], [1, 0]]);
+      rz += sampleKeys(t, [[0, 0], [0.3, 0.28], [0.62, -0.22], [1, 0]]);
+      x += sampleKeys(t, [[0, 0], [0.25, -0.08], [0.55, -0.02], [1, 0]]);
+      y += sampleKeys(t, [[0, 0], [0.2, 0.04], [0.5, 0.07], [1, 0]]);
+      z += sampleKeys(t, [[0, 0], [0.3, 0.08], [0.6, 0.04], [1, 0]]);
       if (t >= 1) this.action = "idle";
     } else if (this.action === "fire") {
       const t = Math.min(1, this.actionTime / 0.12);
-      z += (1 - t) * 0.04;
-      rx -= (1 - t) * 0.08;
+      z += (1 - t) * 0.035;
+      rx -= (1 - t) * 0.07;
       this.muzzle.intensity = (1 - t) * 6;
       if (t >= 1) {
         this.action = "idle";
@@ -133,10 +128,31 @@ export class WeaponViewmodel {
       }
     } else {
       this.muzzle.intensity = 0;
-      this.mag.position.y = -0.12;
     }
 
     this.group.position.set(x, y, z);
     this.group.rotation.set(rx, ry, rz);
+  }
+
+  private prepare(source: THREE.Object3D, length: number, offset: THREE.Vector3): THREE.Object3D {
+    const clone = source.clone(true);
+    clone.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.castShadow = false;
+        obj.frustumCulled = false;
+      }
+    });
+    clone.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = box.getSize(new THREE.Vector3());
+    const longest = Math.max(size.x, size.y, size.z, 0.001);
+    clone.scale.multiplyScalar(length / longest);
+    // Quaternius rifles are authored on X; yaw them so the barrel points down camera -Z.
+    if (size.x >= size.z) clone.rotation.y = Math.PI / 2;
+    clone.updateMatrixWorld(true);
+    const fitted = new THREE.Box3().setFromObject(clone);
+    const center = fitted.getCenter(new THREE.Vector3());
+    clone.position.sub(center).add(offset);
+    return clone;
   }
 }

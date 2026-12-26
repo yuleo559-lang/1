@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { cloneProp, pbrFromMaps, type ArtAssets } from "./assets";
 import { aabb, type AABB } from "./collision";
 import { createTextureSet, pbr, type TextureSet } from "./textures";
 import type { QualityConfig } from "./settings";
@@ -38,6 +39,9 @@ function mesh(
   m.position.set(x, y, z);
   m.castShadow = cast;
   m.receiveShadow = receive;
+  if (!geo.getAttribute("uv2") && geo.getAttribute("uv")) {
+    geo.setAttribute("uv2", geo.getAttribute("uv"));
+  }
   return m;
 }
 
@@ -293,6 +297,94 @@ export function buildWorld(scene: THREE.Scene, quality: QualityConfig): WorldBui
   scene.background = new THREE.Color(0x9aa38c);
 
   return { group, colliders, sun, hemi, interiorLights, fog, textures };
+}
+
+function hideMesh(mesh: THREE.Object3D): void {
+  mesh.visible = false;
+}
+
+function placeProp(group: THREE.Group, source: THREE.Object3D, x: number, y: number, z: number, scale: number, rotY = 0): void {
+  const prop = cloneProp(source, scale);
+  prop.position.set(x, y, z);
+  prop.rotation.y = rotY;
+  group.add(prop);
+}
+
+export function applyArtToWorld(world: WorldBuild, scene: THREE.Scene, renderer: THREE.WebGLRenderer, art: ArtAssets): void {
+  const mats = {
+    concrete: pbrFromMaps(art.concrete, 0xffffff, 0.04, 1),
+    metal: pbrFromMaps(art.metal, 0xffffff, 0.72, 0.55),
+    dirt: pbrFromMaps(art.ground, 0xffffff, 0.02, 1),
+    asphalt: pbrFromMaps(art.asphalt, 0xffffff, 0.04, 1),
+    wood: pbrFromMaps(art.wood, 0xffffff, 0.04, 1),
+    crate: pbrFromMaps(art.wood, 0xffffff, 0.04, 1),
+    sandbag: pbrFromMaps(art.fabric, 0xcbb892, 0.02, 1),
+    camo: pbrFromMaps(art.fabric, 0x8d9478, 0.04, 1),
+  };
+
+  world.group.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh) || !(obj.material instanceof THREE.MeshStandardMaterial)) return;
+    const current = obj.material;
+    if (current.map === world.textures.concrete) obj.material = mats.concrete;
+    else if (current.map === world.textures.metal) obj.material = mats.metal;
+    else if (current.map === world.textures.dirt) obj.material = mats.dirt;
+    else if (current.map === world.textures.asphalt) obj.material = mats.asphalt;
+    else if (current.map === world.textures.wood) obj.material = mats.wood;
+    else if (current.map === world.textures.crate) obj.material = mats.crate;
+    else if (current.map === world.textures.sandbag) obj.material = mats.sandbag;
+    else if (current.map === world.textures.camo) obj.material = mats.camo;
+    if (obj.geometry && !obj.geometry.getAttribute("uv2") && obj.geometry.getAttribute("uv")) {
+      obj.geometry.setAttribute("uv2", obj.geometry.getAttribute("uv"));
+    }
+  });
+
+  const crateMeshes: THREE.Mesh[] = [];
+  world.group.traverse((obj) => {
+    if (obj instanceof THREE.Mesh && obj.material === mats.crate) crateMeshes.push(obj);
+  });
+  for (const mesh of crateMeshes) {
+    hideMesh(mesh);
+    placeProp(world.group, art.crate, mesh.position.x, mesh.position.y - 0.55, mesh.position.z, 0.95, mesh.rotation.y);
+  }
+
+  const barrierSpecs: Array<[number, number, number, number]> = [
+    [0, 0, 4, 0],
+    [4.2, 0, -14, Math.PI / 2],
+    [8, 0, 16, 0],
+  ];
+  for (const [x, y, z, rot] of barrierSpecs) {
+    placeProp(world.group, art.barrier, x, y, z, 0.85, rot);
+  }
+  world.group.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    const p = obj.position;
+    if (
+      (Math.abs(p.x - 0) < 0.05 && Math.abs(p.z - 4) < 0.05 && Math.abs(p.y - 0.55) < 0.05) ||
+      (Math.abs(p.x - 4.2) < 0.05 && Math.abs(p.z + 14) < 0.05) ||
+      (Math.abs(p.x - 8) < 0.05 && Math.abs(p.z - 16) < 0.05)
+    ) {
+      hideMesh(obj);
+    }
+  });
+
+  placeProp(world.group, art.barrel, -5.2, 0, -17.4, 1.05, 0.3);
+  placeProp(world.group, art.barrel, -4.4, 0, -18.3, 1.0, 1.1);
+  placeProp(world.group, art.ammo, -10.6, 0, -10.8, 1.15, 0.4);
+  placeProp(world.group, art.boulder, 11.5, 0, -8.5, 0.55, 0.7);
+  placeProp(world.group, art.boulder, -9.2, 0, 14.2, 0.42, 1.8);
+  placeProp(world.group, art.shrub, -30, 0, 8, 0.55, 0.2);
+  placeProp(world.group, art.shrub, 29, 0, -6, 0.5, 1.4);
+  placeProp(world.group, art.shrub, 6, 0, 28, 0.48, 2.2);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromEquirectangular(art.hdri).texture;
+  scene.environment = env;
+  scene.background = art.hdri;
+  scene.backgroundBlurriness = 0.02;
+  scene.backgroundIntensity = 1.05;
+  world.fog.density *= 0.45;
+  world.hemi.intensity = 0.55;
+  pmrem.dispose();
 }
 
 export function applyWorldQuality(world: WorldBuild, quality: QualityConfig, renderer: THREE.WebGLRenderer): void {

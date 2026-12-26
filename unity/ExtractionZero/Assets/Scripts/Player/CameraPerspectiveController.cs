@@ -30,6 +30,8 @@ namespace ExtractionZero.Player
         bool _firstPerson = true;
         Vector2 _lookInput;
         float _ads;
+        bool _inspectReturnToThird;
+        float _inspectTimer;
 
         public bool IsFirstPerson => _firstPerson;
         public float Blend => _blend;
@@ -44,6 +46,30 @@ namespace ExtractionZero.Player
             worldCamera = cam;
             firstPersonViewmodel = viewmodel;
             thirdPersonBody = body;
+            if (movement != null)
+            {
+                movement.WeaponHookFired -= OnWeaponHook;
+                movement.WeaponHookFired += OnWeaponHook;
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (movement != null) movement.WeaponHookFired -= OnWeaponHook;
+        }
+
+        void OnWeaponHook(WeaponActionHook hook, int slot)
+        {
+            if (hook == WeaponActionHook.Inspect)
+            {
+                _inspectReturnToThird = !_firstPerson;
+                _inspectTimer = 2.05f;
+            }
+            if (hook == WeaponActionHook.Fire)
+            {
+                _inspectTimer = 0f;
+                _inspectReturnToThird = false;
+            }
         }
 
         public void SetLookInput(Vector2 lookDelta)
@@ -84,7 +110,22 @@ namespace ExtractionZero.Player
             float adsTarget = movement != null && movement.AdsHeld ? 1f : 0f;
             _ads = Mathf.Lerp(_ads, adsTarget, 1f - Mathf.Exp(-10f * dt));
 
-            float targetBlend = _firstPerson ? 0f : 1f;
+            if (_inspectTimer > 0f)
+            {
+                _inspectTimer -= dt;
+                if (movement != null && (movement.AdsHeld || movement.IsSprinting))
+                {
+                    _inspectTimer = 0f;
+                }
+            }
+            bool inspecting = _inspectTimer > 0f;
+            if (!inspecting && ! (movement != null && movement.AdsHeld))
+            {
+                _inspectReturnToThird = false;
+            }
+
+            bool forceFirstPerson = (movement != null && movement.AdsHeld) || inspecting || _inspectReturnToThird;
+            float targetBlend = (_firstPerson || forceFirstPerson) ? 0f : 1f;
             _blend = Mathf.Lerp(_blend, targetBlend, 1f - Mathf.Exp(-blendSpeed * dt));
 
             float lean = movement != null ? movement.Lean : 0f;

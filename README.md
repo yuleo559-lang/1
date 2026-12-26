@@ -8,6 +8,8 @@ Phase 1 of a realistic 3D military offline extraction shooter. This repository c
 
 Phase 1 is the foundation only: training compound, full locomotion, 1P/3P camera, customizable controls, gyroscope aiming, HUD layout editor, and graphics presets. Combat, AI, inventory, and extraction loops belong to later phases.
 
+Batch 1 art overhaul adds Poly Haven CC0 1K PBR textures, the Ahornsteig HDRI, scanned props, the Three.js/Mixamo `Soldier.glb`, and Quaternius CC0 weapon models. Environment assets are credited to [Poly Haven](https://polyhaven.com). ADS or Inspect from third person temporarily switches to first person, then returns.
+
 ---
 
 ## What is playable in Phase 1 / Phase 1 已完成内容

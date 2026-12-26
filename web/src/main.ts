@@ -102,7 +102,27 @@ function closeSettings(): void {
   }
 }
 
-function deploy(): void {
+let artReady: Promise<void> | null = null;
+
+function ensureArt(): Promise<void> {
+  if (!artReady) {
+    const button = document.getElementById("btn-deploy") as HTMLButtonElement;
+    button.disabled = true;
+    button.textContent = "加载写实资源…";
+    artReady = game.loadArt().then(() => {
+      button.disabled = false;
+      button.textContent = "进入训练场 DEPLOY";
+    }).catch((error: unknown) => {
+      button.disabled = false;
+      button.textContent = "资源加载失败，仍可进入";
+      console.error(error);
+    });
+  }
+  return artReady;
+}
+
+async function deploy(): Promise<void> {
+  await ensureArt();
   playing = true;
   boot.classList.add("hidden");
   const touch = settings.forceTouchHud || matchMedia("(pointer: coarse)").matches;
@@ -110,6 +130,18 @@ function deploy(): void {
   game.start();
   game.applySettings(settings);
   game.showHint("训练场已部署 · V 切换 1P/3P · Esc 打开设置");
+  applyCaptureMode();
+}
+
+function applyCaptureMode(): void {
+  const mode = new URLSearchParams(window.location.search).get("capture");
+  if (!mode) return;
+  if (mode === "3p" || mode === "ads" || mode === "inspect") {
+    game.setFirstPerson(false);
+  }
+  if (mode === "1p") game.setFirstPerson(true);
+  if (mode === "ads") game.beginAds();
+  if (mode === "inspect") game.beginInspect();
 }
 
 bindSlider("sens-general", "generalSensitivity");
@@ -121,7 +153,13 @@ bindSlider("joy-size", "joystickSize");
 bindSlider("gyro-x", "gyroSensitivityX");
 bindSlider("gyro-y", "gyroSensitivityY");
 
-document.getElementById("btn-deploy")!.addEventListener("click", deploy);
+document.getElementById("btn-deploy")!.addEventListener("click", () => {
+  void deploy();
+});
+void ensureArt();
+if (new URLSearchParams(window.location.search).get("capture")) {
+  void deploy();
+}
 document.getElementById("btn-close-settings")!.addEventListener("click", closeSettings);
 document.getElementById("touch-preview")!.addEventListener("change", (event) => {
   settings.forceTouchHud = (event.target as HTMLInputElement).checked;

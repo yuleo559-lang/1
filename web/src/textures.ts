@@ -164,11 +164,20 @@ export function pbr(
   color: number,
   roughness: number,
   metalness: number,
+  normalMap?: THREE.Texture,
+  armMap?: THREE.Texture,
 ): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshStandardMaterial({
     map,
     color,
     roughness,
     metalness,
   });
+  if (normalMap) material.normalMap = normalMap;
+  if (armMap) {
+    material.roughnessMap = armMap;
+    material.metalnessMap = armMap;
+    material.aoMap = armMap;
+  }
+  return material;
 }

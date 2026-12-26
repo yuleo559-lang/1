@@ -119,6 +119,7 @@ namespace ExtractionZero.EditorTools
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.018f;
             RenderSettings.fogColor = new Color(0.55f, 0.58f, 0.50f);
+            ApplyHdriSky();
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.55f, 0.62f, 0.72f);
             RenderSettings.ambientEquatorColor = new Color(0.42f, 0.44f, 0.36f);
@@ -150,13 +151,13 @@ namespace ExtractionZero.EditorTools
 
         static void CreateGroundAndCompound()
         {
-            Material concrete = MakeMat("Concrete", new Color(0.62f, 0.61f, 0.57f), 0.9f, 0.04f);
-            Material asphalt = MakeMat("Asphalt", new Color(0.18f, 0.18f, 0.18f), 0.95f, 0.02f);
-            Material dirt = MakeMat("Dirt", new Color(0.32f, 0.27f, 0.18f), 0.96f, 0f);
-            Material metal = MakeMat("Metal", new Color(0.45f, 0.48f, 0.50f), 0.38f, 0.75f);
-            Material sand = MakeMat("Sandbag", new Color(0.55f, 0.48f, 0.30f), 0.93f, 0f);
-            Material crate = MakeMat("Crate", new Color(0.42f, 0.32f, 0.18f), 0.8f, 0.04f);
-            Material wood = MakeMat("Wood", new Color(0.40f, 0.28f, 0.16f), 0.84f, 0.02f);
+            Material concrete = MakeMat("Concrete", new Color(0.62f, 0.61f, 0.57f), 0.9f, 0.04f, "concrete_wall_007");
+            Material asphalt = MakeMat("Asphalt", new Color(0.18f, 0.18f, 0.18f), 0.95f, 0.02f, "asphalt_02");
+            Material dirt = MakeMat("Dirt", new Color(0.32f, 0.27f, 0.18f), 0.96f, 0f, "forest_ground_04");
+            Material metal = MakeMat("Metal", new Color(0.45f, 0.48f, 0.50f), 0.38f, 0.75f, "painted_metal_shutter");
+            Material sand = MakeMat("Sandbag", new Color(0.55f, 0.48f, 0.30f), 0.93f, 0f, "hessian_380");
+            Material crate = MakeMat("Crate", new Color(0.42f, 0.32f, 0.18f), 0.8f, 0.04f, "brown_planks_03");
+            Material wood = MakeMat("Wood", new Color(0.40f, 0.28f, 0.16f), 0.84f, 0.02f, "brown_planks_03");
             Material foliage = MakeMat("Foliage", new Color(0.22f, 0.34f, 0.16f), 0.9f, 0f);
 
             CreateBox("Ground", new Vector3(0f, -0.05f, 0f), new Vector3(220f, 0.1f, 220f), dirt, false);
@@ -183,6 +184,7 @@ namespace ExtractionZero.EditorTools
 
             CreateBox("Crate1", new Vector3(-2f, 0.55f, -2f), new Vector3(1.1f, 1.1f, 1.1f), crate, true);
             CreateBox("Crate2", new Vector3(-0.7f, 0.55f, -2.1f), new Vector3(1.1f, 1.1f, 1.1f), crate, true);
+            PlaceImportedProps();
 
             for (int i = 0; i < 28; i++)
             {
@@ -260,7 +262,7 @@ namespace ExtractionZero.EditorTools
             return go;
         }
 
-        static Material MakeMat(string name, Color color, float roughness, float metal)
+        static Material MakeMat(string name, Color color, float roughness, float metal, string textureId = null)
         {
             string path = "Assets/Materials/" + name + ".mat";
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -275,8 +277,91 @@ namespace ExtractionZero.EditorTools
             mat.color = color;
             if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 1f - roughness);
             if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metal);
+            if (!string.IsNullOrEmpty(textureId))
+            {
+                Texture2D albedo = LoadTex("Assets/ThirdParty/PolyHaven/textures/" + textureId + "/" + textureId + "_diff_1k.jpg");
+                Texture2D normal = LoadTex("Assets/ThirdParty/PolyHaven/textures/" + textureId + "/" + textureId + "_nor_dx_1k.jpg");
+                Texture2D arm = LoadTex("Assets/ThirdParty/PolyHaven/textures/" + textureId + "/" + textureId + "_arm_1k.jpg");
+                if (albedo != null)
+                {
+                    mat.color = Color.white;
+                    if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", albedo);
+                    mat.mainTexture = albedo;
+                }
+                if (normal != null && mat.HasProperty("_BumpMap"))
+                {
+                    mat.SetTexture("_BumpMap", normal);
+                    mat.EnableKeyword("_NORMALMAP");
+                }
+                if (arm != null && mat.HasProperty("_MetallicGlossMap"))
+                {
+                    mat.SetTexture("_MetallicGlossMap", arm);
+                    mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+                }
+            }
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        static Texture2D LoadTex(string path)
+        {
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        static void ApplyHdriSky()
+        {
+            Texture hdr = AssetDatabase.LoadAssetAtPath<Texture>("Assets/ThirdParty/PolyHaven/hdris/ahornsteig_1k.hdr");
+            if (hdr == null) return;
+            Shader sky = Shader.Find("Skybox/Panoramic");
+            if (sky == null) return;
+            Material skyMat = new Material(sky);
+            skyMat.SetTexture("_MainTex", hdr);
+            RenderSettings.skybox = skyMat;
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+        }
+
+        static GameObject LoadModel(string path)
+        {
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        static void PlaceModel(string path, Vector3 pos, float scale, float yaw)
+        {
+            GameObject prefab = LoadModel(path);
+            if (prefab == null) return;
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            if (instance == null) instance = Object.Instantiate(prefab);
+            instance.transform.position = pos;
+            instance.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            instance.transform.localScale = Vector3.one * scale;
+        }
+
+        static void HideRenderer(string objectName)
+        {
+            GameObject go = GameObject.Find(objectName);
+            if (go == null) return;
+            Renderer renderer = go.GetComponent<Renderer>();
+            if (renderer != null) renderer.enabled = false;
+        }
+
+        static void PlaceImportedProps()
+        {
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/wooden_military_crate/wooden_military_crate_1k.fbx", new Vector3(-2f, 0f, -2f), 0.95f, 12f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/wooden_military_crate/wooden_military_crate_1k.fbx", new Vector3(-0.7f, 0f, -2.1f), 0.95f, -8f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/wooden_military_crate/wooden_military_crate_1k.fbx", new Vector3(-18.5f, 0f, -11.4f), 0.9f, 20f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/wooden_military_crate/wooden_military_crate_1k.fbx", new Vector3(12.2f, 0f, 11.6f), 1f, 0f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/concrete_road_barrier/concrete_road_barrier_1k.fbx", new Vector3(0f, 0f, 4f), 0.85f, 0f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/concrete_road_barrier/concrete_road_barrier_1k.fbx", new Vector3(4.2f, 0f, -14f), 0.85f, 90f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/Barrel_01/Barrel_01_1k.fbx", new Vector3(-5.2f, 0f, -17.4f), 1.05f, 18f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/ammo_box/ammo_box_1k.fbx", new Vector3(-10.6f, 0f, -10.8f), 1.15f, 24f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/boulder_01/boulder_01_1k.fbx", new Vector3(11.5f, 0f, -8.5f), 0.55f, 40f);
+            PlaceModel("Assets/ThirdParty/PolyHaven/models/shrub_01/shrub_01_1k.fbx", new Vector3(-30f, 0f, 8f), 0.55f, 10f);
+            HideRenderer("Crate1");
+            HideRenderer("Crate2");
+            HideRenderer("BunkerCrate");
+            HideRenderer("WareCrate");
+            HideRenderer("BarrierA");
+            HideRenderer("BarrierB");
         }
 
         static GameObject CreatePlayer(out Camera cam, out GameObject viewmodel, out GameObject body, out Transform fpAnchor)
@@ -297,11 +382,31 @@ namespace ExtractionZero.EditorTools
 
             body = new GameObject("ThirdPersonBody");
             body.transform.SetParent(player.transform, false);
-            CreateBodyPart(body.transform, "Pelvis", new Vector3(0f, 0.95f, 0f), new Vector3(0.38f, 0.2f, 0.24f));
-            CreateBodyPart(body.transform, "Torso", new Vector3(0f, 1.28f, 0f), new Vector3(0.42f, 0.5f, 0.26f));
-            CreateBodyPart(body.transform, "Head", new Vector3(0f, 1.68f, 0f), new Vector3(0.24f, 0.24f, 0.24f));
-            CreateBodyPart(body.transform, "LegL", new Vector3(-0.12f, 0.5f, 0f), new Vector3(0.14f, 0.8f, 0.14f));
-            CreateBodyPart(body.transform, "LegR", new Vector3(0.12f, 0.5f, 0f), new Vector3(0.14f, 0.8f, 0.14f));
+            GameObject soldierPrefab = LoadModel("Assets/ThirdParty/ThreeJS/Soldier.glb");
+            Animator thirdPersonAnimator = null;
+            if (soldierPrefab != null)
+            {
+                GameObject soldier = (GameObject)PrefabUtility.InstantiatePrefab(soldierPrefab);
+                if (soldier == null) soldier = Object.Instantiate(soldierPrefab);
+                soldier.name = "SoldierAvatar";
+                soldier.transform.SetParent(body.transform, false);
+                soldier.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                thirdPersonAnimator = soldier.GetComponent<Animator>();
+                AnimationClip idle = FindClip("Idle");
+                AnimationClip walk = FindClip("Walk");
+                AnimationClip run = FindClip("Run");
+                ImportedAvatarDriver driver = soldier.AddComponent<ImportedAvatarDriver>();
+                driver.Bind(movement, idle, walk, run);
+                AttachRifleToHand(soldier.transform);
+            }
+            else
+            {
+                CreateBodyPart(body.transform, "Pelvis", new Vector3(0f, 0.95f, 0f), new Vector3(0.38f, 0.2f, 0.24f));
+                CreateBodyPart(body.transform, "Torso", new Vector3(0f, 1.28f, 0f), new Vector3(0.42f, 0.5f, 0.26f));
+                CreateBodyPart(body.transform, "Head", new Vector3(0f, 1.68f, 0f), new Vector3(0.24f, 0.24f, 0.24f));
+                CreateBodyPart(body.transform, "LegL", new Vector3(-0.12f, 0.5f, 0f), new Vector3(0.14f, 0.8f, 0.14f));
+                CreateBodyPart(body.transform, "LegR", new Vector3(0.12f, 0.5f, 0f), new Vector3(0.14f, 0.8f, 0.14f));
+            }
 
             GameObject anchor = new GameObject("FirstPersonAnchor");
             anchor.transform.SetParent(player.transform, false);
@@ -319,16 +424,64 @@ namespace ExtractionZero.EditorTools
             viewmodel = new GameObject("WeaponViewmodel");
             viewmodel.transform.SetParent(camGo.transform, false);
             viewmodel.transform.localPosition = new Vector3(0.22f, -0.22f, 0.42f);
-            GameObject rifle = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            rifle.name = "Rifle";
-            rifle.transform.SetParent(viewmodel.transform, false);
-            rifle.transform.localScale = new Vector3(0.07f, 0.1f, 0.72f);
-            Object.DestroyImmediate(rifle.GetComponent<Collider>());
+            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Quaternius/assault_rifle_1.glb");
+            if (riflePrefab != null)
+            {
+                GameObject rifle = (GameObject)PrefabUtility.InstantiatePrefab(riflePrefab);
+                if (rifle == null) rifle = Object.Instantiate(riflePrefab);
+                rifle.name = "Rifle";
+                rifle.transform.SetParent(viewmodel.transform, false);
+                rifle.transform.localScale = Vector3.one * 0.22f;
+                rifle.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            }
+            else
+            {
+                GameObject rifle = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                rifle.name = "Rifle";
+                rifle.transform.SetParent(viewmodel.transform, false);
+                rifle.transform.localScale = new Vector3(0.07f, 0.1f, 0.72f);
+                Object.DestroyImmediate(rifle.GetComponent<Collider>());
+            }
 
             perspective.Bind(player.transform, movement, fpAnchor, cam, viewmodel, body);
             gyro.Bind(perspective, movement);
-            bridge.Bind(movement, null, null);
+            bridge.Bind(movement, null, thirdPersonAnimator);
             return player;
+        }
+
+        static AnimationClip FindClip(string name)
+        {
+            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("Assets/ThirdParty/ThreeJS/Soldier.glb");
+            foreach (Object asset in assets)
+            {
+                AnimationClip clip = asset as AnimationClip;
+                if (clip != null && clip.name == name) return clip;
+            }
+            return null;
+        }
+
+        static void AttachRifleToHand(Transform soldier)
+        {
+            Transform hand = FindChild(soldier, "mixamorig:RightHand") ?? FindChild(soldier, "RightHand");
+            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Quaternius/assault_rifle_1.glb");
+            if (hand == null || riflePrefab == null) return;
+            GameObject rifle = (GameObject)PrefabUtility.InstantiatePrefab(riflePrefab);
+            if (rifle == null) rifle = Object.Instantiate(riflePrefab);
+            rifle.name = "ThirdPersonRifle";
+            rifle.transform.SetParent(hand, false);
+            rifle.transform.localScale = Vector3.one * 0.18f;
+            rifle.transform.localRotation = Quaternion.Euler(0f, 90f, 90f);
+        }
+
+        static Transform FindChild(Transform root, string name)
+        {
+            if (root.name == name) return root;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform found = FindChild(root.GetChild(i), name);
+                if (found != null) return found;
+            }
+            return null;
         }
 
         static void CreateBodyPart(Transform parent, string name, Vector3 localPos, Vector3 scale)
