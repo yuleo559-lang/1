@@ -115,3 +115,18 @@ Poly Haven attribution: textures, HDRI, and scanned props come from [Poly Haven]
 | TypeScript | Microsoft | https://www.typescriptlang.org | Apache-2.0 | Yes | Yes | Yes |
 
 The Quaternius rifles are verified CC0 downloads. They are stylized low-poly models, not photogrammetry scans. A higher-detail rifle from a logged-in marketplace can replace them in Batch 2.
+
+## Open-source Unity integration
+
+| Integrated path | Source repository | Commit | Author | License | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `Assets/ThirdParty/UnityCoreUtilities/Runtime/**` | https://github.com/fuchsteufelswild/Unity-Core-Utilities | `bc27be59856dc40d571221e999fd532de9d61d65` | Alper Canal | MIT | Runtime save/pool/input/audio/animation utilities only |
+| `Assets/ThirdParty/UnityCoreUtilities/External/OdinSerializer/**` | vendored by Unity-Core-Utilities; upstream https://github.com/TeamSirenix/odin-serializer | same clone | Sirenix IVS | Apache-2.0 | Required by Nexora save serialization |
+| `Assets/ThirdParty/UnityCoreUtilities/External/EditorToolboxRuntime/**` | vendored by Unity-Core-Utilities | same clone | Miłosz Matkowski | MIT | Runtime attributes referenced by Nexora.Core |
+| `Assets/ThirdParty/UnityFPSFoundation/FPSDemoRuntime/**` | https://github.com/fuchsteufelswild/Unity-FPS-Foundation | `061da7c76651a630afa3e552e9f20be69b806f8d` | Alper Canal | MIT | Weapon, recoil, reload, ammo, character, surface scripts |
+| `Assets/ThirdParty/UnityFPSFoundation/InventoryRuntime/**` | same | same | Alper Canal | MIT | Inventory runtime only |
+| `Assets/ThirdParty/UnityFPSFoundation/InteractionRuntime/**` | same | same | Alper Canal | MIT | Interaction runtime only |
+| `Assets/ThirdParty/FreeSurvivalZombieKit/AdaptedSurvivalSystems.cs` | rewrite inspired by https://github.com/leandrovieiraa/FreeSurvivalZombieKit | `622965fe995be252303598d38aafd83c3a07aef9` | EXTRACTION ZERO rewrite | Project code | Original repo has no LICENSE file; original scripts and models were not copied |
+| FPS Sample patterns only | https://github.com/Unity-Technologies/FPSSample | `c8375e7cf29cd0bcc3764b0650028a99aecb7475` | Unity Technologies | Unity Companion License | No FPS Sample files copied; LFS assets were pointers in the shallow clone |
+
+Commercial use, modification, and redistribution of the MIT and Apache-2.0 code above are allowed when the license notices are kept. FPS Sample Companion License code was not copied.

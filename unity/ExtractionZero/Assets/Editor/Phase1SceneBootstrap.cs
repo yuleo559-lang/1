@@ -1,3 +1,4 @@
+using ExtractionZero.Integration;
 using ExtractionZero.Player;
 using ExtractionZero.SaveSystem;
 using ExtractionZero.UI;
@@ -498,6 +499,7 @@ namespace ExtractionZero.EditorTools
         {
             GameObject systems = new GameObject("Systems");
             systems.AddComponent<LocalSaveManager>();
+            systems.AddComponent<ExtractionZeroRuntime>();
             GraphicsQualityManager quality = systems.AddComponent<GraphicsQualityManager>();
 
             GameObject canvasGo = new GameObject("HUDCanvas");
