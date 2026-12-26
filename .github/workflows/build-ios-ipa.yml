@@ -1,0 +1,147 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      signing:
+        description: "unsigned = AltStore/SideStore/TrollStore testing; signed = Apple cert secrets required"
+        type: choice
+        options:
+          - unsigned
+          - signed
+        default: unsigned
+  push:
+    branches: [main, master]
+    paths:
+      - "unity/ExtractionZero/**"
+      - ".github/workflows/build-ios-ipa.yml"
+
+jobs:
+  export-ios-xcode:
+    name: Unity 6 iOS Xcode export
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      signed: ${{ github.event.inputs.signing || 'unsigned' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/cache@v4
+        with:
+          path: unity/ExtractionZero/Library
+          key: Library-iOS-${{ hashFiles('unity/ExtractionZero/Assets/**', 'unity/ExtractionZero/Packages/**', 'unity/ExtractionZero/ProjectSettings/**') }}
+          restore-keys: |
+            Library-iOS-
+            Library-
+      - name: Export Xcode project
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity/ExtractionZero
+          unityVersion: 6000.0.32f1
+          targetPlatform: iOS
+          buildMethod: ExtractionZero.EditorTools.IosBuild.Build
+          buildsPath: Builds
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcode-project
+          path: Builds/iOS
+          retention-days: 14
+
+  archive-ipa:
+    name: Xcode archive and IPA
+    needs: export-ios-xcode
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-xcode-project
+          path: xcode-project
+      - name: Locate Xcode project
+        run: |
+          echo "Contents:"
+          find xcode-project -maxdepth 4 -print
+          XCPROJ=$(find xcode-project -name "*.xcodeproj" -maxdepth 5 | head -1)
+          if [ -z "$XCPROJ" ]; then
+            echo "No .xcodeproj found in Unity export"
+            exit 1
+          fi
+          echo "XCPROJ_DIR=$(dirname "$XCPROJ")" >> "$GITHUB_ENV"
+          echo "XCPROJ_NAME=$(basename "$XCPROJ")" >> "$GITHUB_ENV"
+      - name: Archive unsigned
+        if: ${{ (github.event.inputs.signing || 'unsigned') == 'unsigned' }}
+        run: |
+          cd "$XCPROJ_DIR"
+          xcodebuild \
+            -project "$XCPROJ_NAME" \
+            -scheme "Unity-iPhone" \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/ExtractionZero.xcarchive" \
+            archive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            | tail -40
+      - name: Archive signed
+        if: ${{ github.event.inputs.signing == 'signed' }}
+        env:
+          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISION_PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          if [ -z "$IOS_CERTIFICATE_BASE64" ] || [ -z "$IOS_PROVISION_PROFILE_BASE64" ]; then
+            echo "Signed IPA requires IOS_CERTIFICATE_BASE64 and IOS_PROVISION_PROFILE_BASE64 secrets."
+            exit 1
+          fi
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          CERT_PATH="$RUNNER_TEMP/cert.p12"
+          PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+          echo "$IOS_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+          echo "$IOS_PROVISION_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+          security create-keychain -p "${KEYCHAIN_PASSWORD:-tempkc}" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "${KEYCHAIN_PASSWORD:-tempkc}" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' /dev/stdin <<< "$(security cms -D -i "$PROFILE_PATH")")
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          cd "$XCPROJ_DIR"
+          xcodebuild \
+            -project "$XCPROJ_NAME" \
+            -scheme "Unity-iPhone" \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/ExtractionZero.xcarchive" \
+            archive \
+            DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
+            CODE_SIGN_STYLE=Manual \
+            | tail -40
+      - name: Package IPA
+        run: |
+          APP=$(find "$RUNNER_TEMP/ExtractionZero.xcarchive/Products/Applications" -name "*.app" | head -1)
+          if [ -z "$APP" ]; then
+            echo "Archive did not produce an .app"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          SIGNING="${{ github.event.inputs.signing || 'unsigned' }}"
+          IPA_NAME="ExtractionZero-Phase1-${SIGNING}.ipa"
+          (cd "$RUNNER_TEMP" && zip -r "$IPA_NAME" Payload)
+          ls -lh "$RUNNER_TEMP/$IPA_NAME"
+          echo "IPA_PATH=$RUNNER_TEMP/$IPA_NAME" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extraction-zero-ipa
+          path: ${{ env.IPA_PATH }}
+          retention-days: 21

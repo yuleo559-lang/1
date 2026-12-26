@@ -1,0 +1,432 @@
+:root {
+  --bg: #070b08;
+  --panel: rgba(10, 16, 12, 0.92);
+  --line: rgba(196, 168, 92, 0.35);
+  --amber: #d7b15a;
+  --olive: #8ea36a;
+  --text: #e8eadf;
+  --muted: #9aa38c;
+  --danger: #c45a3a;
+  --hud: rgba(8, 12, 9, 0.55);
+  font-family: "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.overlay,
+.modal,
+.layout-editor {
+  position: absolute;
+  inset: 0;
+}
+
+.overlay {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(80, 96, 52, 0.28), transparent 40%),
+    linear-gradient(180deg, rgba(5, 8, 6, 0.35), rgba(5, 8, 6, 0.82));
+  z-index: 20;
+}
+
+.boot-card,
+.modal-panel {
+  width: min(720px, calc(100vw - 32px));
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  padding: 28px;
+}
+
+.eyebrow {
+  color: var(--amber);
+  letter-spacing: 0.22em;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+}
+
+h1 {
+  margin-top: 10px;
+  font-size: clamp(32px, 6vw, 52px);
+  letter-spacing: 0.12em;
+}
+
+h2 {
+  color: var(--olive);
+  letter-spacing: 0.4em;
+  font-size: 18px;
+  margin-top: 4px;
+}
+
+.boot-copy,
+.muted,
+.boot-list {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.boot-list {
+  padding-left: 18px;
+}
+
+.primary-btn,
+.secondary-btn,
+.ghost-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  padding: 12px 18px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary-btn {
+  background: linear-gradient(180deg, #c9a24a, #8d6d28);
+  color: #14110a;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-top: 8px;
+}
+
+.primary-btn.compact {
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.secondary-btn {
+  background: rgba(142, 163, 106, 0.12);
+}
+
+.ghost-btn:hover,
+.secondary-btn:hover,
+.primary-btn:hover {
+  filter: brightness(1.08);
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 1px solid rgba(232, 234, 223, 0.75);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  background: rgba(232, 234, 223, 0.85);
+}
+
+.crosshair::before {
+  left: 8px;
+  top: -6px;
+  width: 1px;
+  height: 28px;
+}
+
+.crosshair::after {
+  top: 8px;
+  left: -6px;
+  height: 1px;
+  width: 28px;
+}
+
+.stance-readout,
+.weapon-readout,
+.fps-hud,
+.hint-toast,
+.stamina-wrap {
+  position: absolute;
+  background: var(--hud);
+  border: 1px solid rgba(215, 177, 90, 0.22);
+  padding: 6px 10px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.stance-readout {
+  left: 16px;
+  bottom: 18px;
+}
+
+.weapon-readout {
+  right: 16px;
+  bottom: 18px;
+}
+
+.fps-hud {
+  left: 16px;
+  top: 16px;
+  color: var(--olive);
+}
+
+.stamina-wrap {
+  left: 16px;
+  bottom: 52px;
+  width: 180px;
+}
+
+.stamina-label {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.stamina-bar {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.stamina-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #6f8a45, #d7b15a);
+}
+
+.hint-toast {
+  left: 50%;
+  top: 18%;
+  transform: translateX(-50%);
+}
+
+.touch-hud,
+.layout-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.touch-hud {
+  pointer-events: none;
+}
+
+.touch-btn,
+.joy-base,
+.joy-knob,
+.look-zone,
+.joy-zone {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.look-zone,
+.joy-zone {
+  top: 0;
+  bottom: 0;
+}
+
+.joy-zone {
+  left: 0;
+  width: 46%;
+}
+
+.look-zone {
+  right: 0;
+  width: 54%;
+}
+
+.joy-base,
+.joy-knob {
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.joy-base {
+  border: 1px solid rgba(215, 177, 90, 0.45);
+  background: rgba(8, 12, 9, 0.28);
+}
+
+.joy-knob {
+  background: rgba(215, 177, 90, 0.7);
+}
+
+.touch-btn {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(215, 177, 90, 0.5);
+  background: rgba(10, 16, 12, 0.55);
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.touch-btn.active {
+  background: rgba(215, 177, 90, 0.35);
+}
+
+.modal {
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 30;
+  pointer-events: auto;
+}
+
+.modal-panel {
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding-bottom: 28px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.settings-section {
+  border-top: 1px solid rgba(215, 177, 90, 0.16);
+  padding: 10px 0;
+}
+
+.settings-section h4 {
+  margin-bottom: 10px;
+  color: var(--amber);
+  letter-spacing: 0.08em;
+}
+
+.settings-section label {
+  display: grid;
+  grid-template-columns: 140px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.settings-section label.check {
+  grid-template-columns: 18px 1fr;
+}
+
+.settings-section input[type="range"] {
+  width: 100%;
+}
+
+.seg {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.seg button {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  padding: 8px;
+  cursor: pointer;
+}
+
+.seg button.active {
+  background: rgba(215, 177, 90, 0.22);
+  color: var(--amber);
+}
+
+.status-line {
+  color: var(--olive);
+  font-size: 12px;
+}
+
+.layout-editor {
+  z-index: 40;
+  background: rgba(4, 7, 5, 0.28);
+  pointer-events: auto;
+}
+
+.layout-toolbar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 12px;
+}
+
+.layout-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.layout-tools label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.layout-stage .touch-btn {
+  cursor: grab;
+  outline: 1px dashed rgba(215, 177, 90, 0.35);
+}
+
+.layout-stage .touch-btn.selected {
+  outline: 2px solid var(--amber);
+}
+
+@media (max-width: 720px) {
+  .settings-section label {
+    grid-template-columns: 1fr;
+  }
+
+  .boot-card,
+  .modal-panel {
+    padding: 18px;
+  }
+}

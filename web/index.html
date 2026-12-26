@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0b100c" />
+    <title>EXTRACTION ZERO · 零号撤离</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230b100c'/><path d='M6 22 L16 6 L26 22 Z' fill='%23d7b15a'/></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="boot-screen" class="overlay">
+        <div class="boot-card">
+          <div class="eyebrow">PHASE 1 · TRAINING COMPOUND</div>
+          <h1>EXTRACTION ZERO</h1>
+          <h2>零号撤离</h2>
+          <p class="boot-copy">
+            写实军事撤离射击 · 离线单机 Phase 1 训练场。进入混凝土掩体、仓库与瞭望塔，测试姿态、翻越、侧身与 1P/3P 镜头。
+          </p>
+          <ul class="boot-list">
+            <li>桌面：WASD 移动 · 鼠标视角 · Shift 冲刺 · C 蹲 · Z 卧倒 · Space 跳跃/翻越 · Q/E 侧身 · V 切换视角</li>
+            <li>移动端：左侧摇杆 + 右侧视角区 + 可自定义触控按键</li>
+            <li>Esc / 设置：灵敏度、陀螺仪、按键布局、画质与 FPS</li>
+          </ul>
+          <button id="btn-deploy" class="primary-btn" type="button">进入训练场 DEPLOY</button>
+        </div>
+      </div>
+
+      <div id="hud" class="hud hidden">
+        <div id="crosshair" class="crosshair" aria-hidden="true"></div>
+        <div id="stance-readout" class="stance-readout">STAND</div>
+        <div id="stamina-wrap" class="stamina-wrap">
+          <div class="stamina-label">STAMINA</div>
+          <div class="stamina-bar"><div id="stamina-fill" class="stamina-fill"></div></div>
+        </div>
+        <div id="weapon-readout" class="weapon-readout">M4A1 · 训练弹</div>
+        <div id="fps-hud" class="fps-hud hidden">FPS -- · -- ms</div>
+        <div id="hint-toast" class="hint-toast hidden"></div>
+        <div id="touch-hud" class="touch-hud hidden"></div>
+      </div>
+
+      <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-panel">
+          <header class="modal-head">
+            <div>
+              <div class="eyebrow">FIELD CONFIG</div>
+              <h3 id="settings-title">设置 · 操控</h3>
+            </div>
+            <button id="btn-close-settings" class="ghost-btn" type="button">关闭</button>
+          </header>
+
+          <section class="settings-section">
+            <h4>灵敏度 Sensitivity</h4>
+            <label>通用视角 <input id="sens-general" type="range" min="0.2" max="3" step="0.05" /><span data-for="sens-general"></span></label>
+            <label>ADS 瞄准 <input id="sens-ads" type="range" min="0.2" max="3" step="0.05" /><span data-for="sens-ads"></span></label>
+            <label>第一人称倍率 <input id="sens-fp" type="range" min="0.4" max="2" step="0.05" /><span data-for="sens-fp"></span></label>
+            <label>第三人称倍率 <input id="sens-tp" type="range" min="0.4" max="2" step="0.05" /><span data-for="sens-tp"></span></label>
+            <label>摇杆死区 <input id="joy-deadzone" type="range" min="0.02" max="0.4" step="0.01" /><span data-for="joy-deadzone"></span></label>
+            <label>摇杆尺寸 <input id="joy-size" type="range" min="0.7" max="1.6" step="0.05" /><span data-for="joy-size"></span></label>
+            <label class="check"><input id="touch-preview" type="checkbox" /> 在桌面预览/使用触控 HUD</label>
+            <label class="check"><input id="joy-floating" type="checkbox" /> 浮动摇杆（按下左侧任意位置出现）</label>
+          </section>
+
+          <section class="settings-section">
+            <h4>陀螺仪 Gyroscope</h4>
+            <div class="seg" id="gyro-mode">
+              <button type="button" data-mode="off">关闭</button>
+              <button type="button" data-mode="always">始终</button>
+              <button type="button" data-mode="ads">仅开镜</button>
+            </div>
+            <label>水平灵敏度 <input id="gyro-x" type="range" min="0.1" max="3" step="0.05" /><span data-for="gyro-x"></span></label>
+            <label>垂直灵敏度 <input id="gyro-y" type="range" min="0.1" max="3" step="0.05" /><span data-for="gyro-y"></span></label>
+            <label class="check"><input id="gyro-invert-x" type="checkbox" /> 反转水平 X</label>
+            <label class="check"><input id="gyro-invert-y" type="checkbox" /> 反转垂直 Y</label>
+            <button id="btn-gyro-permission" class="secondary-btn" type="button">请求 iOS 陀螺仪权限</button>
+            <p id="gyro-status" class="status-line">陀螺仪状态：未启用</p>
+          </section>
+
+          <section class="settings-section">
+            <h4>画质 Graphics · iPad 10 / A14 基线</h4>
+            <div class="seg" id="quality-mode">
+              <button type="button" data-quality="low">低</button>
+              <button type="button" data-quality="medium">中</button>
+              <button type="button" data-quality="high">高</button>
+            </div>
+            <label class="check"><input id="show-fps" type="checkbox" /> 显示 FPS / 帧时间</label>
+          </section>
+
+          <section class="settings-section">
+            <h4>按键布局 HUD Layout</h4>
+            <p class="muted">打开全屏编辑器，拖动每一个触控按钮，并单独调整大小与透明度。布局保存在本机。</p>
+            <button id="btn-open-layout" class="secondary-btn" type="button">打开自定义按键编辑器</button>
+          </section>
+        </div>
+      </div>
+
+      <div id="layout-editor" class="layout-editor hidden">
+        <div class="layout-toolbar">
+          <div>
+            <div class="eyebrow">HUD LAYOUT EDITOR</div>
+            <strong>自定义按键位置</strong>
+          </div>
+          <div class="layout-tools">
+            <label>大小 <input id="layout-scale" type="range" min="0.6" max="1.8" step="0.05" /></label>
+            <label>透明度 <input id="layout-opacity" type="range" min="0.25" max="1" step="0.05" /></label>
+            <span id="layout-selected">未选择按键</span>
+            <button id="btn-layout-save" class="primary-btn compact" type="button">保存</button>
+            <button id="btn-layout-reset" class="ghost-btn" type="button">恢复默认</button>
+            <button id="btn-layout-close" class="ghost-btn" type="button">关闭</button>
+          </div>
+        </div>
+        <div id="layout-stage" class="layout-stage"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

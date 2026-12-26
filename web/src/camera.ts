@@ -1,0 +1,80 @@
+import * as THREE from "three";
+import { raycastAabb, type AABB } from "./collision";
+import type { PlayerController } from "./player";
+
+export class PerspectiveCameraRig {
+  readonly camera: THREE.PerspectiveCamera;
+  firstPerson = true;
+  private blend = 0;
+  private readonly desired = new THREE.Vector3();
+  private readonly lookAt = new THREE.Vector3();
+  private readonly pivot = new THREE.Vector3();
+  ads = 0;
+
+  constructor(aspect: number) {
+    this.camera = new THREE.PerspectiveCamera(72, aspect, 0.06, 280);
+  }
+
+  toggle(): void {
+    this.firstPerson = !this.firstPerson;
+  }
+
+  get blendAmount(): number {
+    return this.blend;
+  }
+
+  resize(aspect: number): void {
+    this.camera.aspect = aspect;
+    this.camera.updateProjectionMatrix();
+  }
+
+  update(dt: number, player: PlayerController, colliders: AABB[], adsHeld: boolean): void {
+    this.ads = THREE.MathUtils.damp(this.ads, adsHeld ? 1 : 0, 10, dt);
+    const targetBlend = this.firstPerson ? 0 : 1;
+    this.blend = THREE.MathUtils.damp(this.blend, targetBlend, 8, dt);
+
+    const eye = player.eyeHeight();
+    const leanX = Math.cos(player.yaw) * player.lean * 0.38;
+    const leanZ = Math.sin(player.yaw) * player.lean * 0.38;
+    const head = new THREE.Vector3(
+      player.position.x + leanX,
+      player.position.y + eye,
+      player.position.z + leanZ,
+    );
+
+    const cp = Math.cos(player.pitch);
+    const sp = Math.sin(player.pitch);
+    const sy = Math.sin(player.yaw);
+    const cy = Math.cos(player.yaw);
+    const forward = new THREE.Vector3(-sy * cp, sp, -cy * cp).normalize();
+    const right = new THREE.Vector3(cy, 0, -sy).normalize();
+
+    const fpPos = head.clone().addScaledVector(forward, 0.08);
+    const fpLook = fpPos.clone().add(forward);
+
+    this.pivot.copy(head).addScaledVector(right, 0.42).add(new THREE.Vector3(0, 0.08, 0));
+    const arm = THREE.MathUtils.lerp(2.55, 1.85, this.ads);
+    this.desired.copy(this.pivot).addScaledVector(forward, -arm).addScaledVector(right, 0.18);
+    this.desired.y += 0.18;
+
+    const toCam = this.desired.clone().sub(this.pivot);
+    const dist = toCam.length();
+    const dir = toCam.multiplyScalar(1 / Math.max(dist, 0.0001));
+    const hit = raycastAabb(colliders, this.pivot.x, this.pivot.y, this.pivot.z, dir.x, dir.y, dir.z, dist);
+    if (hit) {
+      this.desired.copy(this.pivot).addScaledVector(dir, Math.max(0.35, hit.dist - 0.18));
+    }
+
+    this.lookAt.copy(this.pivot).addScaledVector(forward, 6);
+
+    this.camera.position.lerpVectors(fpPos, this.desired, this.blend);
+    const look = new THREE.Vector3().lerpVectors(fpLook, this.lookAt, this.blend);
+    this.camera.up.set(Math.sin(player.lean * 0.18 * (1 - this.blend * 0.3)), 1, 0).normalize();
+    this.camera.lookAt(look);
+    this.camera.rotateZ(-player.lean * 0.12);
+
+    const fov = THREE.MathUtils.lerp(72, 52, this.ads) + (player.sliding ? 4 : 0);
+    this.camera.fov = THREE.MathUtils.damp(this.camera.fov, fov, 10, dt);
+    this.camera.updateProjectionMatrix();
+  }
+}
