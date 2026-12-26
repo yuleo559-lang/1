@@ -1,3 +1,4 @@
+using ExtractionZero.Data;
 using ExtractionZero.Extraction;
 using ExtractionZero.Player;
 using ExtractionZero.ThirdParty.FreeSurvivalZombieKitAdapted;
@@ -13,6 +14,7 @@ namespace ExtractionZero.Integration
     {
         void Start()
         {
+            SharedGameDataLoader.EnsureLoaded();
             PlayerMovementController movement = FindFirstObjectByType<PlayerMovementController>();
             CameraPerspectiveController camera = FindFirstObjectByType<CameraPerspectiveController>();
             GyroscopeAimController gyro = FindFirstObjectByType<GyroscopeAimController>();

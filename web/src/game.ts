@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { loadArtAssets, type ArtAssets } from "./assets";
 import { PerspectiveCameraRig } from "./camera";
+import { getAmmo, getWeapon, loadSharedGameData, type SharedGameData } from "./data/sharedData";
 import { TouchHud } from "./hud";
 import { InputState } from "./input";
 import { PlayerController } from "./player";
@@ -18,6 +19,7 @@ export class Game {
   private soldier: SoldierAvatar;
   private viewmodel: WeaponViewmodel;
   private art: ArtAssets | null = null;
+  private sharedData: SharedGameData | null = null;
   private readonly clock = new THREE.Clock();
   private running = false;
   private paused = false;
@@ -81,6 +83,8 @@ export class Game {
 
   async loadArt(): Promise<void> {
     const quality = qualityConfig(this.settings.quality);
+    this.sharedData = await loadSharedGameData();
+    (window as Window & { __EZ_DATA__?: SharedGameData }).__EZ_DATA__ = this.sharedData;
     this.art = await loadArtAssets(quality.anisotropy);
     applyArtToWorld(this.world, this.scene, this.renderer, this.art);
     await this.soldier.load(this.art.soldier, this.art.rifle);
@@ -277,7 +281,10 @@ export class Game {
     this.hud.stance.textContent = `${stanceLabel}${this.player.lean < -0.2 ? " · LEAN L" : this.player.lean > 0.2 ? " · LEAN R" : ""}`;
     this.hud.stamina.style.width = `${Math.round(this.player.stamina * 100)}%`;
     const visualFp = firstPersonView;
-    this.hud.weapon.textContent = `${this.viewmodel.weaponName} · ${visualFp ? "1P" : "3P"}${ads ? " · ADS" : ""}${inspecting ? " · INSPECT" : ""}`;
+    const weapon = this.sharedData ? getWeapon(this.sharedData, "m4a1") : null;
+    const ammo = this.sharedData && weapon ? getAmmo(this.sharedData, weapon.defaultAmmoId) : null;
+    const ammoLabel = ammo ? ` · ${ammo.displayName} · T${ammo.tier}` : "";
+    this.hud.weapon.textContent = `${this.viewmodel.weaponName}${ammoLabel} · ${visualFp ? "1P" : "3P"}${ads ? " · ADS" : ""}${inspecting ? " · INSPECT" : ""}`;
     if (this.settings.showFps) {
       this.hud.fps.textContent = `FPS ${this.fpsValue.toFixed(0)} · ${this.frameMs.toFixed(1)} ms`;
     }

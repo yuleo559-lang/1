@@ -1,0 +1,33 @@
+{
+  "raidDurationSec": 1800,
+  "extractionCountdownSec": 8,
+  "dropBackpackOnDeath": true,
+  "protectSecureContainer": true,
+  "keepEquippedOnExtract": true,
+  "extractionPoints": [
+    {
+      "id": "north_gate",
+      "displayName": "North Gate",
+      "x": 0,
+      "z": -36,
+      "radiusM": 4.5,
+      "requiresPower": false
+    },
+    {
+      "id": "west_tunnel",
+      "displayName": "West Tunnel",
+      "x": -36,
+      "z": 4,
+      "radiusM": 3.8,
+      "requiresPower": true
+    },
+    {
+      "id": "tower_heli",
+      "displayName": "Tower Helipad",
+      "x": 24,
+      "z": -20,
+      "radiusM": 5.2,
+      "requiresPower": false
+    }
+  ]
+}
