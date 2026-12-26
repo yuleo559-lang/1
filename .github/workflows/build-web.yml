@@ -1,5 +1,6 @@
 name: Build Web
 
+# Deploys the Vite/Three.js client to GitHub Pages.
 on:
   push:
     branches: [main, master]

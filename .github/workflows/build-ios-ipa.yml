@@ -10,11 +10,6 @@ on:
           - unsigned
           - signed
         default: unsigned
-  push:
-    branches: [main, master]
-    paths:
-      - "unity/ExtractionZero/**"
-      - ".github/workflows/build-ios-ipa.yml"
 
 jobs:
   export-ios-xcode:
