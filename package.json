@@ -2,7 +2,7 @@
   "name": "extraction-zero",
   "private": true,
   "version": "0.1.0",
-  "description": "EXTRACTION ZERO / 零号撤离 — Phase 1 playable web build + Unity 6 iOS project",
+  "description": "EXTRACTION ZERO / 零号撤离 — Phase 1 playable web build + Unity 6 iOS project with open-source runtime integration",
   "scripts": {
     "dev": "npm --prefix web run dev",
     "build": "npm --prefix web run build",
