@@ -1,3 +1,4 @@
+using ExtractionZero.Integration;
 using ExtractionZero.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -25,6 +26,7 @@ namespace ExtractionZero.UI
         Vector2 _joyOrigin;
         bool _sprintToggle;
         bool _adsToggle;
+        bool _touchFire;
 
         public Vector2 Move => _move;
         public Vector2 LookDelta => _look;
@@ -59,7 +61,13 @@ namespace ExtractionZero.UI
             if (Input.GetKeyDown(KeyCode.Z)) movement.PronePressed = true;
             if (Input.GetKeyDown(KeyCode.R)) movement.RequestReload(Input.GetKey(KeyCode.LeftShift));
             if (Input.GetKeyDown(KeyCode.F)) movement.RequestInspect();
+            bool mouseFire = Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked;
+            movement.FireHeld = mouseFire || _touchFire;
             if (Input.GetMouseButtonDown(0) && Cursor.lockState == CursorLockMode.Locked) movement.RequestFire();
+            if (Input.GetKeyDown(KeyCode.B))
+            {
+                FindFirstObjectByType<WeaponStateMachine>()?.ToggleFireMode();
+            }
             if (Input.GetKeyDown(KeyCode.Alpha1)) movement.RequestWeaponSwitch(1);
             if (Input.GetKeyDown(KeyCode.Alpha2)) movement.RequestWeaponSwitch(2);
             if (Input.GetKeyDown(KeyCode.Alpha3)) movement.RequestWeaponSwitch(3);
@@ -88,7 +96,12 @@ namespace ExtractionZero.UI
             switch (id)
             {
                 case "fire":
+                    _touchFire = true;
+                    movement.FireHeld = true;
                     movement.RequestFire();
+                    break;
+                case "fireMode":
+                    FindFirstObjectByType<WeaponStateMachine>()?.ToggleFireMode();
                     break;
                 case "ads":
                     _adsToggle = !_adsToggle;
@@ -122,6 +135,12 @@ namespace ExtractionZero.UI
             if (movement == null) return;
             if (id == "leanL") movement.LeanLeftHeld = held;
             if (id == "leanR") movement.LeanRightHeld = held;
+        }
+
+        public void SetFireHeld(bool held)
+        {
+            _touchFire = held;
+            if (movement != null) movement.FireHeld = held || (Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked);
         }
 
         void HandleTouches()
@@ -216,6 +235,7 @@ namespace ExtractionZero.UI
         {
             if (input == null) return;
             if (buttonId == "leanL" || buttonId == "leanR") input.SetLean(buttonId, false);
+            if (buttonId == "fire") input.SetFireHeld(false);
         }
     }
 }

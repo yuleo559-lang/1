@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ExtractionZero.Data;
 using UnityEngine;
 
 namespace ExtractionZero.Extraction
@@ -40,6 +41,13 @@ namespace ExtractionZero.Extraction
         public int rows = 8;
         public List<GridItem> items = new List<GridItem>();
 
+        public void ApplySharedRules()
+        {
+            InventoryRules rules = SharedGameDataLoader.Inventory;
+            columns = Mathf.Max(1, rules.defaultBackpackColumns);
+            rows = Mathf.Max(1, rules.rows);
+        }
+
         public bool TryAdd(GridItem item)
         {
             if (item == null) return false;
@@ -78,6 +86,26 @@ namespace ExtractionZero.Extraction
         public void ApplySize(SecureContainerSize next)
         {
             size = next;
+            InventoryRules rules = SharedGameDataLoader.Inventory;
+            string id = next == SecureContainerSize.Size3x3
+                ? "secure_3x3"
+                : next == SecureContainerSize.Size3x4
+                    ? "secure_3x4"
+                    : "secure_2x2";
+            if (rules.secureContainers != null)
+            {
+                for (int i = 0; i < rules.secureContainers.Length; i++)
+                {
+                    SecureContainerRule rule = rules.secureContainers[i];
+                    if (rule != null && rule.id == id)
+                    {
+                        grid.columns = Mathf.Max(1, rule.columns);
+                        grid.rows = Mathf.Max(1, rule.rows);
+                        return;
+                    }
+                }
+            }
+
             switch (next)
             {
                 case SecureContainerSize.Size3x3:

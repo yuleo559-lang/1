@@ -1,0 +1,136 @@
+{
+  "armor": [
+    {
+      "id": "body_t1_scav_vest",
+      "displayName": "Scav Soft Vest",
+      "slot": "body",
+      "tier": 1,
+      "maxDurability": 20,
+      "bluntDamageRatio": 0.42,
+      "movementPenalty": 0.02,
+      "repairEfficiency": 0.82,
+      "baseValue": 4200
+    },
+    {
+      "id": "body_t2_paca",
+      "displayName": "PACA Soft Armor",
+      "slot": "body",
+      "tier": 2,
+      "maxDurability": 30,
+      "bluntDamageRatio": 0.38,
+      "movementPenalty": 0.04,
+      "repairEfficiency": 0.78,
+      "baseValue": 9800
+    },
+    {
+      "id": "body_t3_press",
+      "displayName": "Press Armor Vest",
+      "slot": "body",
+      "tier": 3,
+      "maxDurability": 40,
+      "bluntDamageRatio": 0.32,
+      "movementPenalty": 0.07,
+      "repairEfficiency": 0.7,
+      "baseValue": 24500
+    },
+    {
+      "id": "body_t4_6b13",
+      "displayName": "6B13 Assault Armor",
+      "slot": "body",
+      "tier": 4,
+      "maxDurability": 55,
+      "bluntDamageRatio": 0.26,
+      "movementPenalty": 0.11,
+      "repairEfficiency": 0.62,
+      "baseValue": 62000
+    },
+    {
+      "id": "body_t5_gen4",
+      "displayName": "Gen4 Assault Armor",
+      "slot": "body",
+      "tier": 5,
+      "maxDurability": 70,
+      "bluntDamageRatio": 0.2,
+      "movementPenalty": 0.16,
+      "repairEfficiency": 0.54,
+      "baseValue": 128000
+    },
+    {
+      "id": "body_t6_slick",
+      "displayName": "Slick Plate Carrier",
+      "slot": "body",
+      "tier": 6,
+      "maxDurability": 85,
+      "bluntDamageRatio": 0.14,
+      "movementPenalty": 0.12,
+      "repairEfficiency": 0.48,
+      "baseValue": 245000
+    },
+    {
+      "id": "helmet_t1_ssh68",
+      "displayName": "SSh-68 Steel Helmet",
+      "slot": "helmet",
+      "tier": 1,
+      "maxDurability": 18,
+      "bluntDamageRatio": 0.48,
+      "movementPenalty": 0.01,
+      "repairEfficiency": 0.7,
+      "baseValue": 3100
+    },
+    {
+      "id": "helmet_t2_kolpak",
+      "displayName": "Kolpak-1S Helmet",
+      "slot": "helmet",
+      "tier": 2,
+      "maxDurability": 25,
+      "bluntDamageRatio": 0.42,
+      "movementPenalty": 0.02,
+      "repairEfficiency": 0.66,
+      "baseValue": 7400
+    },
+    {
+      "id": "helmet_t3_ulach",
+      "displayName": "ULACH Helmet",
+      "slot": "helmet",
+      "tier": 3,
+      "maxDurability": 35,
+      "bluntDamageRatio": 0.34,
+      "movementPenalty": 0.03,
+      "repairEfficiency": 0.6,
+      "baseValue": 28600
+    },
+    {
+      "id": "helmet_t4_fast",
+      "displayName": "FAST MT Helmet",
+      "slot": "helmet",
+      "tier": 4,
+      "maxDurability": 42,
+      "bluntDamageRatio": 0.28,
+      "movementPenalty": 0.04,
+      "repairEfficiency": 0.55,
+      "baseValue": 54000
+    },
+    {
+      "id": "helmet_t5_altyn",
+      "displayName": "Altyn Helmet",
+      "slot": "helmet",
+      "tier": 5,
+      "maxDurability": 50,
+      "bluntDamageRatio": 0.22,
+      "movementPenalty": 0.08,
+      "repairEfficiency": 0.5,
+      "baseValue": 98000
+    },
+    {
+      "id": "helmet_t6_vulkan",
+      "displayName": "Vulkan-5 Helmet",
+      "slot": "helmet",
+      "tier": 6,
+      "maxDurability": 60,
+      "bluntDamageRatio": 0.16,
+      "movementPenalty": 0.1,
+      "repairEfficiency": 0.44,
+      "baseValue": 186000
+    }
+  ]
+}

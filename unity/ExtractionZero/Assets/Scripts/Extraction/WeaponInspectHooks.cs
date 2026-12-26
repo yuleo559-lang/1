@@ -28,6 +28,6 @@ namespace ExtractionZero.Extraction
             durability = Mathf.Clamp01(durability - Mathf.Abs(amount));
         }
 
-        public bool IsInspecting => weapons != null && weapons.State == WeaponRuntimeState.Inspect;
+        public bool IsInspecting => weapons != null && weapons.IsInspecting;
     }
 }

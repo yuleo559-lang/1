@@ -198,6 +198,27 @@ h2 {
 .weapon-readout {
   right: 16px;
   bottom: 18px;
+  max-width: min(72vw, 640px);
+  text-align: right;
+}
+
+.hit-marker {
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid #f2efe4;
+  transform: rotate(45deg);
+  background: transparent;
+}
+
+.hit-marker.pen {
+  border-color: #8dff9a;
+}
+
+.hit-marker.block {
+  border-color: #ff8d7a;
 }
 
 .fps-hud {

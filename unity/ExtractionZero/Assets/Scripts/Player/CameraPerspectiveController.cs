@@ -32,6 +32,10 @@ namespace ExtractionZero.Player
         float _ads;
         bool _inspectReturnToThird;
         float _inspectTimer;
+        float _recoilPitch;
+        float _recoilYaw;
+        float _adsFov = 52f;
+        float _recoilRecovery = 9.4f;
 
         public bool IsFirstPerson => _firstPerson;
         public float Blend => _blend;
@@ -72,6 +76,18 @@ namespace ExtractionZero.Player
             }
         }
 
+        public void AddRecoil(float pitchDeg, float yawDeg)
+        {
+            _recoilPitch += pitchDeg;
+            _recoilYaw += yawDeg;
+        }
+
+        public void ConfigureWeaponFeel(float adsFov, float recoveryRate)
+        {
+            if (adsFov > 20f) _adsFov = adsFov;
+            if (recoveryRate > 0.1f) _recoilRecovery = recoveryRate;
+        }
+
         public void SetLookInput(Vector2 lookDelta)
         {
             _lookInput = lookDelta;
@@ -104,6 +120,8 @@ namespace ExtractionZero.Player
             _yaw += _lookInput.x * mouseSensitivity;
             _pitch = Mathf.Clamp(_pitch - _lookInput.y * mouseSensitivity, minPitch, maxPitch);
             _lookInput = Vector2.zero;
+            _recoilPitch = Mathf.Lerp(_recoilPitch, 0f, 1f - Mathf.Exp(-_recoilRecovery * dt));
+            _recoilYaw = Mathf.Lerp(_recoilYaw, 0f, 1f - Mathf.Exp(-_recoilRecovery * dt));
 
             player.rotation = Quaternion.Euler(0f, _yaw, 0f);
 
@@ -135,7 +153,7 @@ namespace ExtractionZero.Player
                 : player.position + Vector3.up * 1.62f;
             head += player.right * leanOffset;
 
-            Quaternion lookRot = Quaternion.Euler(_pitch, _yaw, -lean * 12f);
+            Quaternion lookRot = Quaternion.Euler(_pitch - _recoilPitch, _yaw + _recoilYaw, -lean * 12f);
             Vector3 forward = lookRot * Vector3.forward;
             Vector3 right = Quaternion.Euler(0f, _yaw, 0f) * Vector3.right;
 
@@ -161,7 +179,7 @@ namespace ExtractionZero.Player
             worldCamera.transform.rotation = Quaternion.LookRotation((lookPoint - camPos).normalized, Vector3.up);
             worldCamera.transform.Rotate(0f, 0f, -lean * 8f * (1f - _blend * 0.3f), Space.Self);
 
-            float targetFov = Mathf.Lerp(72f, 52f, _ads);
+            float targetFov = Mathf.Lerp(72f, _adsFov, _ads);
             worldCamera.fieldOfView = Mathf.Lerp(worldCamera.fieldOfView, targetFov, 1f - Mathf.Exp(-10f * dt));
 
             bool showFp = _blend < 0.45f;

@@ -1,0 +1,158 @@
+{
+  "items": [
+    {
+      "id": "medkit_ai2",
+      "displayName": "AI-2 Medkit",
+      "category": "medical",
+      "width": 1,
+      "height": 1,
+      "weightKg": 0.18,
+      "baseValue": 4200,
+      "rarity": "common",
+      "stackMax": 1
+    },
+    {
+      "id": "medkit_salewa",
+      "displayName": "Salewa First Aid Kit",
+      "category": "medical",
+      "width": 1,
+      "height": 2,
+      "weightKg": 0.4,
+      "baseValue": 16800,
+      "rarity": "uncommon",
+      "stackMax": 1
+    },
+    {
+      "id": "medkit_ifak",
+      "displayName": "IFAK Personal Kit",
+      "category": "medical",
+      "width": 1,
+      "height": 1,
+      "weightKg": 0.28,
+      "baseValue": 22400,
+      "rarity": "uncommon",
+      "stackMax": 1
+    },
+    {
+      "id": "bandage_army",
+      "displayName": "Army Bandage",
+      "category": "medical",
+      "width": 1,
+      "height": 1,
+      "weightKg": 0.08,
+      "baseValue": 1800,
+      "rarity": "common",
+      "stackMax": 4
+    },
+    {
+      "id": "painkillers_analgin",
+      "displayName": "Analgin Painkillers",
+      "category": "medical",
+      "width": 1,
+      "height": 1,
+      "weightKg": 0.05,
+      "baseValue": 3600,
+      "rarity": "common",
+      "stackMax": 2
+    },
+    {
+      "id": "painkillers_ibuprofen",
+      "displayName": "Ibuprofen",
+      "category": "medical",
+      "width": 1,
+      "height": 1,
+      "weightKg": 0.06,
+      "baseValue": 8200,
+      "rarity": "uncommon",
+      "stackMax": 2
+    },
+    {
+      "id": "loot_gpu",
+      "displayName": "Graphics Card",
+      "category": "electronic",
+      "width": 2,
+      "height": 1,
+      "weightKg": 0.7,
+      "baseValue": 186000,
+      "rarity": "rare",
+      "stackMax": 1
+    },
+    {
+      "id": "loot_military_cable",
+      "displayName": "Military Cable",
+      "category": "military",
+      "width": 2,
+      "height": 1,
+      "weightKg": 0.55,
+      "baseValue": 14200,
+      "rarity": "uncommon",
+      "stackMax": 1
+    },
+    {
+      "id": "loot_nvg",
+      "displayName": "Night Vision Goggles",
+      "category": "military",
+      "width": 2,
+      "height": 2,
+      "weightKg": 0.85,
+      "baseValue": 98000,
+      "rarity": "rare",
+      "stackMax": 1
+    },
+    {
+      "id": "loot_gold_chain",
+      "displayName": "Gold Chain",
+      "category": "valuable",
+      "width": 1,
+      "height": 1,
+      "weightKg": 0.12,
+      "baseValue": 42000,
+      "rarity": "rare",
+      "stackMax": 1
+    },
+    {
+      "id": "loot_bitcoin",
+      "displayName": "Physical Bitcoin",
+      "category": "valuable",
+      "width": 1,
+      "height": 1,
+      "weightKg": 0.02,
+      "baseValue": 265000,
+      "rarity": "legendary",
+      "stackMax": 1
+    },
+    {
+      "id": "loot_intel_folder",
+      "displayName": "Intelligence Folder",
+      "category": "valuable",
+      "width": 1,
+      "height": 2,
+      "weightKg": 0.22,
+      "baseValue": 74000,
+      "rarity": "rare",
+      "stackMax": 1
+    },
+    {
+      "id": "loot_cpu_fan",
+      "displayName": "CPU Fan",
+      "category": "electronic",
+      "width": 1,
+      "height": 1,
+      "weightKg": 0.16,
+      "baseValue": 6400,
+      "rarity": "common",
+      "stackMax": 2
+    },
+    {
+      "id": "loot_propane",
+      "displayName": "Propane Tank",
+      "category": "military",
+      "width": 2,
+      "height": 2,
+      "weightKg": 4.8,
+      "baseValue": 18600,
+      "rarity": "uncommon",
+      "stackMax": 1
+    }
+  ]
+}

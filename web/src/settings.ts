@@ -40,6 +40,7 @@ export const HUD_BUTTON_IDS = [
   "toggleCam",
   "inspect",
   "sprint",
+  "fireMode",
   "settings",
 ] as const;
 
@@ -57,6 +58,7 @@ export const HUD_BUTTON_LABELS: Record<HudButtonId, string> = {
   toggleCam: "视角",
   inspect: "检视",
   sprint: "冲刺",
+  fireMode: "模式",
   settings: "设置",
 };
 
@@ -72,6 +74,7 @@ export const DEFAULT_HUD_LAYOUT: HudButtonLayout[] = [
   { id: "toggleCam", x: 0.12, y: 0.16, scale: 0.9, opacity: 0.8 },
   { id: "inspect", x: 0.24, y: 0.16, scale: 0.85, opacity: 0.76 },
   { id: "sprint", x: 0.22, y: 0.78, scale: 0.95, opacity: 0.8 },
+  { id: "fireMode", x: 0.36, y: 0.16, scale: 0.85, opacity: 0.76 },
   { id: "settings", x: 0.92, y: 0.1, scale: 0.85, opacity: 0.82 },
 ];
 

@@ -1,6 +1,5 @@
 using Nexora.InventorySystem;
 using System;
-using System.Drawing.Text;
 using UnityEngine;
 
 namespace Nexora.FPSDemo.Handhelds

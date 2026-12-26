@@ -1,0 +1,89 @@
+{
+  "factions": [
+    {
+      "id": "patrol",
+      "displayName": "Patrol",
+      "hp": 80,
+      "armorTier": 1,
+      "visionRangeM": 42,
+      "hearingRangeM": 28,
+      "reactionSec": 0.55,
+      "accuracy": 0.38,
+      "weaponPool": ["mp5", "m9"],
+      "distanceTickTiers": [
+        { "maxDistanceM": 25, "tickHz": 20 },
+        { "maxDistanceM": 60, "tickHz": 10 },
+        { "maxDistanceM": 120, "tickHz": 4 },
+        { "maxDistanceM": 999, "tickHz": 1 }
+      ]
+    },
+    {
+      "id": "armed_militia",
+      "displayName": "Armed Militia",
+      "hp": 95,
+      "armorTier": 2,
+      "visionRangeM": 55,
+      "hearingRangeM": 36,
+      "reactionSec": 0.42,
+      "accuracy": 0.48,
+      "weaponPool": ["m4a1", "mp5"],
+      "distanceTickTiers": [
+        { "maxDistanceM": 30, "tickHz": 24 },
+        { "maxDistanceM": 70, "tickHz": 12 },
+        { "maxDistanceM": 140, "tickHz": 5 },
+        { "maxDistanceM": 999, "tickHz": 1 }
+      ]
+    },
+    {
+      "id": "elite_guard",
+      "displayName": "Elite Guard",
+      "hp": 120,
+      "armorTier": 4,
+      "visionRangeM": 68,
+      "hearingRangeM": 44,
+      "reactionSec": 0.28,
+      "accuracy": 0.62,
+      "weaponPool": ["m4a1"],
+      "distanceTickTiers": [
+        { "maxDistanceM": 35, "tickHz": 30 },
+        { "maxDistanceM": 80, "tickHz": 15 },
+        { "maxDistanceM": 160, "tickHz": 6 },
+        { "maxDistanceM": 999, "tickHz": 2 }
+      ]
+    },
+    {
+      "id": "special_forces",
+      "displayName": "Special Forces",
+      "hp": 140,
+      "armorTier": 5,
+      "visionRangeM": 78,
+      "hearingRangeM": 52,
+      "reactionSec": 0.2,
+      "accuracy": 0.74,
+      "weaponPool": ["m4a1"],
+      "distanceTickTiers": [
+        { "maxDistanceM": 40, "tickHz": 30 },
+        { "maxDistanceM": 90, "tickHz": 18 },
+        { "maxDistanceM": 180, "tickHz": 8 },
+        { "maxDistanceM": 999, "tickHz": 2 }
+      ]
+    },
+    {
+      "id": "boss",
+      "displayName": "Boss",
+      "hp": 220,
+      "armorTier": 6,
+      "visionRangeM": 90,
+      "hearingRangeM": 60,
+      "reactionSec": 0.16,
+      "accuracy": 0.82,
+      "weaponPool": ["m4a1"],
+      "distanceTickTiers": [
+        { "maxDistanceM": 45, "tickHz": 30 },
+        { "maxDistanceM": 100, "tickHz": 20 },
+        { "maxDistanceM": 200, "tickHz": 8 },
+        { "maxDistanceM": 999, "tickHz": 3 }
+      ]
+    }
+  ]
+}

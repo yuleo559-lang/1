@@ -1,7 +1,6 @@
 using Nexora.FPSDemo.Movement;
 using Nexora.Motion;
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Nexora.FPSDemo.ProceduralMotion

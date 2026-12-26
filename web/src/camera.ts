@@ -10,6 +10,9 @@ export class PerspectiveCameraRig {
   private readonly lookAt = new THREE.Vector3();
   private readonly pivot = new THREE.Vector3();
   ads = 0;
+  recoilPitch = 0;
+  recoilYaw = 0;
+  adsFov = 52;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(72, aspect, 0.06, 280);
@@ -21,6 +24,16 @@ export class PerspectiveCameraRig {
 
   get blendAmount(): number {
     return this.blend;
+  }
+
+  addRecoil(pitchDeg: number, yawDeg: number): void {
+    this.recoilPitch += THREE.MathUtils.degToRad(pitchDeg);
+    this.recoilYaw += THREE.MathUtils.degToRad(yawDeg);
+  }
+
+  recoverRecoil(dt: number, rate: number): void {
+    this.recoilPitch = THREE.MathUtils.damp(this.recoilPitch, 0, rate, dt);
+    this.recoilYaw = THREE.MathUtils.damp(this.recoilYaw, 0, rate, dt);
   }
 
   resize(aspect: number): void {
@@ -42,10 +55,12 @@ export class PerspectiveCameraRig {
       player.position.z + leanZ,
     );
 
-    const cp = Math.cos(player.pitch);
-    const sp = Math.sin(player.pitch);
-    const sy = Math.sin(player.yaw);
-    const cy = Math.cos(player.yaw);
+    const pitch = player.pitch + this.recoilPitch;
+    const yaw = player.yaw + this.recoilYaw;
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    const sy = Math.sin(yaw);
+    const cy = Math.cos(yaw);
     const forward = new THREE.Vector3(-sy * cp, sp, -cy * cp).normalize();
     const right = new THREE.Vector3(cy, 0, -sy).normalize();
 
@@ -73,7 +88,7 @@ export class PerspectiveCameraRig {
     this.camera.lookAt(look);
     this.camera.rotateZ(-player.lean * 0.12);
 
-    const fov = THREE.MathUtils.lerp(72, 52, this.ads) + (player.sliding ? 4 : 0);
+    const fov = THREE.MathUtils.lerp(72, this.adsFov, this.ads) + (player.sliding ? 4 : 0);
     this.camera.fov = THREE.MathUtils.damp(this.camera.fov, fov, 10, dt);
     this.camera.updateProjectionMatrix();
   }

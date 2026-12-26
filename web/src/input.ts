@@ -16,6 +16,8 @@ export class InputState {
   mouseDY = 0;
   pointerLocked = false;
   firePressed = false;
+  fireHeld = false;
+  fireModePressed = false;
   adsHeld = false;
   reloadPressed = false;
   inspectPressed = false;
@@ -69,6 +71,7 @@ export class InputState {
     this.gyroDX = 0;
     this.gyroDY = 0;
     this.firePressed = false;
+    this.fireModePressed = false;
     this.reloadPressed = false;
     this.inspectPressed = false;
     this.jumpPressed = false;
@@ -133,6 +136,7 @@ export class InputState {
     if (event.code === "KeyC") this.crouchPressed = true;
     if (event.code === "KeyZ") this.pronePressed = true;
     if (event.code === "KeyR") this.reloadPressed = true;
+    if (event.code === "KeyB") this.fireModePressed = true;
     if (event.code === "KeyF") this.inspectPressed = true;
     if (event.code === "KeyV") this.toggleCamPressed = true;
     if (event.code === "Escape") this.settingsPressed = true;
@@ -157,11 +161,15 @@ export class InputState {
 
   private onMouseDown = (event: MouseEvent): void => {
     if (!this.pointerLocked) return;
-    if (event.button === 0) this.firePressed = true;
+    if (event.button === 0) {
+      this.firePressed = true;
+      this.fireHeld = true;
+    }
     if (event.button === 2) this.adsHeld = true;
   };
 
   private onMouseUp = (event: MouseEvent): void => {
+    if (event.button === 0) this.fireHeld = false;
     if (event.button === 2) this.adsHeld = false;
   };
 

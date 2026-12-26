@@ -114,7 +114,7 @@ Poly Haven attribution: textures, HDRI, and scanned props come from [Poly Haven]
 | Vite | Vite contributors | https://vitejs.dev | MIT | Yes | Yes | Yes |
 | TypeScript | Microsoft | https://www.typescriptlang.org | Apache-2.0 | Yes | Yes | Yes |
 
-The Quaternius rifles are verified CC0 downloads. They are stylized low-poly models, not photogrammetry scans. A higher-detail rifle from a logged-in marketplace can replace them in Batch 2.
+The Quaternius rifles are verified CC0 downloads. They are stylized low-poly models, not photogrammetry scans. `assault_rifle_1.glb` is the licensed CC0 prototype M4A1 stand-in for Phase 2.1 and is awaiting a high-poly replacement. A higher-detail rifle from a logged-in marketplace can replace it later.
 
 ## Open-source Unity integration
 

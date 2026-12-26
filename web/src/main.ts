@@ -129,7 +129,7 @@ async function deploy(): Promise<void> {
   input.beginPlay(touch);
   game.start();
   game.applySettings(settings);
-  game.showHint("训练场已部署 · V 切换 1P/3P · Esc 打开设置");
+  game.showHint("训练场已部署 · 左键开火 · B 切换单发/连发 · R 换弹 · V 切换 1P/3P");
   applyCaptureMode();
 }
 

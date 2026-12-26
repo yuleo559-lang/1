@@ -527,7 +527,7 @@ namespace ExtractionZero.EditorTools
             look.offsetMin = Vector2.zero;
             look.offsetMax = Vector2.zero;
 
-            string[] ids = { "fire", "ads", "reload", "crouch", "prone", "jump", "leanL", "leanR", "toggleCam", "inspect", "sprint", "settings" };
+            string[] ids = { "fire", "ads", "reload", "crouch", "prone", "jump", "leanL", "leanR", "toggleCam", "inspect", "sprint", "fireMode", "settings" };
             foreach (string id in ids)
             {
                 RectTransform btn = CreateUiButton(canvasRect, id, id);

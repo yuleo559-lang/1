@@ -1,0 +1,13 @@
+{
+  "defaultBackpackColumns": 6,
+  "rows": 8,
+  "maxWeightKg": 42,
+  "overweightRatio": 1.15,
+  "allowRotate": true,
+  "sortOrder": ["weapon", "ammo", "armor", "medical", "valuable", "electronic", "military"],
+  "secureContainers": [
+    { "id": "secure_2x2", "columns": 2, "rows": 2 },
+    { "id": "secure_3x3", "columns": 3, "rows": 3 },
+    { "id": "secure_3x4", "columns": 3, "rows": 4 }
+  ]
+}
