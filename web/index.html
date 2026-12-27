@@ -65,22 +65,68 @@
       </div>
 
       <div id="stash-screen" class="overlay hidden">
-        <div class="boot-card stash-card">
-          <div class="eyebrow">PRE-RAID STASH</div>
-          <h2>仓库与安全箱</h2>
-          <p id="stash-credits" class="boot-copy">Credits --</p>
-          <div id="stash-list" class="stash-list"></div>
-          <div class="seg" id="secure-size">
-            <button type="button" data-size="secure_2x2">安全箱 2×2</button>
-            <button type="button" data-size="secure_3x3">3×3</button>
-            <button type="button" data-size="secure_3x4">3×4</button>
+        <div class="hub-shell">
+          <header class="hub-head">
+            <div>
+              <div class="eyebrow">HIDEOUT · PRE-RAID</div>
+              <h2>仓库 · 装备 · 商人</h2>
+              <p id="stash-credits" class="boot-copy">Credits --</p>
+            </div>
+            <div class="hub-head-actions">
+              <button id="btn-stash-deploy" class="primary-btn compact" type="button">进入战局 DEPLOY RAID</button>
+            </div>
+          </header>
+          <div class="hub-toolbar">
+            <input id="stash-search" type="search" placeholder="搜索物品 Search" />
+            <select id="stash-filter">
+              <option value="all">全部</option>
+              <option value="weapon">武器</option>
+              <option value="ammo">弹药</option>
+              <option value="armor">装备</option>
+              <option value="medical">医疗</option>
+              <option value="attachment">配件</option>
+              <option value="material">材料</option>
+              <option value="valuable">贵重</option>
+              <option value="quest">任务</option>
+            </select>
+            <button id="btn-stash-rotate" class="ghost-btn" type="button">旋转 R</button>
+            <button id="btn-stash-sort" class="ghost-btn" type="button">整理</button>
+            <button id="btn-stash-equip" class="ghost-btn" type="button">装备</button>
+            <button id="btn-stash-unequip" class="ghost-btn" type="button">卸下</button>
+            <button id="btn-stash-sell" class="ghost-btn" type="button">出售</button>
+            <button id="btn-stash-expand" class="ghost-btn" type="button">扩容仓库</button>
           </div>
-          <div class="seg" id="pack-size">
-            <button type="button" data-pack="small">小型 4×4</button>
-            <button type="button" data-pack="tactical">战术 5×6</button>
-            <button type="button" data-pack="military">军用 6×8</button>
+          <div class="hub-columns">
+            <section class="hub-column">
+              <h4>网格仓库 STASH</h4>
+              <div id="stash-grid" class="stash-grid"></div>
+              <div id="stash-list" class="stash-list"></div>
+            </section>
+            <section class="hub-column">
+              <h4>战备栏 LOADOUT</h4>
+              <div id="loadout-slots" class="loadout-slots"></div>
+              <p id="loadout-stats" class="boot-copy"></p>
+              <div class="seg" id="secure-size">
+                <button type="button" data-size="secure_2x2">安全箱 2×2</button>
+                <button type="button" data-size="secure_3x3">3×3</button>
+                <button type="button" data-size="secure_3x4">3×4</button>
+              </div>
+              <div class="seg" id="pack-size">
+                <button type="button" data-pack="small">小型 4×4</button>
+                <button type="button" data-pack="tactical">战术 5×6</button>
+                <button type="button" data-pack="military">军用 6×8</button>
+              </div>
+            </section>
+            <section class="hub-column trader-column">
+              <h4>商人 TRADERS</h4>
+              <div id="trader-tabs" class="trader-tabs"></div>
+              <div id="trader-bars" class="trader-bars"></div>
+              <button id="btn-trader-refresh" class="ghost-btn" type="button">刷新库存</button>
+              <div id="trader-stock" class="trader-stock"></div>
+              <h4>交易记录</h4>
+              <div id="trader-log" class="trader-log"></div>
+            </section>
           </div>
-          <button id="btn-stash-deploy" class="primary-btn" type="button">进入战局 DEPLOY RAID</button>
         </div>
       </div>
 

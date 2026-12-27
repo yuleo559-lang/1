@@ -20,6 +20,8 @@ namespace ExtractionZero.Data
         static InventoryRules _inventory;
         static ContainerLootCatalog _lootContainers;
         static ExtractionRules _extraction;
+        static ExtractionZero.Meta.EZTraderCatalog _traders;
+        static ExtractionZero.Meta.EZEquipmentCatalog _equipment;
 
         public static WeaponCatalog Weapons
         {
@@ -71,6 +73,16 @@ namespace ExtractionZero.Data
             get { EnsureLoaded(); return _extraction; }
         }
 
+        public static ExtractionZero.Meta.EZTraderCatalog Traders
+        {
+            get { EnsureLoaded(); return _traders; }
+        }
+
+        public static ExtractionZero.Meta.EZEquipmentCatalog Equipment
+        {
+            get { EnsureLoaded(); return _equipment; }
+        }
+
         public static void EnsureLoaded()
         {
             if (_loaded) return;
@@ -85,6 +97,8 @@ namespace ExtractionZero.Data
             _inventory = LoadCatalog("Data/inventory_rules", DefaultInventory(), ValidateInventory);
             _lootContainers = LoadCatalog("Data/loot_tables", DefaultContainerLoot(), ValidateContainerLoot);
             _extraction = LoadCatalog("Data/extraction_rules", DefaultExtraction(), ValidateExtraction);
+            _traders = LoadCatalog("Data/traders", new ExtractionZero.Meta.EZTraderCatalog { traders = new ExtractionZero.Meta.EZTraderDef[0] }, catalog => catalog.traders != null);
+            _equipment = LoadCatalog("Data/equipment", new ExtractionZero.Meta.EZEquipmentCatalog { slots = new ExtractionZero.Meta.EZEquipSlotDef[0], stash = new ExtractionZero.Meta.EZStashRules() }, catalog => catalog.stash != null);
         }
 
         public static WeaponDefinition GetWeapon(string id)

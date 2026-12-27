@@ -15,6 +15,9 @@ import { WeaponRuntime, type WeaponSnapshot } from "./weapons/weaponRuntime";
 import { applyArtToWorld, applyWorldQuality, buildWorld, type WorldBuild } from "./world";
 import { InventoryPanel, RaidInventorySession } from "./inventory";
 import { ExtractionSession, fillGrid, loadExtractPoints, spawnExtractBeacons } from "./extraction";
+import { loadStash as loadStashFromExtraction } from "./extraction/stash";
+import { computeLoadoutStats, HubPanel, MetaSession } from "./meta";
+import { buyFromTrader, sellToTrader } from "./meta/traders";
 
 export class Game {
   private readonly renderer: THREE.WebGLRenderer;
@@ -31,6 +34,8 @@ export class Game {
   private inventory: RaidInventorySession | null = null;
   private inventoryUi: InventoryPanel | null = null;
   private extraction: ExtractionSession | null = null;
+  private meta: MetaSession | null = null;
+  private hub: HubPanel | null = null;
   private casings: ShellCasingPool | null = null;
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
@@ -141,6 +146,9 @@ export class Game {
     await this.ai.spawn(this.art.soldier, this.art.swatClips, this.art.rifle);
     this.inventory = new RaidInventorySession();
     await this.inventory.load(this.scene, this.art, this.ai.roster?.mapDifficulty ?? "normal");
+    this.meta = new MetaSession(this.inventory.catalogMap);
+    await this.meta.load();
+    this.hub = new HubPanel(this.meta, () => this.renderStash());
     this.inventoryUi = new InventoryPanel({
       getBackpack: () => this.inventory!.backpack,
       getSecure: () => this.inventory!.secure,
@@ -155,7 +163,10 @@ export class Game {
     this.extraction.points = await loadExtractPoints();
     spawnExtractBeacons(this.scene, this.extraction.points);
     const abandoned = this.extraction.settleAbandonedRaid();
-    if (abandoned) this.showSummary(abandoned);
+    if (abandoned) {
+      this.meta.pullLegacyStash();
+      this.showSummary(abandoned);
+    }
     this.bindStashUi();
     this.player.position.set(0.2, 0, 20.5);
     this.exposeDebug();
@@ -619,6 +630,7 @@ export class Game {
   openStash(): void {
     const screen = document.getElementById("stash-screen");
     screen?.classList.remove("hidden");
+    this.meta?.pullLegacyStash();
     this.renderStash();
     this.setPaused(true);
   }
@@ -627,16 +639,25 @@ export class Game {
     if (!this.inventory || !this.extraction) return;
     document.getElementById("stash-screen")?.classList.add("hidden");
     document.getElementById("raid-summary")?.classList.add("hidden");
-    const size = this.extraction.stash.secureSize;
+    this.meta?.syncLegacyStash();
+    this.extraction.stash = loadStashFromExtraction();
+    const stats = this.meta ? computeLoadoutStats(this.meta.profile.loadout, this.meta.equipment) : null;
+    const size = stats?.secureSize ?? this.extraction.stash.secureSize;
     this.inventory.secure.resize(size === "secure_3x4" ? { columns: 3, rows: 4 } : size === "secure_3x3" ? { columns: 3, rows: 3 } : { columns: 2, rows: 2 });
-    this.inventory.applyBackpack(this.extraction.stash.backpackId);
+    this.inventory.applyBackpack(stats?.backpackId ?? this.extraction.stash.backpackId);
+    if (stats) this.inventory.maxWeightKg = stats.maxWeightKg;
     fillGrid(this.inventory.secure, this.extraction.stash.secure, this.inventory.catalogMap);
     fillGrid(this.inventory.backpack, this.extraction.stash.items, this.inventory.catalogMap);
     this.extraction.stash.items = [];
     this.extraction.stash.secure = [];
+    if (this.meta) {
+      this.meta.stashGrid.clear();
+      this.meta.persistGrid();
+    }
     this.extraction.beginRaid(this.inventory.backpack, this.inventory.secure);
     this.playerHp = 100;
-    this.playerArmor = 50;
+    this.playerArmor = stats ? Math.min(100, 40 + stats.armorHp) : 50;
+    this.player.speedMul = stats ? Math.max(0.72, 1 - stats.movePenalty) : 1;
     this.player.position.set(0.2, 0, 20.5);
     this.setPaused(false);
   }
@@ -644,6 +665,7 @@ export class Game {
   handleDeath(): void {
     if (!this.extraction?.inRaid || !this.inventory) return;
     const summary = this.extraction.settleDeath("death", this.inventory.backpack, this.inventory.secure);
+    this.meta?.pullLegacyStash();
     if (summary) this.showSummary(summary);
   }
 
@@ -663,7 +685,10 @@ export class Game {
         hud.classList.add("hidden");
       }
     }
-    if (this.extraction.summary && this.extraction.summary !== before) this.showSummary(this.extraction.summary);
+    if (this.extraction.summary && this.extraction.summary !== before) {
+      this.meta?.pullLegacyStash();
+      this.showSummary(this.extraction.summary);
+    }
     if (this.ai) this.extraction.kills = this.ai.enemies.filter((enemy) => !enemy.alive).length;
   }
 
@@ -709,6 +734,10 @@ export class Game {
 
   private renderStash(): void {
     if (!this.extraction) return;
+    if (this.hub) {
+      this.hub.render();
+      return;
+    }
     const credits = document.getElementById("stash-credits");
     if (credits) credits.textContent = `Credits ${this.extraction.stash.credits} · XP ${this.extraction.stash.xp} · 安全箱 ${this.extraction.stash.secureSize}`;
     const list = document.getElementById("stash-list");
@@ -891,6 +920,74 @@ export class Game {
         return this.inventory?.probe() ?? null;
       },
       stash: () => this.extraction?.stash ?? null,
+      meta: () => this.hub?.probe() ?? null,
+      openStash: () => this.openStash(),
+      stashMove: (uid: string, x: number, y: number) => {
+        const ok = this.meta?.stashGrid.move(uid, x, y) ?? false;
+        this.meta?.persistGrid();
+        this.hub?.render();
+        return ok;
+      },
+      stashRotate: (uid?: string) => {
+        const id = uid ?? this.meta?.stashGrid.items.find((row) => row.w !== row.h)?.uid;
+        if (!id || !this.meta) return false;
+        const ok = this.meta.stashGrid.rotate(id);
+        this.meta.persistGrid();
+        this.hub?.render();
+        return ok;
+      },
+      stashFilter: (filter: string) => {
+        if (!this.meta) return [];
+        this.meta.profile.filter = filter;
+        this.meta.save();
+        this.hub?.render();
+        return this.meta.visibleItems().map((item) => item.itemId);
+      },
+      stashSearch: (query: string) => {
+        if (!this.meta) return [];
+        this.meta.profile.search = query;
+        this.meta.save();
+        this.hub?.render();
+        return this.meta.visibleItems().map((item) => item.itemId);
+      },
+      stashSort: () => {
+        this.meta?.stashGrid.autoSort(this.inventory?.sortOrder ?? []);
+        this.meta?.persistGrid();
+        this.hub?.render();
+        return this.meta?.stashGrid.snapshot() ?? [];
+      },
+      stashEquip: (itemId: string, slot?: string) => {
+        if (!this.meta || !this.hub) return null;
+        const stack = this.meta.stashGrid.items.find((row) => row.itemId === itemId);
+        if (!stack) return this.hub.probe();
+        this.hub.selectedUid = stack.uid;
+        this.hub.equipSelected(slot as never);
+        return this.hub.probe();
+      },
+      traderBuy: (itemId: string, traderId?: string) => {
+        if (!this.meta) return null;
+        if (traderId) this.meta.profile.selectedTraderId = traderId;
+        buyFromTrader(this.meta.profile, this.meta.traders, this.meta.stashGrid, this.meta.profile.selectedTraderId, itemId);
+        this.meta.persistGrid();
+        this.hub?.render();
+        return this.hub?.probe() ?? null;
+      },
+      traderSell: (itemId: string) => {
+        if (!this.meta) return null;
+        const stack = this.meta.stashGrid.items.find((row) => row.itemId === itemId);
+        if (!stack) return this.hub?.probe() ?? null;
+        sellToTrader(this.meta.profile, this.meta.traders, this.meta.stashGrid, this.meta.profile.selectedTraderId, stack.uid);
+        this.meta.persistGrid();
+        this.hub?.render();
+        return this.hub?.probe() ?? null;
+      },
+      traderRefresh: () => {
+        if (!this.meta) return null;
+        for (const trader of this.meta.profile.traders) trader.lastRefresh = 0;
+        this.meta.tickTraders();
+        this.hub?.render();
+        return this.hub?.probe() ?? null;
+      },
       ledger: () => this.extraction?.ledger ?? null,
       summary: () => this.extraction?.summary ?? null,
       beginRaid: () => this.beginRaidFromStash(),

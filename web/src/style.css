@@ -558,13 +558,95 @@ h2 {
 
 .stash-card { width: min(560px, 94vw); }
 .stash-list {
-  max-height: 220px;
+  max-height: 88px;
   overflow: auto;
-  margin: 10px 0 14px;
+  margin: 10px 0 0;
   border: 1px solid var(--line);
   padding: 8px;
-  font-size: 13px;
+  font-size: 12px;
 }
+.hub-shell {
+  width: min(1280px, 98vw);
+  max-height: 96vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px 18px 20px;
+}
+.hub-head, .hub-toolbar, .hub-columns, .trader-tabs, .trader-offer {
+  display: flex;
+  gap: 8px;
+}
+.hub-head { justify-content: space-between; align-items: flex-start; }
+.hub-toolbar { flex-wrap: wrap; margin: 10px 0 12px; }
+.hub-toolbar input, .hub-toolbar select {
+  background: #101610;
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+}
+.hub-columns { align-items: stretch; }
+.hub-column {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 10px;
+  background: rgba(8, 12, 9, 0.55);
+}
+.stash-grid {
+  display: grid;
+  gap: 1px;
+  background: rgba(255,255,255,0.04);
+  width: max-content;
+  max-width: 100%;
+  position: relative;
+}
+.stash-cell {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: rgba(20, 28, 20, 0.9);
+  padding: 0;
+}
+.stash-item {
+  z-index: 1;
+  border: 1px solid var(--amber);
+  background: rgba(28, 36, 24, 0.95);
+  color: var(--text);
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 3px;
+  overflow: hidden;
+}
+.stash-item.selected { outline: 2px solid #f0d78a; }
+.stash-item.dimmed { opacity: 0.22; }
+.loadout-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.loadout-slot {
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #121812;
+  color: var(--text);
+  padding: 6px;
+}
+.loadout-slot.selected { border-color: var(--amber); }
+.loadout-slot span { display: block; color: var(--muted); font-size: 11px; }
+.trader-column { display: flex; flex-direction: column; }
+.trader-tabs { flex-wrap: wrap; margin-bottom: 8px; }
+.trader-tabs button, .trader-offer button {
+  border: 1px solid var(--line);
+  background: #141a14;
+  color: var(--text);
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.trader-tabs button.active { border-color: var(--amber); color: var(--amber); }
+.trader-bars .bar { height: 8px; background: #1b221b; margin: 6px 0; }
+.trader-bars .bar i { display: block; height: 100%; background: var(--olive); }
+.trader-stock, .trader-log { overflow: auto; max-height: 220px; font-size: 12px; }
+.trader-offer { justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.primary-btn.compact { width: auto; padding: 8px 14px; }
 .extract-hud {
   position: absolute;
   top: 18%;

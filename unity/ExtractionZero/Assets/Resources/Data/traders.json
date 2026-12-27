@@ -1,0 +1,124 @@
+{
+  "currency": "credits",
+  "refreshIntervalSec": 1800,
+  "traders": [
+    {
+      "id": "weapons",
+      "displayName": "Weapons Trader",
+      "displayNameZh": "武器商人",
+      "specialty": "weapons",
+      "buyMultiplier": 1.0,
+      "sellMultiplier": 0.62,
+      "levels": [
+        { "level": 1, "unlockPlayerLevel": 1, "unlockReputation": 0, "unlockSpend": 0, "buyMultiplier": 1.0, "sellMultiplier": 0.62 },
+        { "level": 2, "unlockPlayerLevel": 5, "unlockReputation": 0.2, "unlockSpend": 40000, "buyMultiplier": 0.96, "sellMultiplier": 0.66 },
+        { "level": 3, "unlockPlayerLevel": 12, "unlockReputation": 0.45, "unlockSpend": 120000, "buyMultiplier": 0.92, "sellMultiplier": 0.7 },
+        { "level": 4, "unlockPlayerLevel": 20, "unlockReputation": 0.7, "unlockSpend": 280000, "buyMultiplier": 0.88, "sellMultiplier": 0.74 }
+      ],
+      "stock": [
+        { "itemId": "weapon_m4a1", "traderLevel": 1, "price": 48600, "quantity": 2, "loyaltyMin": 1 },
+        { "itemId": "weapon_ak74m", "traderLevel": 1, "price": 45200, "quantity": 2, "loyaltyMin": 1 },
+        { "itemId": "weapon_mp5", "traderLevel": 1, "price": 27400, "quantity": 3, "loyaltyMin": 1 },
+        { "itemId": "weapon_g17", "traderLevel": 1, "price": 9200, "quantity": 4, "loyaltyMin": 1 },
+        { "itemId": "weapon_combat_knife", "traderLevel": 1, "price": 3400, "quantity": 5, "loyaltyMin": 1 },
+        { "itemId": "ammo_556_m855", "traderLevel": 1, "price": 95, "quantity": 180, "loyaltyMin": 1 },
+        { "itemId": "ammo_9x19_pst", "traderLevel": 1, "price": 28, "quantity": 240, "loyaltyMin": 1 },
+        { "itemId": "weapon_vector", "traderLevel": 2, "price": 31800, "quantity": 2, "loyaltyMin": 2 },
+        { "itemId": "weapon_m870", "traderLevel": 2, "price": 24600, "quantity": 2, "loyaltyMin": 2 },
+        { "itemId": "ammo_556_m855a1", "traderLevel": 2, "price": 168, "quantity": 120, "loyaltyMin": 2 },
+        { "itemId": "attach_red_dot", "traderLevel": 2, "price": 8200, "quantity": 3, "loyaltyMin": 2 },
+        { "itemId": "weapon_m24", "traderLevel": 3, "price": 62400, "quantity": 1, "loyaltyMin": 3 },
+        { "itemId": "attach_holo", "traderLevel": 3, "price": 11400, "quantity": 2, "loyaltyMin": 3 },
+        { "itemId": "attach_suppressor", "traderLevel": 3, "price": 18600, "quantity": 2, "loyaltyMin": 3 },
+        { "itemId": "ammo_556_m995", "traderLevel": 4, "price": 420, "quantity": 60, "loyaltyMin": 4 },
+        { "itemId": "attach_foregrip", "traderLevel": 4, "price": 7600, "quantity": 3, "loyaltyMin": 4 }
+      ]
+    },
+    {
+      "id": "gear",
+      "displayName": "Gear Trader",
+      "displayNameZh": "装备商人",
+      "specialty": "gear",
+      "buyMultiplier": 1.02,
+      "sellMultiplier": 0.58,
+      "levels": [
+        { "level": 1, "unlockPlayerLevel": 1, "unlockReputation": 0, "unlockSpend": 0, "buyMultiplier": 1.02, "sellMultiplier": 0.58 },
+        { "level": 2, "unlockPlayerLevel": 6, "unlockReputation": 0.22, "unlockSpend": 35000, "buyMultiplier": 0.98, "sellMultiplier": 0.62 },
+        { "level": 3, "unlockPlayerLevel": 13, "unlockReputation": 0.48, "unlockSpend": 110000, "buyMultiplier": 0.94, "sellMultiplier": 0.66 },
+        { "level": 4, "unlockPlayerLevel": 22, "unlockReputation": 0.72, "unlockSpend": 260000, "buyMultiplier": 0.9, "sellMultiplier": 0.7 }
+      ],
+      "stock": [
+        { "itemId": "armor_scav_vest", "traderLevel": 1, "price": 4200, "quantity": 4, "loyaltyMin": 1 },
+        { "itemId": "helmet_ssh68", "traderLevel": 1, "price": 6800, "quantity": 3, "loyaltyMin": 1 },
+        { "itemId": "backpack_small", "traderLevel": 1, "price": 5400, "quantity": 3, "loyaltyMin": 1 },
+        { "itemId": "backpack_tactical", "traderLevel": 1, "price": 12800, "quantity": 2, "loyaltyMin": 1 },
+        { "itemId": "rig_scav", "traderLevel": 1, "price": 4600, "quantity": 3, "loyaltyMin": 1 },
+        { "itemId": "secure_2x2", "traderLevel": 1, "price": 0, "quantity": 1, "loyaltyMin": 1 },
+        { "itemId": "armor_pmc_plate", "traderLevel": 2, "price": 24500, "quantity": 2, "loyaltyMin": 2 },
+        { "itemId": "helmet_fast_mt", "traderLevel": 2, "price": 16200, "quantity": 2, "loyaltyMin": 2 },
+        { "itemId": "rig_thunderbolt", "traderLevel": 2, "price": 18400, "quantity": 2, "loyaltyMin": 2 },
+        { "itemId": "backpack_military", "traderLevel": 2, "price": 28600, "quantity": 1, "loyaltyMin": 2 },
+        { "itemId": "secure_3x3", "traderLevel": 3, "price": 85000, "quantity": 1, "loyaltyMin": 3 },
+        { "itemId": "armor_6b13", "traderLevel": 3, "price": 41200, "quantity": 1, "loyaltyMin": 3 },
+        { "itemId": "helmet_blackwatch", "traderLevel": 3, "price": 36800, "quantity": 1, "loyaltyMin": 3 },
+        { "itemId": "rig_avs", "traderLevel": 4, "price": 52400, "quantity": 1, "loyaltyMin": 4 },
+        { "itemId": "armor_blackwatch_plate", "traderLevel": 4, "price": 78600, "quantity": 1, "loyaltyMin": 4 },
+        { "itemId": "secure_3x4", "traderLevel": 4, "price": 160000, "quantity": 1, "loyaltyMin": 4 }
+      ]
+    },
+    {
+      "id": "medical",
+      "displayName": "Medical Trader",
+      "displayNameZh": "医疗商人",
+      "specialty": "medical",
+      "buyMultiplier": 0.98,
+      "sellMultiplier": 0.55,
+      "levels": [
+        { "level": 1, "unlockPlayerLevel": 1, "unlockReputation": 0, "unlockSpend": 0, "buyMultiplier": 0.98, "sellMultiplier": 0.55 },
+        { "level": 2, "unlockPlayerLevel": 4, "unlockReputation": 0.18, "unlockSpend": 18000, "buyMultiplier": 0.95, "sellMultiplier": 0.58 },
+        { "level": 3, "unlockPlayerLevel": 11, "unlockReputation": 0.4, "unlockSpend": 70000, "buyMultiplier": 0.91, "sellMultiplier": 0.62 },
+        { "level": 4, "unlockPlayerLevel": 18, "unlockReputation": 0.65, "unlockSpend": 160000, "buyMultiplier": 0.87, "sellMultiplier": 0.66 }
+      ],
+      "stock": [
+        { "itemId": "bandage_army", "traderLevel": 1, "price": 420, "quantity": 12, "loyaltyMin": 1 },
+        { "itemId": "medkit_ai2", "traderLevel": 1, "price": 4200, "quantity": 6, "loyaltyMin": 1 },
+        { "itemId": "painkillers_analgin", "traderLevel": 1, "price": 1800, "quantity": 8, "loyaltyMin": 1 },
+        { "itemId": "food_crackers", "traderLevel": 1, "price": 360, "quantity": 10, "loyaltyMin": 1 },
+        { "itemId": "water_bottle", "traderLevel": 1, "price": 280, "quantity": 10, "loyaltyMin": 1 },
+        { "itemId": "medkit_ifak", "traderLevel": 2, "price": 8600, "quantity": 4, "loyaltyMin": 2 },
+        { "itemId": "painkillers_ibuprofen", "traderLevel": 2, "price": 2400, "quantity": 6, "loyaltyMin": 2 },
+        { "itemId": "food_mre", "traderLevel": 2, "price": 1600, "quantity": 6, "loyaltyMin": 2 },
+        { "itemId": "medkit_salewa", "traderLevel": 3, "price": 14200, "quantity": 3, "loyaltyMin": 3 },
+        { "itemId": "med_surgical", "traderLevel": 3, "price": 9800, "quantity": 3, "loyaltyMin": 3 },
+        { "itemId": "water_canteen", "traderLevel": 3, "price": 2100, "quantity": 4, "loyaltyMin": 3 },
+        { "itemId": "medkit_salewa", "traderLevel": 4, "price": 12800, "quantity": 5, "loyaltyMin": 4 }
+      ]
+    },
+    {
+      "id": "materials",
+      "displayName": "Materials Trader",
+      "displayNameZh": "材料商人",
+      "specialty": "materials",
+      "buyMultiplier": 1.04,
+      "sellMultiplier": 0.7,
+      "levels": [
+        { "level": 1, "unlockPlayerLevel": 1, "unlockReputation": 0, "unlockSpend": 0, "buyMultiplier": 1.04, "sellMultiplier": 0.7 },
+        { "level": 2, "unlockPlayerLevel": 5, "unlockReputation": 0.16, "unlockSpend": 22000, "buyMultiplier": 1.0, "sellMultiplier": 0.74 },
+        { "level": 3, "unlockPlayerLevel": 12, "unlockReputation": 0.38, "unlockSpend": 80000, "buyMultiplier": 0.96, "sellMultiplier": 0.78 },
+        { "level": 4, "unlockPlayerLevel": 19, "unlockReputation": 0.62, "unlockSpend": 190000, "buyMultiplier": 0.92, "sellMultiplier": 0.82 }
+      ],
+      "stock": [
+        { "itemId": "mat_scrap_metal", "traderLevel": 1, "price": 640, "quantity": 20, "loyaltyMin": 1 },
+        { "itemId": "mat_bolts", "traderLevel": 1, "price": 280, "quantity": 24, "loyaltyMin": 1 },
+        { "itemId": "loot_cpu_fan", "traderLevel": 1, "price": 2100, "quantity": 6, "loyaltyMin": 1 },
+        { "itemId": "loot_military_cable", "traderLevel": 1, "price": 3400, "quantity": 6, "loyaltyMin": 1 },
+        { "itemId": "loot_propane", "traderLevel": 2, "price": 5200, "quantity": 4, "loyaltyMin": 2 },
+        { "itemId": "loot_gpu", "traderLevel": 2, "price": 28600, "quantity": 2, "loyaltyMin": 2 },
+        { "itemId": "loot_nvg", "traderLevel": 3, "price": 41200, "quantity": 1, "loyaltyMin": 3 },
+        { "itemId": "loot_intel_folder", "traderLevel": 3, "price": 18800, "quantity": 2, "loyaltyMin": 3 },
+        { "itemId": "quest_keycard_black", "traderLevel": 4, "price": 96000, "quantity": 1, "loyaltyMin": 4 },
+        { "itemId": "loot_bitcoin", "traderLevel": 4, "price": 72000, "quantity": 1, "loyaltyMin": 4 }
+      ]
+    }
+  ]
+}

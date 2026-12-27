@@ -1,0 +1,8 @@
+{
+  "id": "hideout_hub",
+  "displayName": "Hideout Hub",
+  "systems": ["grid_stash", "loadout", "traders", "economy"],
+  "stash": { "columns": 10, "rows": 14, "maxRows": 24 },
+  "slots": ["primary", "secondary", "melee", "helmet", "armor", "backpack", "rig", "secure", "quickMeds"],
+  "traders": ["weapons", "gear", "medical", "materials"]
+}
