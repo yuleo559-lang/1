@@ -1,0 +1,15 @@
+{
+  "slots": ["optic", "muzzle", "foregrip", "magazine"],
+  "attachments": [
+    { "id": "attach_red_dot", "displayName": "Red Dot", "displayNameZh": "红点瞄具", "slot": "optic", "recoilMul": 0.98, "adsSpeedMul": 1.04, "spreadMul": 0.92, "soundMul": 1.0, "capacityBonus": 0, "compatible": ["m4a1", "ak74m", "mp5", "vector", "m870", "m24"] },
+    { "id": "attach_holo", "displayName": "Holographic", "displayNameZh": "全息瞄具", "slot": "optic", "recoilMul": 0.97, "adsSpeedMul": 1.02, "spreadMul": 0.9, "soundMul": 1.0, "capacityBonus": 0, "compatible": ["m4a1", "ak74m", "mp5", "vector"] },
+    { "id": "attach_scope_4x", "displayName": "4x Scope", "displayNameZh": "4倍镜", "slot": "optic", "recoilMul": 1.04, "adsSpeedMul": 0.82, "spreadMul": 0.7, "soundMul": 1.0, "capacityBonus": 0, "compatible": ["m4a1", "ak74m", "m24"] },
+    { "id": "attach_suppressor", "displayName": "Suppressor", "displayNameZh": "消音器", "slot": "muzzle", "recoilMul": 0.94, "adsSpeedMul": 0.96, "spreadMul": 0.98, "soundMul": 0.42, "capacityBonus": 0, "compatible": ["m4a1", "ak74m", "mp5", "vector", "g17", "m9", "m24"] },
+    { "id": "attach_muzzle_brake", "displayName": "Muzzle Brake", "displayNameZh": "制退器", "slot": "muzzle", "recoilMul": 0.82, "adsSpeedMul": 0.98, "spreadMul": 1.04, "soundMul": 1.12, "capacityBonus": 0, "compatible": ["m4a1", "ak74m", "m24", "m870"] },
+    { "id": "attach_foregrip", "displayName": "Foregrip", "displayNameZh": "前握把", "slot": "foregrip", "recoilMul": 0.86, "adsSpeedMul": 1.06, "spreadMul": 0.94, "soundMul": 1.0, "capacityBonus": 0, "compatible": ["m4a1", "ak74m", "mp5", "vector", "m870"] },
+    { "id": "attach_angled_grip", "displayName": "Angled Grip", "displayNameZh": "三角握把", "slot": "foregrip", "recoilMul": 0.92, "adsSpeedMul": 1.12, "spreadMul": 0.96, "soundMul": 1.0, "capacityBonus": 0, "compatible": ["m4a1", "ak74m", "mp5", "vector"] },
+    { "id": "attach_mag_stanag", "displayName": "STANAG 30", "displayNameZh": "STANAG 30发", "slot": "magazine", "recoilMul": 1.0, "adsSpeedMul": 1.0, "spreadMul": 1.0, "soundMul": 1.0, "capacityBonus": 0, "compatible": ["m4a1"] },
+    { "id": "attach_mag_stanag_60", "displayName": "STANAG 60", "displayNameZh": "STANAG 60发", "slot": "magazine", "recoilMul": 1.06, "adsSpeedMul": 0.9, "spreadMul": 1.02, "soundMul": 1.0, "capacityBonus": 30, "compatible": ["m4a1"] },
+    { "id": "attach_mag_ak_45", "displayName": "AK 45-round", "displayNameZh": "AK 45发弹匣", "slot": "magazine", "recoilMul": 1.05, "adsSpeedMul": 0.92, "spreadMul": 1.0, "soundMul": 1.0, "capacityBonus": 15, "compatible": ["ak74m"] }
+  ]
+}

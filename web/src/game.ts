@@ -15,6 +15,40 @@ import { WeaponRuntime, type WeaponSnapshot } from "./weapons/weaponRuntime";
 import { applyArtToWorld, applyWorldQuality, buildWorld, type WorldBuild } from "./world";
 import { InventoryPanel, RaidInventorySession } from "./inventory";
 import { ExtractionSession, fillGrid, loadExtractPoints, spawnExtractBeacons } from "./extraction";
+import { loadStash as loadStashFromExtraction } from "./extraction/stash";
+import { computeLoadoutStats, HubPanel, MetaSession } from "./meta";
+import { buyFromTrader, sellToTrader } from "./meta/traders";
+import { dressMap, enemyHomes, getMap, loadMapCatalog, placementsFor, type MapCatalog } from "./maps";
+import {
+  acceptQuest,
+  addXp,
+  defaultProgression,
+  loadProgressionCatalog,
+  loadQuestCatalog,
+  noteExtract,
+  noteItems,
+  noteKill,
+  noteVisit,
+  QuestMapPanel,
+  turnInQuest,
+  type ProgressionCatalog,
+  type ProgressionState,
+  type QuestCatalog,
+} from "./progression";
+import {
+  attachPart,
+  computeMods,
+  detachPart,
+  equipSkin,
+  loadAttachments,
+  loadGunsmith,
+  loadSkins,
+  repairWeapon,
+  saveGunsmith,
+  type AttachmentDef,
+  type GunsmithState,
+  type SkinDef,
+} from "./weapons/gunsmith";
 
 export class Game {
   private readonly renderer: THREE.WebGLRenderer;
@@ -31,6 +65,19 @@ export class Game {
   private inventory: RaidInventorySession | null = null;
   private inventoryUi: InventoryPanel | null = null;
   private extraction: ExtractionSession | null = null;
+  private meta: MetaSession | null = null;
+  private hub: HubPanel | null = null;
+  private maps: MapCatalog | null = null;
+  private quests: QuestCatalog | null = null;
+  private progressionCatalog: ProgressionCatalog | null = null;
+  private progression: ProgressionState = defaultProgression();
+  private questUi: QuestMapPanel | null = null;
+  private extractBeacons: THREE.Group | null = null;
+  private currentMapId = "forest_outskirts";
+  private captureLockedMap = false;
+  private gunsmith: GunsmithState = loadGunsmith();
+  private attachments: AttachmentDef[] = [];
+  private skins: SkinDef[] = [];
   private casings: ShellCasingPool | null = null;
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
@@ -141,6 +188,9 @@ export class Game {
     await this.ai.spawn(this.art.soldier, this.art.swatClips, this.art.rifle);
     this.inventory = new RaidInventorySession();
     await this.inventory.load(this.scene, this.art, this.ai.roster?.mapDifficulty ?? "normal");
+    this.meta = new MetaSession(this.inventory.catalogMap);
+    await this.meta.load();
+    this.hub = new HubPanel(this.meta, () => this.renderStash());
     this.inventoryUi = new InventoryPanel({
       getBackpack: () => this.inventory!.backpack,
       getSecure: () => this.inventory!.secure,
@@ -153,9 +203,26 @@ export class Game {
     document.getElementById("btn-bag")?.addEventListener("click", () => this.toggleInventory());
     this.extraction = new ExtractionSession((id) => this.inventory?.catalogMap.get(id)?.baseValue ?? 0);
     this.extraction.points = await loadExtractPoints();
-    spawnExtractBeacons(this.scene, this.extraction.points);
+    this.extractBeacons = spawnExtractBeacons(this.scene, this.extraction.points);
+    this.attachments = await loadAttachments();
+    this.skins = await loadSkins();
+    this.bindGunsmithUi();
+    this.applyGunsmith();
+    this.maps = await loadMapCatalog();
+    this.quests = await loadQuestCatalog();
+    this.progressionCatalog = await loadProgressionCatalog();
+    this.progression = loadProgressState();
+    if (this.meta) {
+      this.questUi = new QuestMapPanel(this.quests, this.progressionCatalog, this.maps, this.progression, this.meta, (mapId) => {
+        this.progression.selectedMapId = mapId;
+        saveProgressState(this.progression);
+      });
+    }
     const abandoned = this.extraction.settleAbandonedRaid();
-    if (abandoned) this.showSummary(abandoned);
+    if (abandoned) {
+      this.meta.pullLegacyStash();
+      this.showSummary(abandoned);
+    }
     this.bindStashUi();
     this.player.position.set(0.2, 0, 20.5);
     this.exposeDebug();
@@ -172,8 +239,10 @@ export class Game {
       this.showSummary(this.extraction.summary);
       return;
     }
-    if (capture) this.beginRaidFromStash();
-    else this.openStash();
+    if (capture) {
+      this.captureLockedMap = true;
+      this.beginRaidFromStash();
+    } else this.openStash();
   }
 
   setPaused(paused: boolean): void {
@@ -266,6 +335,7 @@ export class Game {
     if (!this.weapons?.beginInspect()) return;
     if (!this.rig.firstPerson) this.inspectReturnToThird = true;
     this.player.requestWeaponHook("inspect");
+    this.viewmodel.setInspectStyle(this.weapons.definition.inspectStyle ?? "ar_mag_chamber", this.weapons.definition.id);
     this.viewmodel.play("inspect", this.weapons.definition.inspectDurationSec);
   }
 
@@ -311,8 +381,8 @@ export class Game {
     }
     if (this.input.weaponSlot) {
       this.player.requestWeaponHook("switch", this.input.weaponSlot);
-      this.viewmodel.applyWeapon(this.input.weaponSlot);
-      weapons?.beginSwitch();
+      const mapped = this.input.weaponSlot === 2 ? "mp5" : this.input.weaponSlot === 3 ? "g17" : "m4a1";
+      this.switchWeapon(mapped);
     }
     if (this.input.fireModePressed && weapons) weapons.toggleFireMode();
     if (this.input.reloadPressed && weapons) {
@@ -619,7 +689,9 @@ export class Game {
   openStash(): void {
     const screen = document.getElementById("stash-screen");
     screen?.classList.remove("hidden");
+    this.meta?.pullLegacyStash();
     this.renderStash();
+    this.questUi?.render();
     this.setPaused(true);
   }
 
@@ -627,23 +699,53 @@ export class Game {
     if (!this.inventory || !this.extraction) return;
     document.getElementById("stash-screen")?.classList.add("hidden");
     document.getElementById("raid-summary")?.classList.add("hidden");
-    const size = this.extraction.stash.secureSize;
+    this.meta?.syncLegacyStash();
+    this.extraction.stash = loadStashFromExtraction();
+    const stats = this.meta ? computeLoadoutStats(this.meta.profile.loadout, this.meta.equipment) : null;
+    const size = stats?.secureSize ?? this.extraction.stash.secureSize;
     this.inventory.secure.resize(size === "secure_3x4" ? { columns: 3, rows: 4 } : size === "secure_3x3" ? { columns: 3, rows: 3 } : { columns: 2, rows: 2 });
-    this.inventory.applyBackpack(this.extraction.stash.backpackId);
+    this.inventory.applyBackpack(stats?.backpackId ?? this.extraction.stash.backpackId);
+    if (stats) this.inventory.maxWeightKg = stats.maxWeightKg;
     fillGrid(this.inventory.secure, this.extraction.stash.secure, this.inventory.catalogMap);
     fillGrid(this.inventory.backpack, this.extraction.stash.items, this.inventory.catalogMap);
     this.extraction.stash.items = [];
     this.extraction.stash.secure = [];
+    if (this.meta) {
+      this.meta.stashGrid.clear();
+      this.meta.persistGrid();
+    }
     this.extraction.beginRaid(this.inventory.backpack, this.inventory.secure);
     this.playerHp = 100;
-    this.playerArmor = 50;
-    this.player.position.set(0.2, 0, 20.5);
+    this.playerArmor = stats ? Math.min(100, 40 + stats.armorHp) : 50;
+    this.player.speedMul = stats ? Math.max(0.72, 1 - stats.movePenalty) : 1;
+    const mapId = this.captureLockedMap ? "forest_outskirts" : this.progression.selectedMapId;
+    void this.applyRaidMap(mapId);
     this.setPaused(false);
+  }
+
+  async applyRaidMap(mapId: string): Promise<void> {
+    if (!this.maps || !this.art || !this.inventory || !this.extraction || !this.ai) return;
+    const map = getMap(this.maps, mapId);
+    this.currentMapId = map.id;
+    if (!this.captureLockedMap) {
+      dressMap(this.world, this.scene, this.renderer, this.art, map);
+      this.ai.setColliders(this.world.colliders);
+    }
+    if (!this.captureLockedMap) {
+      this.ai.despawnAll();
+      await this.ai.spawn(this.art.soldier, this.art.swatClips, this.art.rifle, enemyHomes(map), map.enemyIds);
+      this.inventory.respawnContainers(map.difficulty === "easy" ? "easy" : map.difficulty === "extreme" ? "elite" : map.difficulty, placementsFor(map.id));
+      if (this.extractBeacons) this.scene.remove(this.extractBeacons);
+      this.extraction.points = map.extracts;
+      this.extractBeacons = spawnExtractBeacons(this.scene, this.extraction.points);
+    }
+    this.player.position.set(map.spawn.x, 0, map.spawn.z);
   }
 
   handleDeath(): void {
     if (!this.extraction?.inRaid || !this.inventory) return;
     const summary = this.extraction.settleDeath("death", this.inventory.backpack, this.inventory.secure);
+    this.meta?.pullLegacyStash();
     if (summary) this.showSummary(summary);
   }
 
@@ -663,8 +765,21 @@ export class Game {
         hud.classList.add("hidden");
       }
     }
-    if (this.extraction.summary && this.extraction.summary !== before) this.showSummary(this.extraction.summary);
+    if (this.extraction.summary && this.extraction.summary !== before) {
+      this.meta?.pullLegacyStash();
+      this.showSummary(this.extraction.summary);
+    }
     if (this.ai) this.extraction.kills = this.ai.enemies.filter((enemy) => !enemy.alive).length;
+    if (this.quests) {
+      noteVisit(this.progression, this.quests, this.currentMapId, this.player.position.x, this.player.position.z);
+      const carried = [...(this.inventory?.backpack.items ?? []), ...(this.inventory?.secure.items ?? [])].map((item) => item.itemId);
+      noteItems(this.progression, this.quests, carried);
+    }
+    if (this.extraction.summary?.success && this.quests && this.progressionCatalog) {
+      noteExtract(this.progression, this.quests);
+      addXp(this.progression, this.progressionCatalog, this.extraction.summary.xp);
+      saveProgressState(this.progression);
+    }
   }
 
   private showSummary(summary: { success: boolean; lootValue: number; kills: number; xp: number; kept: Array<{ itemId: string; count: number }>; lost: Array<{ itemId: string; count: number }> }): void {
@@ -709,6 +824,10 @@ export class Game {
 
   private renderStash(): void {
     if (!this.extraction) return;
+    if (this.hub) {
+      this.hub.render();
+      return;
+    }
     const credits = document.getElementById("stash-credits");
     if (credits) credits.textContent = `Credits ${this.extraction.stash.credits} · XP ${this.extraction.stash.xp} · 安全箱 ${this.extraction.stash.secureSize}`;
     const list = document.getElementById("stash-list");
@@ -734,6 +853,41 @@ export class Game {
       toggleFireMode: () => this.weapons?.toggleFireMode(),
       reload: () => this.weapons?.requestReload() ?? null,
       inspect: () => this.startInspect(),
+      switchWeapon: (id: string) => this.switchWeapon(id),
+      gunsmith: () => this.gunsmith,
+      attach: (id: string) => {
+        const ok = attachPart(this.gunsmith, this.attachments, id);
+        this.applyGunsmith();
+        return ok;
+      },
+      detachOptic: () => {
+        detachPart(this.gunsmith, "optic");
+        this.applyGunsmith();
+        return this.gunsmith;
+      },
+      repairGun: () => {
+        const value = repairWeapon(this.gunsmith, this.gunsmith.weaponId, 40);
+        this.weapons?.repair(40);
+        this.renderGunsmith();
+        return value;
+      },
+      wearGun: (amount = 20) => {
+        this.gunsmith.durability[this.gunsmith.weaponId] = Math.max(0, (this.gunsmith.durability[this.gunsmith.weaponId] ?? 100) - amount);
+        if (this.weapons) this.weapons.durability = this.gunsmith.durability[this.gunsmith.weaponId];
+        saveGunsmith(this.gunsmith);
+        return this.gunsmith.durability[this.gunsmith.weaponId];
+      },
+      equipSkin: (skinId: string) => {
+        const ok = equipSkin(this.gunsmith, this.gunsmith.weaponId, skinId);
+        this.applyGunsmith();
+        return ok;
+      },
+      inspectProbe: () => this.viewmodel.inspectSignature(),
+      unlockSkin: (skinId: string) => {
+        if (!this.gunsmith.unlockedSkins.includes(skinId)) this.gunsmith.unlockedSkins.push(skinId);
+        saveGunsmith(this.gunsmith);
+        return this.gunsmith.unlockedSkins;
+      },
       ads: (held: boolean) => {
         this.input.adsHeld = held;
       },
@@ -826,7 +980,10 @@ export class Game {
       killEnemy: (index = 0) => {
         const enemy = this.ai?.enemies[index];
         if (!enemy || !this.ai) return null;
-        return this.ai.applyHit(enemy, 999, true, 80);
+        const result = this.ai.applyHit(enemy, 999, true, 80);
+        if (this.quests) noteKill(this.progression, this.quests, enemy.def.id, this.weapons?.definition.id ?? "m4a1");
+        saveProgressState(this.progression);
+        return result;
       },
       searchNearestCorpse: () => {
         const corpse = this.ai?.nearestCorpse(this.player.position, 8);
@@ -891,6 +1048,74 @@ export class Game {
         return this.inventory?.probe() ?? null;
       },
       stash: () => this.extraction?.stash ?? null,
+      meta: () => this.hub?.probe() ?? null,
+      openStash: () => this.openStash(),
+      stashMove: (uid: string, x: number, y: number) => {
+        const ok = this.meta?.stashGrid.move(uid, x, y) ?? false;
+        this.meta?.persistGrid();
+        this.hub?.render();
+        return ok;
+      },
+      stashRotate: (uid?: string) => {
+        const id = uid ?? this.meta?.stashGrid.items.find((row) => row.w !== row.h)?.uid;
+        if (!id || !this.meta) return false;
+        const ok = this.meta.stashGrid.rotate(id);
+        this.meta.persistGrid();
+        this.hub?.render();
+        return ok;
+      },
+      stashFilter: (filter: string) => {
+        if (!this.meta) return [];
+        this.meta.profile.filter = filter;
+        this.meta.save();
+        this.hub?.render();
+        return this.meta.visibleItems().map((item) => item.itemId);
+      },
+      stashSearch: (query: string) => {
+        if (!this.meta) return [];
+        this.meta.profile.search = query;
+        this.meta.save();
+        this.hub?.render();
+        return this.meta.visibleItems().map((item) => item.itemId);
+      },
+      stashSort: () => {
+        this.meta?.stashGrid.autoSort(this.inventory?.sortOrder ?? []);
+        this.meta?.persistGrid();
+        this.hub?.render();
+        return this.meta?.stashGrid.snapshot() ?? [];
+      },
+      stashEquip: (itemId: string, slot?: string) => {
+        if (!this.meta || !this.hub) return null;
+        const stack = this.meta.stashGrid.items.find((row) => row.itemId === itemId);
+        if (!stack) return this.hub.probe();
+        this.hub.selectedUid = stack.uid;
+        this.hub.equipSelected(slot as never);
+        return this.hub.probe();
+      },
+      traderBuy: (itemId: string, traderId?: string) => {
+        if (!this.meta) return null;
+        if (traderId) this.meta.profile.selectedTraderId = traderId;
+        buyFromTrader(this.meta.profile, this.meta.traders, this.meta.stashGrid, this.meta.profile.selectedTraderId, itemId);
+        this.meta.persistGrid();
+        this.hub?.render();
+        return this.hub?.probe() ?? null;
+      },
+      traderSell: (itemId: string) => {
+        if (!this.meta) return null;
+        const stack = this.meta.stashGrid.items.find((row) => row.itemId === itemId);
+        if (!stack) return this.hub?.probe() ?? null;
+        sellToTrader(this.meta.profile, this.meta.traders, this.meta.stashGrid, this.meta.profile.selectedTraderId, stack.uid);
+        this.meta.persistGrid();
+        this.hub?.render();
+        return this.hub?.probe() ?? null;
+      },
+      traderRefresh: () => {
+        if (!this.meta) return null;
+        for (const trader of this.meta.profile.traders) trader.lastRefresh = 0;
+        this.meta.tickTraders();
+        this.hub?.render();
+        return this.hub?.probe() ?? null;
+      },
       ledger: () => this.extraction?.ledger ?? null,
       summary: () => this.extraction?.summary ?? null,
       beginRaid: () => this.beginRaidFromStash(),
@@ -914,8 +1139,185 @@ export class Game {
       },
       putSecure: (itemId: string) => this.inventory?.secure.tryAdd(itemId, 1) ?? null,
       putBackpack: (itemId: string, count = 1) => this.inventory?.backpack.tryAdd(itemId, count) ?? null,
+      progression: () => this.progression,
+      acceptQuest: (id: string) => {
+        acceptQuest(this.progression, id);
+        saveProgressState(this.progression);
+        this.questUi?.render();
+        return this.progression;
+      },
+      bumpQuest: (id: string, amount = 1) => {
+        const def = this.quests?.quests.find((row) => row.id === id);
+        const row = this.progression.quests.find((item) => item.id === id);
+        if (def && row) {
+          row.current = Math.min(def.required, row.current + amount);
+          row.completed = row.current >= def.required;
+        }
+        saveProgressState(this.progression);
+        return this.progression.quests.find((item) => item.id === id) ?? null;
+      },
+      turnInQuest: (id: string) => {
+        if (!this.quests || !this.progressionCatalog || !this.meta) return null;
+        const result = turnInQuest(this.progression, this.quests, this.progressionCatalog, this.meta.profile, id);
+        this.meta.save();
+        saveProgressState(this.progression);
+        this.hub?.render();
+        this.questUi?.render();
+        return result;
+      },
+      addXp: (amount: number) => {
+        if (!this.progressionCatalog) return this.progression;
+        addXp(this.progression, this.progressionCatalog, amount);
+        if (this.meta) {
+          this.meta.profile.xp = this.progression.xp;
+          this.meta.profile.level = this.progression.level;
+          this.meta.save();
+        }
+        saveProgressState(this.progression);
+        return this.progression;
+      },
+      unlockMaps: () => {
+        if (!this.maps) return this.progression;
+        this.progression.unlockedMaps = this.maps.maps.map((row) => row.id);
+        this.progression.level = Math.max(this.progression.level, 14);
+        saveProgressState(this.progression);
+        this.questUi?.render();
+        return this.progression;
+      },
+      selectMap: (id: string) => {
+        this.progression.selectedMapId = id;
+        saveProgressState(this.progression);
+        return this.progression.selectedMapId;
+      },
+      loadMap: async (id: string) => {
+        this.captureLockedMap = false;
+        this.progression.selectedMapId = id;
+        await this.applyRaidMap(id);
+        return this.mapProbe();
+      },
+      mapProbe: () => this.mapProbe(),
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;
   }
+
+  switchWeapon(id: string): void {
+    this.gunsmith.weaponId = id;
+    saveGunsmith(this.gunsmith);
+    this.weapons?.switchTo(id, this.gunsmith.durability[id] ?? 100);
+    this.viewmodel.applyWeaponId(id);
+    this.viewmodel.setInspectStyle(this.weapons?.definition.inspectStyle ?? "ar_mag_chamber", id);
+    this.applyGunsmith();
+    this.weapons?.beginSwitch();
+  }
+
+  private applyGunsmith(): void {
+    if (!this.weapons) return;
+    this.weapons.applyAttachmentMods(computeMods(this.gunsmith, this.attachments));
+    const skinId = this.gunsmith.skinByWeapon[this.gunsmith.weaponId] ?? "skin_standard";
+    const skin = this.skins.find((row) => row.id === skinId) ?? this.skins[0];
+    if (skin) this.viewmodel.applySkin(skin);
+    this.renderGunsmith();
+  }
+
+  private bindGunsmithUi(): void {
+    const weaponSelect = document.getElementById("gunsmith-weapon") as HTMLSelectElement | null;
+    const attachSelect = document.getElementById("gunsmith-attach") as HTMLSelectElement | null;
+    const skinSelect = document.getElementById("gunsmith-skin") as HTMLSelectElement | null;
+    if (weaponSelect) {
+      for (const id of ["m4a1", "ak74m", "mp5", "m24", "vector", "m870", "g17", "combat_knife"]) {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = id.toUpperCase();
+        weaponSelect.appendChild(opt);
+      }
+      weaponSelect.addEventListener("change", () => this.switchWeapon(weaponSelect.value));
+    }
+    if (attachSelect) {
+      for (const row of this.attachments) {
+        const opt = document.createElement("option");
+        opt.value = row.id;
+        opt.textContent = `${row.displayNameZh} · ${row.slot}`;
+        attachSelect.appendChild(opt);
+      }
+    }
+    if (skinSelect) {
+      for (const skin of this.skins) {
+        const opt = document.createElement("option");
+        opt.value = skin.id;
+        opt.textContent = `${skin.displayNameZh} · ${skin.rarity}`;
+        skinSelect.appendChild(opt);
+      }
+    }
+    document.getElementById("btn-gunsmith-attach")?.addEventListener("click", () => {
+      const id = attachSelect?.value;
+      if (id) attachPart(this.gunsmith, this.attachments, id);
+      this.applyGunsmith();
+    });
+    document.getElementById("btn-gunsmith-detach")?.addEventListener("click", () => {
+      detachPart(this.gunsmith, "optic");
+      this.applyGunsmith();
+    });
+    document.getElementById("btn-gunsmith-repair")?.addEventListener("click", () => {
+      repairWeapon(this.gunsmith, this.gunsmith.weaponId, 40);
+      this.weapons?.repair(40);
+      this.renderGunsmith();
+    });
+    document.getElementById("btn-gunsmith-skin")?.addEventListener("click", () => {
+      const id = skinSelect?.value;
+      if (id) equipSkin(this.gunsmith, this.gunsmith.weaponId, id);
+      this.applyGunsmith();
+    });
+    this.renderGunsmith();
+  }
+
+  private renderGunsmith(): void {
+    const el = document.getElementById("gunsmith-stats");
+    const gallery = document.getElementById("skin-gallery");
+    const mods = computeMods(this.gunsmith, this.attachments);
+    const dur = this.gunsmith.durability[this.gunsmith.weaponId] ?? 100;
+    if (el) {
+      el.textContent = `${this.gunsmith.weaponId.toUpperCase()} · DUR ${dur.toFixed(0)} · REC x${mods.recoilMul.toFixed(2)} · ADS x${mods.adsSpeedMul.toFixed(2)} · SPR x${mods.spreadMul.toFixed(2)} · SND x${mods.soundMul.toFixed(2)} · MAG +${mods.capacityBonus} · SKIN ${this.gunsmith.skinByWeapon[this.gunsmith.weaponId] ?? "skin_standard"}`;
+    }
+    if (gallery) {
+      gallery.innerHTML = this.skins.map((skin) => {
+        const unlocked = this.gunsmith.unlockedSkins.includes(skin.id);
+        return `<div data-skin="${skin.id}">${skin.displayNameZh} · ${skin.rarity} · ${unlocked ? "已解锁" : "未解锁"} · ${skin.inspectFlourish}</div>`;
+      }).join("");
+    }
+  }
+
+  private mapProbe(): Record<string, unknown> {
+    const map = this.maps ? getMap(this.maps, this.currentMapId) : null;
+    let meshCount = 0;
+    this.world.group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) meshCount += 1;
+    });
+    return {
+      id: this.currentMapId,
+      layout: map?.layout ?? "",
+      meshCount,
+      colliderCount: this.world.colliders.length,
+      fogDensity: this.world.fog.density,
+      enemyIds: this.ai?.enemies.map((enemy) => enemy.def.id) ?? [],
+      enemyCount: this.ai?.enemies.length ?? 0,
+      signature: `${this.currentMapId}:${meshCount}:${this.world.colliders.length}:${this.world.fog.density.toFixed(3)}`,
+    };
+  }
+}
+
+const PROGRESS_KEY = "ez.progress.v1";
+
+function loadProgressState(): ProgressionState {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return defaultProgression();
+    return { ...defaultProgression(), ...JSON.parse(raw) as ProgressionState };
+  } catch {
+    return defaultProgression();
+  }
+}
+
+function saveProgressState(state: ProgressionState): void {
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(state));
 }

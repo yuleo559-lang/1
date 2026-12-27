@@ -24,6 +24,8 @@ export interface WeaponDefinition {
   durabilityMax: number;
   durabilityLossPerShot: number;
   modelPath: string;
+  inspectStyle?: string;
+  pelletCount?: number;
 }
 
 export interface AmmoDefinition {
@@ -264,6 +266,8 @@ function parseWeapon(raw: unknown): WeaponDefinition | null {
     durabilityMax: Math.max(1, asNumber(raw.durabilityMax, 100)),
     durabilityLossPerShot: Math.max(0, asNumber(raw.durabilityLossPerShot, 0.04)),
     modelPath: asString(raw.modelPath, DEFAULT_WEAPON.modelPath),
+    inspectStyle: asString(raw.inspectStyle, "ar_mag_chamber"),
+    pelletCount: Math.max(1, asNumber(raw.pelletCount, 1)),
   };
 }
 

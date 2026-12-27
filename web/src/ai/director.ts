@@ -25,6 +25,8 @@ const DEPLOY_SPOTS: Array<{ x: number; z: number; yaw: number }> = [
   { x: 4.1, z: 18.1, yaw: 3.05 },
   { x: -11.2, z: 8.4, yaw: 0.4 },
   { x: 11.4, z: 8.8, yaw: -0.4 },
+  { x: -14.2, z: 4.2, yaw: 0.9 },
+  { x: 14.6, z: 3.8, yaw: -0.9 },
 ];
 
 export class CombatAiDirector {
@@ -60,15 +62,18 @@ export class CombatAiDirector {
     clips: SwatClips,
     rifle: THREE.Object3D,
     spots?: Array<{ home: THREE.Vector3; cover: THREE.Vector3; peek: THREE.Vector3 }>,
+    overrideIds?: string[],
   ): Promise<void> {
     this.roster = await loadAiRoster();
     const difficulty = this.roster.mapDifficulty;
-    const ids = this.roster.deployments[difficulty];
-    const count = Math.min(this.roster.activeDeployCount[difficulty], ids.length, DEPLOY_SPOTS.length);
+    const ids = overrideIds?.length ? overrideIds : this.roster.deployments[difficulty];
+    const count = overrideIds?.length
+      ? Math.min(overrideIds.length, DEPLOY_SPOTS.length)
+      : Math.min(this.roster.activeDeployCount[difficulty], ids.length, DEPLOY_SPOTS.length);
     for (let i = 0; i < count; i += 1) {
       const def = this.roster.enemies.find((row) => row.id === ids[i]) ?? this.roster.enemies[i];
       const faction = this.roster.factions.find((row) => row.id === def.factionId) ?? this.roster.factions[0];
-      const spot = DEPLOY_SPOTS[i];
+      const spot = DEPLOY_SPOTS[i] ?? DEPLOY_SPOTS[i % DEPLOY_SPOTS.length];
       const home = spots?.[i]?.home.clone() ?? new THREE.Vector3(spot.x, 0, spot.z);
       const cover = spots?.[i]?.cover.clone() ?? home.clone();
       const peek = spots?.[i]?.peek.clone() ?? home.clone().add(new THREE.Vector3(0.6, 0, 0.4));
@@ -266,6 +271,17 @@ export class CombatAiDirector {
 
   respawnAll(): void {
     for (const enemy of this.enemies) this.respawn(enemy);
+  }
+
+  despawnAll(): void {
+    for (const enemy of this.enemies) {
+      this.scene.remove(enemy.avatar.group);
+    }
+    for (const corpse of this.corpses) {
+      this.scene.remove(corpse.mesh);
+    }
+    this.enemies.length = 0;
+    this.corpses.length = 0;
   }
 
   spawnPlayerTracer(origin: THREE.Vector3, direction: THREE.Vector3): void {

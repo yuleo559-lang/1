@@ -6,7 +6,7 @@ const SETTLED_KEY = "ez.raid.settled.v1";
 
 export function defaultStash(): StashState {
   return {
-    credits: 8500,
+    credits: 65000,
     xp: 0,
     secureSize: "secure_2x2",
     backpackId: "tactical",

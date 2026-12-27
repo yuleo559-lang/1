@@ -1,0 +1,112 @@
+{
+  "slots": [
+    {
+      "id": "primary",
+      "displayName": "Primary Weapon",
+      "displayNameZh": "主武器",
+      "accepts": ["weapon"],
+      "usageEffects": ["equip_primary"],
+      "itemIds": ["weapon_m4a1", "weapon_ak74m", "weapon_ak74", "weapon_mp5", "weapon_m24", "weapon_vector", "weapon_m870"]
+    },
+    {
+      "id": "secondary",
+      "displayName": "Secondary Weapon",
+      "displayNameZh": "副武器",
+      "accepts": ["weapon"],
+      "usageEffects": ["equip_sidearm"],
+      "itemIds": ["weapon_g17", "weapon_m9"]
+    },
+    {
+      "id": "melee",
+      "displayName": "Melee",
+      "displayNameZh": "近战",
+      "accepts": ["weapon"],
+      "usageEffects": ["equip_melee"],
+      "itemIds": ["weapon_combat_knife"]
+    },
+    {
+      "id": "helmet",
+      "displayName": "Helmet",
+      "displayNameZh": "头盔",
+      "accepts": ["armor"],
+      "usageEffects": ["equip_helmet"],
+      "itemIds": ["helmet_ssh68", "helmet_blackwatch", "helmet_fast_mt"]
+    },
+    {
+      "id": "armor",
+      "displayName": "Armor",
+      "displayNameZh": "护甲",
+      "accepts": ["armor"],
+      "usageEffects": ["equip_armor"],
+      "itemIds": ["armor_scav_vest", "armor_pmc_plate", "armor_blackwatch_plate", "armor_6b13"]
+    },
+    {
+      "id": "backpack",
+      "displayName": "Backpack",
+      "displayNameZh": "背包",
+      "accepts": ["armor", "material"],
+      "usageEffects": ["equip_backpack"],
+      "itemIds": ["backpack_small", "backpack_tactical", "backpack_military"]
+    },
+    {
+      "id": "rig",
+      "displayName": "Tactical Rig",
+      "displayNameZh": "战术背心",
+      "accepts": ["armor"],
+      "usageEffects": ["equip_rig"],
+      "itemIds": ["rig_scav", "rig_thunderbolt", "rig_avs"]
+    },
+    {
+      "id": "secure",
+      "displayName": "Secure Container",
+      "displayNameZh": "安全箱",
+      "accepts": ["valuable", "quest", "material"],
+      "usageEffects": ["equip_secure"],
+      "itemIds": ["secure_2x2", "secure_3x3", "secure_3x4"]
+    },
+    {
+      "id": "quickMeds",
+      "displayName": "Quick Meds",
+      "displayNameZh": "快捷医疗",
+      "accepts": ["medical"],
+      "usageEffects": ["heal", "equip_quick"],
+      "itemIds": ["bandage_army", "medkit_ai2", "medkit_ifak", "medkit_salewa", "painkillers_analgin"]
+    }
+  ],
+  "stats": {
+    "helmets": [
+      { "itemId": "helmet_ssh68", "tier": 2, "armorHp": 18, "ricochet": 0.12, "hearingMul": 0.92 },
+      { "itemId": "helmet_blackwatch", "tier": 4, "armorHp": 32, "ricochet": 0.28, "hearingMul": 0.84 },
+      { "itemId": "helmet_fast_mt", "tier": 3, "armorHp": 26, "ricochet": 0.2, "hearingMul": 0.95 }
+    ],
+    "armors": [
+      { "itemId": "armor_scav_vest", "tier": 1, "armorHp": 20, "movePenalty": 0.02 },
+      { "itemId": "armor_pmc_plate", "tier": 3, "armorHp": 40, "movePenalty": 0.07 },
+      { "itemId": "armor_blackwatch_plate", "tier": 5, "armorHp": 70, "movePenalty": 0.12 },
+      { "itemId": "armor_6b13", "tier": 4, "armorHp": 55, "movePenalty": 0.09 }
+    ],
+    "backpacks": [
+      { "itemId": "backpack_small", "backpackId": "small", "columns": 4, "rows": 4, "maxWeightKg": 28 },
+      { "itemId": "backpack_tactical", "backpackId": "tactical", "columns": 5, "rows": 6, "maxWeightKg": 42 },
+      { "itemId": "backpack_military", "backpackId": "military", "columns": 6, "rows": 8, "maxWeightKg": 56 }
+    ],
+    "rigs": [
+      { "itemId": "rig_scav", "slots": 4, "columns": 2, "rows": 2 },
+      { "itemId": "rig_thunderbolt", "slots": 8, "columns": 4, "rows": 2 },
+      { "itemId": "rig_avs", "slots": 12, "columns": 4, "rows": 3 }
+    ],
+    "secures": [
+      { "itemId": "secure_2x2", "secureSize": "secure_2x2", "columns": 2, "rows": 2 },
+      { "itemId": "secure_3x3", "secureSize": "secure_3x3", "columns": 3, "rows": 3 },
+      { "itemId": "secure_3x4", "secureSize": "secure_3x4", "columns": 3, "rows": 4 }
+    ]
+  },
+  "stash": {
+    "columns": 10,
+    "rows": 14,
+    "maxRows": 24,
+    "expandCostCredits": 18000,
+    "expandRowsPerPurchase": 2,
+    "expandLevelGates": [1, 5, 10, 15, 20]
+  }
+}
