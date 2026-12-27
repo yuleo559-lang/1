@@ -45,6 +45,8 @@
         <div id="weapon-readout" class="weapon-readout">M4A1 · 训练弹</div>
         <div id="fps-hud" class="fps-hud hidden">FPS -- · -- ms</div>
         <div id="hint-toast" class="hint-toast hidden"></div>
+        <button id="btn-gyro-hud" class="gyro-hud-btn" type="button">陀螺仪 关</button>
+        <div id="gyro-live" class="gyro-live hidden">陀螺仪状态：未启用</div>
         <div id="touch-hud" class="touch-hud hidden"></div>
       </div>
 
@@ -81,7 +83,7 @@
             <label>垂直灵敏度 <input id="gyro-y" type="range" min="0.1" max="3" step="0.05" /><span data-for="gyro-y"></span></label>
             <label class="check"><input id="gyro-invert-x" type="checkbox" /> 反转水平 X</label>
             <label class="check"><input id="gyro-invert-y" type="checkbox" /> 反转垂直 Y</label>
-            <button id="btn-gyro-permission" class="secondary-btn" type="button">请求 iOS 陀螺仪权限</button>
+            <button id="btn-gyro-permission" class="secondary-btn" type="button">开启陀螺仪</button>
             <p id="gyro-status" class="status-line">陀螺仪状态：未启用</p>
           </section>
 

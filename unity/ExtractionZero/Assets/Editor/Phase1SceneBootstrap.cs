@@ -383,7 +383,7 @@ namespace ExtractionZero.EditorTools
 
             body = new GameObject("ThirdPersonBody");
             body.transform.SetParent(player.transform, false);
-            GameObject soldierPrefab = LoadModel("Assets/ThirdParty/ThreeJS/Soldier.glb");
+            GameObject soldierPrefab = LoadModel("Assets/ThirdParty/Characters/MixamoSwat/Swat.fbx");
             Animator thirdPersonAnimator = null;
             if (soldierPrefab != null)
             {
@@ -393,12 +393,17 @@ namespace ExtractionZero.EditorTools
                 soldier.transform.SetParent(body.transform, false);
                 soldier.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 thirdPersonAnimator = soldier.GetComponent<Animator>();
-                AnimationClip idle = FindClip("Idle");
-                AnimationClip walk = FindClip("Walk");
-                AnimationClip run = FindClip("Run");
-                ImportedAvatarDriver driver = soldier.AddComponent<ImportedAvatarDriver>();
-                driver.Bind(movement, idle, walk, run);
-                AttachRifleToHand(soldier.transform);
+                if (thirdPersonAnimator == null) thirdPersonAnimator = soldier.AddComponent<Animator>();
+                Transform rifle = AttachRifleToHand(soldier.transform);
+                TacticalAvatarDriver driver = soldier.AddComponent<TacticalAvatarDriver>();
+                driver.Bind(
+                    movement,
+                    FindClip("Assets/ThirdParty/Characters/MixamoSwat/Rifle_Idle.fbx"),
+                    FindClip("Assets/ThirdParty/Characters/MixamoSwat/Rifle_Walk.fbx"),
+                    FindClip("Assets/ThirdParty/Characters/MixamoSwat/Rifle_Run.fbx"),
+                    FindClip("Assets/ThirdParty/Characters/MixamoSwat/Rifle_Crouch.fbx"),
+                    FindClip("Assets/ThirdParty/Characters/MixamoSwat/Prone_Idle.fbx"),
+                    rifle);
             }
             else
             {
@@ -425,15 +430,27 @@ namespace ExtractionZero.EditorTools
             viewmodel = new GameObject("WeaponViewmodel");
             viewmodel.transform.SetParent(camGo.transform, false);
             viewmodel.transform.localPosition = new Vector3(0.22f, -0.22f, 0.42f);
-            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Quaternius/assault_rifle_1.glb");
+            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Tevy/m4a1_carbine.glb");
             if (riflePrefab != null)
             {
                 GameObject rifle = (GameObject)PrefabUtility.InstantiatePrefab(riflePrefab);
                 if (rifle == null) rifle = Object.Instantiate(riflePrefab);
                 rifle.name = "Rifle";
                 rifle.transform.SetParent(viewmodel.transform, false);
-                rifle.transform.localScale = Vector3.one * 0.22f;
-                rifle.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                rifle.transform.localScale = Vector3.one * 0.72f;
+                rifle.transform.localRotation = Quaternion.identity;
+                ExtractionZero.Weapons.M4A1OpticBuilder.Attach(rifle.transform);
+                Transform muzzle = FindChild(rifle.transform, "muzzle");
+                Transform triggerNode = FindChild(rifle.transform, "trigger");
+                if (muzzle != null && triggerNode != null && muzzle.position.z < triggerNode.position.z)
+                {
+                    rifle.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                }
+                Transform reticle = FindChild(rifle.transform, "OpticCenter") ?? FindChild(rifle.transform, "RedReticle");
+                if (reticle != null)
+                {
+                    rifle.transform.position += viewmodel.transform.position - reticle.position;
+                }
             }
             else
             {
@@ -450,28 +467,42 @@ namespace ExtractionZero.EditorTools
             return player;
         }
 
-        static AnimationClip FindClip(string name)
+        static AnimationClip FindClip(string path)
         {
-            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("Assets/ThirdParty/ThreeJS/Soldier.glb");
+            Object[] assets = AssetDatabase.LoadAllAssetsAtPath(path);
             foreach (Object asset in assets)
             {
                 AnimationClip clip = asset as AnimationClip;
-                if (clip != null && clip.name == name) return clip;
+                if (clip != null && !clip.name.StartsWith("__preview")) return clip;
             }
             return null;
         }
 
-        static void AttachRifleToHand(Transform soldier)
+        static Transform AttachRifleToHand(Transform soldier)
         {
-            Transform hand = FindChild(soldier, "mixamorig:RightHand") ?? FindChild(soldier, "RightHand");
-            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Quaternius/assault_rifle_1.glb");
-            if (hand == null || riflePrefab == null) return;
+            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Tevy/m4a1_carbine.glb");
+            if (riflePrefab == null) return null;
             GameObject rifle = (GameObject)PrefabUtility.InstantiatePrefab(riflePrefab);
             if (rifle == null) rifle = Object.Instantiate(riflePrefab);
             rifle.name = "ThirdPersonRifle";
-            rifle.transform.SetParent(hand, false);
-            rifle.transform.localScale = Vector3.one * 0.18f;
-            rifle.transform.localRotation = Quaternion.Euler(0f, 90f, 90f);
+            Transform hand = FindChild(soldier, "mixamorig:RightHand") ?? FindChild(soldier, "mixamorigRightHand") ?? soldier;
+            GameObject mount = new GameObject("RifleMount");
+            mount.transform.SetParent(hand, false);
+            float handScale = Mathf.Max(0.0001f, hand.lossyScale.x);
+            mount.transform.localScale = Vector3.one / handScale;
+            rifle.transform.SetParent(mount.transform, false);
+            rifle.transform.localRotation = Quaternion.identity;
+            rifle.transform.localPosition = Vector3.zero;
+            Renderer[] renderers = rifle.GetComponentsInChildren<Renderer>();
+            if (renderers.Length > 0)
+            {
+                Bounds bounds = renderers[0].bounds;
+                for (int i = 1; i < renderers.Length; i++) bounds.Encapsulate(renderers[i].bounds);
+                float longest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+                if (longest > 0.001f) rifle.transform.localScale = Vector3.one * (0.86f / longest);
+            }
+            else rifle.transform.localScale = Vector3.one * 0.86f;
+            return rifle.transform;
         }
 
         static Transform FindChild(Transform root, string name)

@@ -37,9 +37,12 @@ export class InputState {
   gyroDY = 0;
 
   private lastGyro: { alpha: number; beta: number; gamma: number } | null = null;
+  private lastMotionAt = 0;
   gyroAvailable = false;
   gyroPermission: "unknown" | "granted" | "denied" | "unsupported" = "unknown";
   gyroLive = "陀螺仪状态：未启用";
+  gyroYawRate = 0;
+  gyroPitchRate = 0;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     window.addEventListener("keydown", this.onKeyDown);
@@ -49,6 +52,7 @@ export class InputState {
     window.addEventListener("mouseup", this.onMouseUp);
     document.addEventListener("pointerlockchange", this.onPointerLock);
     window.addEventListener("deviceorientation", this.onGyro, true);
+    window.addEventListener("devicemotion", this.onMotion, true);
     this.canvas.addEventListener("click", () => {
       if (!this.usingTouch && !this.pointerLocked) {
         void this.canvas.requestPointerLock();
@@ -92,7 +96,7 @@ export class InputState {
 
     const gyroActive =
       settings.gyroMode === "always" || (settings.gyroMode === "ads" && ads);
-    if (gyroActive) {
+    if (gyroActive && (this.usingTouch || this.gyroAvailable)) {
       x += this.gyroDX * settings.gyroSensitivityX * perspMul * (settings.gyroInvertX ? -1 : 1);
       y += this.gyroDY * settings.gyroSensitivityY * perspMul * (settings.gyroInvertY ? -1 : 1);
     }
@@ -103,27 +107,25 @@ export class InputState {
     const DOE = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
       requestPermission?: () => Promise<"granted" | "denied">;
     };
-    if (typeof DOE === "undefined") {
+    const DME = window.DeviceMotionEvent as typeof DeviceMotionEvent & {
+      requestPermission?: () => Promise<"granted" | "denied">;
+    };
+    if (typeof DOE === "undefined" && typeof DME === "undefined") {
       this.gyroPermission = "unsupported";
-      this.gyroLive = "陀螺仪状态：当前环境不支持 DeviceOrientation";
+      this.gyroLive = "陀螺仪状态：当前环境不支持动作传感器";
       return;
     }
-    if (typeof DOE.requestPermission === "function") {
-      try {
-        const result = await DOE.requestPermission();
-        this.gyroPermission = result;
-        this.gyroLive =
-          result === "granted"
-            ? "陀螺仪状态：iOS 权限已授予"
-            : "陀螺仪状态：iOS 权限被拒绝";
-      } catch {
-        this.gyroPermission = "denied";
-        this.gyroLive = "陀螺仪状态：权限请求失败，请在 Safari 中由用户手势触发";
-      }
-      return;
+
+    try {
+      const motion = typeof DME?.requestPermission === "function" ? await DME.requestPermission() : "granted";
+      const orientation = typeof DOE?.requestPermission === "function" ? await DOE.requestPermission() : "granted";
+      const granted = motion === "granted" || orientation === "granted";
+      this.gyroPermission = granted ? "granted" : "denied";
+      this.gyroLive = granted ? "陀螺仪已开启 · 等待实时转动" : "陀螺仪状态：iOS 权限被拒绝";
+    } catch {
+      this.gyroPermission = "denied";
+      this.gyroLive = "陀螺仪状态：权限请求失败，请在 Safari 中由用户手势触发";
     }
-    this.gyroPermission = "granted";
-    this.gyroLive = "陀螺仪状态：浏览器无需额外权限，等待传感器数据";
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
@@ -177,10 +179,23 @@ export class InputState {
     this.pointerLocked = document.pointerLockElement === this.canvas;
   };
 
+  private onMotion = (event: DeviceMotionEvent): void => {
+    const rate = event.rotationRate;
+    if (!rate || rate.alpha == null || rate.beta == null || rate.gamma == null) return;
+    const dt = Math.min(0.05, (event.interval || 16.7) / 1000);
+    const mapped = mapGyroAxes(rate.alpha, rate.beta, rate.gamma);
+    this.gyroDX += mapped.yaw * THREE_DEG * dt * 1.35;
+    this.gyroDY += mapped.pitch * THREE_DEG * dt * 1.35;
+    this.gyroYawRate = mapped.yaw;
+    this.gyroPitchRate = mapped.pitch;
+    this.gyroAvailable = true;
+    this.lastMotionAt = performance.now();
+    this.gyroLive = `陀螺仪已开启 · 实时转动中  yaw ${mapped.yaw.toFixed(1)}  pitch ${mapped.pitch.toFixed(1)}`;
+  };
+
   private onGyro = (event: DeviceOrientationEvent): void => {
-    if (event.alpha == null || event.beta == null || event.gamma == null) {
-      return;
-    }
+    if (performance.now() - this.lastMotionAt < 250) return;
+    if (event.alpha == null || event.beta == null || event.gamma == null) return;
     this.gyroAvailable = true;
     const current = { alpha: event.alpha, beta: event.beta, gamma: event.gamma };
     if (this.lastGyro) {
@@ -188,11 +203,14 @@ export class InputState {
       if (dAlpha > 180) dAlpha -= 360;
       if (dAlpha < -180) dAlpha += 360;
       const dBeta = current.beta - this.lastGyro.beta;
-      this.gyroDX += THREE_DEG * dAlpha * 0.045;
-      this.gyroDY += THREE_DEG * dBeta * 0.045;
+      const mapped = mapOrientationDelta(dAlpha, dBeta, current.gamma - this.lastGyro.gamma);
+      this.gyroDX += mapped.yaw * THREE_DEG * 1.15;
+      this.gyroDY += mapped.pitch * THREE_DEG * 1.15;
+      this.gyroYawRate = mapped.yaw;
+      this.gyroPitchRate = mapped.pitch;
     }
     this.lastGyro = current;
-    this.gyroLive = `陀螺仪状态：α ${current.alpha.toFixed(1)}  β ${current.beta.toFixed(1)}  γ ${current.gamma.toFixed(1)}`;
+    this.gyroLive = `陀螺仪已开启 · 实时转动中  α ${current.alpha.toFixed(1)}  β ${current.beta.toFixed(1)}`;
   };
 
   keyboardMove(): MoveAxes {
@@ -216,6 +234,29 @@ export class InputState {
 }
 
 const THREE_DEG = Math.PI / 180;
+
+function screenAngle(): number {
+  const screenOrientation = window.screen?.orientation?.angle;
+  if (typeof screenOrientation === "number") return screenOrientation;
+  const legacy = (window as Window & { orientation?: number }).orientation;
+  return typeof legacy === "number" ? legacy : 0;
+}
+
+function mapGyroAxes(alpha: number, beta: number, gamma: number): { yaw: number; pitch: number } {
+  const angle = screenAngle();
+  if (angle === 90) return { yaw: beta, pitch: -gamma };
+  if (angle === 270 || angle === -90) return { yaw: -beta, pitch: gamma };
+  if (angle === 180) return { yaw: -alpha, pitch: -beta };
+  return { yaw: alpha, pitch: beta };
+}
+
+function mapOrientationDelta(dAlpha: number, dBeta: number, dGamma: number): { yaw: number; pitch: number } {
+  const angle = screenAngle();
+  if (angle === 90) return { yaw: dBeta, pitch: -dGamma };
+  if (angle === 270 || angle === -90) return { yaw: -dBeta, pitch: dGamma };
+  if (angle === 180) return { yaw: -dAlpha, pitch: -dBeta };
+  return { yaw: dAlpha, pitch: dBeta };
+}
 
 export function applyDeadzone(x: number, y: number, deadzone: number): MoveAxes {
   const mag = Math.hypot(x, y);

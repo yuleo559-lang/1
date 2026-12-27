@@ -190,22 +190,47 @@ namespace ExtractionZero.Weapons
             GameObject root = new GameObject("TrainingRange");
             for (int tier = 1; tier <= 6; tier++)
             {
-                GameObject plate = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                plate.transform.SetParent(root.transform, false);
-                plate.transform.position = new Vector3(-10f + (tier - 1) * 4f, 1.15f, 8.5f);
-                plate.transform.localScale = new Vector3(1.15f, 1.7f, 0.08f);
-                TrainingRangeTarget target = plate.AddComponent<TrainingRangeTarget>();
+                GameObject mannequin = BuildMannequin(root.transform, tier);
+                TrainingRangeTarget target = mannequin.AddComponent<TrainingRangeTarget>();
                 target.Configure(tier);
 
                 GameObject label = new GameObject("Label_T" + tier);
                 label.transform.SetParent(root.transform, false);
-                label.transform.position = plate.transform.position + Vector3.up * 1.15f;
+                label.transform.position = mannequin.transform.position + Vector3.up * 2.05f;
                 TextMesh text = label.AddComponent<TextMesh>();
                 text.text = "T" + tier + " ARMOR";
                 text.characterSize = 0.12f;
                 text.anchor = TextAnchor.MiddleCenter;
                 text.color = new Color(0.91f, 0.84f, 0.64f);
             }
+        }
+
+        static GameObject BuildMannequin(Transform parent, int tier)
+        {
+            GameObject root = new GameObject("RangeTarget_T" + tier);
+            root.transform.SetParent(parent, false);
+            root.transform.position = new Vector3(-10f + (tier - 1) * 4f, 0f, 8.5f);
+            Color plate = Color.Lerp(new Color(0.42f, 0.45f, 0.4f), new Color(0.48f, 0.18f, 0.16f), (tier - 1) / 5f);
+
+            CreatePart(root.transform, "Base", PrimitiveType.Cylinder, new Vector3(0f, 0.03f, 0f), new Vector3(0.55f, 0.03f, 0.55f), new Color(0.22f, 0.23f, 0.22f));
+            CreatePart(root.transform, "Post", PrimitiveType.Cylinder, new Vector3(0f, 0.4f, 0f), new Vector3(0.07f, 0.36f, 0.07f), new Color(0.22f, 0.23f, 0.22f));
+            GameObject torso = CreatePart(root.transform, "Torso", PrimitiveType.Capsule, new Vector3(0f, 1.18f, 0f), new Vector3(0.4f, 0.32f, 0.28f), new Color(0.18f, 0.2f, 0.18f));
+            CreatePart(root.transform, "Plate", PrimitiveType.Cube, new Vector3(0f, 1.22f, 0.12f), new Vector3(0.34f, 0.38f, 0.1f), plate);
+            CreatePart(root.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 1.62f, 0f), Vector3.one * 0.24f, new Color(0.18f, 0.2f, 0.18f));
+            CreatePart(root.transform, "Helmet", PrimitiveType.Sphere, new Vector3(0f, 1.68f, 0f), new Vector3(0.28f, 0.18f, 0.28f), plate);
+            return torso;
+        }
+
+        static GameObject CreatePart(Transform parent, string name, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color)
+        {
+            GameObject part = GameObject.CreatePrimitive(type);
+            part.name = name;
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = localPos;
+            part.transform.localScale = scale;
+            Renderer renderer = part.GetComponent<Renderer>();
+            if (renderer != null) renderer.material.color = color;
+            return part;
         }
 
         void EjectCasing(Transform cam)

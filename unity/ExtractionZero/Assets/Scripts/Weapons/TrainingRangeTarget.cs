@@ -23,7 +23,7 @@ namespace ExtractionZero.Weapons
             _maxArmor = armor.maxDurability;
             hp = 100f;
             _renderer = GetComponent<Renderer>();
-            gameObject.name = "RangeTarget_T" + tier;
+            gameObject.name = "RangeHit_T" + tier;
         }
 
         public bool ApplyHit(AmmoDefinition ammo, out bool penetrated, out float damage)
@@ -36,6 +36,7 @@ namespace ExtractionZero.Weapons
             damage = penetrated || armorDurability <= 0f ? raw : raw * armor.bluntDamageRatio;
             hp = Mathf.Max(0f, hp - damage);
             _flash = 0.18f;
+            transform.root.Rotate(-8f, 0f, 0f, Space.World);
             if (hp <= 0f)
             {
                 hp = 100f;
