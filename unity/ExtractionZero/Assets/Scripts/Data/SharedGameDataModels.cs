@@ -285,6 +285,12 @@ namespace ExtractionZero.Data
         public float z;
         public float radiusM;
         public bool requiresPower;
+        public string displayNameZh;
+        public string kind;
+        public float countdownSec;
+        public float opensAfterSec;
+        public int costCredits;
+        public string[] costItemIds;
     }
 
     [Serializable]

@@ -4,30 +4,45 @@
   "dropBackpackOnDeath": true,
   "protectSecureContainer": true,
   "keepEquippedOnExtract": true,
+  "itemCostCredits": 3000,
   "extractionPoints": [
     {
       "id": "north_gate",
-      "displayName": "North Gate",
+      "displayName": "North Road Gate",
+      "displayNameZh": "北侧公路闸口",
+      "kind": "timed",
       "x": 0,
-      "z": -36,
+      "z": 32,
       "radiusM": 4.5,
-      "requiresPower": false
+      "countdownSec": 8,
+      "requiresPower": false,
+      "opensAfterSec": 0
     },
     {
-      "id": "west_tunnel",
-      "displayName": "West Tunnel",
-      "x": -36,
-      "z": 4,
-      "radiusM": 3.8,
-      "requiresPower": true
-    },
-    {
-      "id": "tower_heli",
-      "displayName": "Tower Helipad",
-      "x": 24,
-      "z": -20,
+      "id": "helipad",
+      "displayName": "Helipad",
+      "displayNameZh": "停机坪",
+      "kind": "conditional",
+      "x": 16.5,
+      "z": 22.5,
       "radiusM": 5.2,
-      "requiresPower": false
+      "countdownSec": 10,
+      "requiresPower": false,
+      "opensAfterSec": 60
+    },
+    {
+      "id": "bunker_hatch",
+      "displayName": "Bunker Hatch",
+      "displayNameZh": "地堡舱口",
+      "kind": "item_cost",
+      "x": 0.2,
+      "z": 2.4,
+      "radiusM": 3.4,
+      "countdownSec": 5,
+      "requiresPower": false,
+      "opensAfterSec": 0,
+      "costCredits": 3000,
+      "costItemIds": ["quest_keycard_black", "quest_dogtag"]
     }
   ]
 }

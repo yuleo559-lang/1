@@ -556,6 +556,26 @@ h2 {
   font-size: 12px;
 }
 
+.stash-card { width: min(560px, 94vw); }
+.stash-list {
+  max-height: 220px;
+  overflow: auto;
+  margin: 10px 0 14px;
+  border: 1px solid var(--line);
+  padding: 8px;
+  font-size: 13px;
+}
+.extract-hud {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border: 1px solid #59e08a;
+  background: rgba(8, 18, 12, 0.72);
+  color: #9dffbf;
+  pointer-events: none;
+}
 .bag-btn {
   position: absolute;
   right: 16px;

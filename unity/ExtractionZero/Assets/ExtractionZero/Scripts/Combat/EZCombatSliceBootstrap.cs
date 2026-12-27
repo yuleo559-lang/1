@@ -1,5 +1,6 @@
 using ExtractionZero.AI;
 using ExtractionZero.Data;
+using ExtractionZero.Extraction;
 using ExtractionZero.Inventory;
 using UnityEngine;
 
@@ -48,7 +49,17 @@ namespace ExtractionZero.Combat
             {
                 gameObject.AddComponent<EZInventoryDirector>();
             }
+            if (GetComponent<EZRaidSettlement>() == null)
+            {
+                gameObject.AddComponent<EZRaidSettlement>();
+            }
+            if (GetComponent<EZExtractionDirector>() == null)
+            {
+                var extract = gameObject.AddComponent<EZExtractionDirector>();
+                extract.player = player;
+            }
             DeploySquad();
+            GetComponent<EZRaidSettlement>()?.BeginRaid();
         }
 
         void Update()

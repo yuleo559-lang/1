@@ -30,6 +30,7 @@
             <li>移动端：左侧摇杆 + 右侧视角区 + 可自定义触控按键</li>
           </ul>
           <button id="btn-deploy" class="primary-btn" type="button">进入前哨 DEPLOY</button>
+          <button id="btn-stash" class="secondary-btn" type="button">仓库 / 战备 STASH</button>
         </div>
       </div>
 
@@ -62,6 +63,37 @@
         <div id="gyro-live" class="gyro-live hidden">陀螺仪状态：未启用</div>
         <div id="touch-hud" class="touch-hud hidden"></div>
       </div>
+
+      <div id="stash-screen" class="overlay hidden">
+        <div class="boot-card stash-card">
+          <div class="eyebrow">PRE-RAID STASH</div>
+          <h2>仓库与安全箱</h2>
+          <p id="stash-credits" class="boot-copy">Credits --</p>
+          <div id="stash-list" class="stash-list"></div>
+          <div class="seg" id="secure-size">
+            <button type="button" data-size="secure_2x2">安全箱 2×2</button>
+            <button type="button" data-size="secure_3x3">3×3</button>
+            <button type="button" data-size="secure_3x4">3×4</button>
+          </div>
+          <div class="seg" id="pack-size">
+            <button type="button" data-pack="small">小型 4×4</button>
+            <button type="button" data-pack="tactical">战术 5×6</button>
+            <button type="button" data-pack="military">军用 6×8</button>
+          </div>
+          <button id="btn-stash-deploy" class="primary-btn" type="button">进入战局 DEPLOY RAID</button>
+        </div>
+      </div>
+
+      <div id="raid-summary" class="overlay hidden">
+        <div class="boot-card">
+          <div class="eyebrow" id="summary-eyebrow">RAID SETTLEMENT</div>
+          <h2 id="summary-title">撤离成功</h2>
+          <p id="summary-copy" class="boot-copy"></p>
+          <button id="btn-summary-close" class="primary-btn" type="button">返回仓库</button>
+        </div>
+      </div>
+
+      <div id="extract-hud" class="extract-hud hidden"></div>
 
       <div id="inventory-panel" class="inventory-panel hidden">
         <div class="inventory-shell">

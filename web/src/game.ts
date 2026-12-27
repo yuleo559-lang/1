@@ -14,6 +14,7 @@ import { ShellCasingPool } from "./weapons/casings";
 import { WeaponRuntime, type WeaponSnapshot } from "./weapons/weaponRuntime";
 import { applyArtToWorld, applyWorldQuality, buildWorld, type WorldBuild } from "./world";
 import { InventoryPanel, RaidInventorySession } from "./inventory";
+import { ExtractionSession, fillGrid, loadExtractPoints, spawnExtractBeacons } from "./extraction";
 
 export class Game {
   private readonly renderer: THREE.WebGLRenderer;
@@ -29,6 +30,7 @@ export class Game {
   private ai: CombatAiDirector | null = null;
   private inventory: RaidInventorySession | null = null;
   private inventoryUi: InventoryPanel | null = null;
+  private extraction: ExtractionSession | null = null;
   private casings: ShellCasingPool | null = null;
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
@@ -149,6 +151,12 @@ export class Game {
       onClose: () => this.closeInventory(),
     });
     document.getElementById("btn-bag")?.addEventListener("click", () => this.toggleInventory());
+    this.extraction = new ExtractionSession((id) => this.inventory?.catalogMap.get(id)?.baseValue ?? 0);
+    this.extraction.points = await loadExtractPoints();
+    spawnExtractBeacons(this.scene, this.extraction.points);
+    const abandoned = this.extraction.settleAbandonedRaid();
+    if (abandoned) this.showSummary(abandoned);
+    this.bindStashUi();
     this.player.position.set(0.2, 0, 20.5);
     this.exposeDebug();
   }
@@ -159,6 +167,13 @@ export class Game {
     this.hud.root.classList.remove("hidden");
     this.clock.start();
     this.loop();
+    const capture = new URLSearchParams(window.location.search).get("capture");
+    if (this.extraction?.summary) {
+      this.showSummary(this.extraction.summary);
+      return;
+    }
+    if (capture) this.beginRaidFromStash();
+    else this.openStash();
   }
 
   setPaused(paused: boolean): void {
@@ -356,6 +371,7 @@ export class Game {
     );
     this.tickSearch(dt);
     this.syncCorpseContainers();
+    this.tickExtraction(dt);
     if (this.captureSprint) this.player.speed = 6.1;
     if (sprinting && this.player.speed > 3.2) this.ai?.notifySprint(this.player.position);
 
@@ -499,6 +515,7 @@ export class Game {
     const absorbed = Math.min(this.playerArmor, amount * 0.45);
     this.playerArmor = Math.max(0, this.playerArmor - absorbed);
     this.playerHp = Math.max(0, this.playerHp - (amount - absorbed));
+    if (this.playerHp <= 0) this.handleDeath();
   }
 
   private flashHit(penetrated: boolean, killed: boolean): void {
@@ -597,6 +614,108 @@ export class Game {
 
   private syncEncumbrance(): void {
     this.player.speedMul = this.inventory?.encumbranceMul() ?? 1;
+  }
+
+  openStash(): void {
+    const screen = document.getElementById("stash-screen");
+    screen?.classList.remove("hidden");
+    this.renderStash();
+    this.setPaused(true);
+  }
+
+  beginRaidFromStash(): void {
+    if (!this.inventory || !this.extraction) return;
+    document.getElementById("stash-screen")?.classList.add("hidden");
+    document.getElementById("raid-summary")?.classList.add("hidden");
+    const size = this.extraction.stash.secureSize;
+    this.inventory.secure.resize(size === "secure_3x4" ? { columns: 3, rows: 4 } : size === "secure_3x3" ? { columns: 3, rows: 3 } : { columns: 2, rows: 2 });
+    this.inventory.applyBackpack(this.extraction.stash.backpackId);
+    fillGrid(this.inventory.secure, this.extraction.stash.secure, this.inventory.catalogMap);
+    fillGrid(this.inventory.backpack, this.extraction.stash.items, this.inventory.catalogMap);
+    this.extraction.stash.items = [];
+    this.extraction.stash.secure = [];
+    this.extraction.beginRaid(this.inventory.backpack, this.inventory.secure);
+    this.playerHp = 100;
+    this.playerArmor = 50;
+    this.player.position.set(0.2, 0, 20.5);
+    this.setPaused(false);
+  }
+
+  handleDeath(): void {
+    if (!this.extraction?.inRaid || !this.inventory) return;
+    const summary = this.extraction.settleDeath("death", this.inventory.backpack, this.inventory.secure);
+    if (summary) this.showSummary(summary);
+  }
+
+  private tickExtraction(dt: number): void {
+    if (!this.extraction || !this.inventory) return;
+    const before = this.extraction.summary;
+    this.extraction.tick(dt, this.player.position, this.inventory.backpack, this.inventory.secure, this.playerHp > 0);
+    const hud = document.getElementById("extract-hud");
+    if (hud) {
+      if (this.extraction.extracting && this.extraction.activePoint) {
+        hud.classList.remove("hidden");
+        hud.textContent = `${this.extraction.activePoint.displayNameZh} 撤离 ${Math.max(0, this.extraction.activePoint.countdownSec - this.extraction.countdown).toFixed(1)}s`;
+      } else if (this.extraction.activePoint && !this.extraction.isOpen(this.extraction.activePoint)) {
+        hud.classList.remove("hidden");
+        hud.textContent = `${this.extraction.activePoint.displayNameZh} 尚未开启`;
+      } else {
+        hud.classList.add("hidden");
+      }
+    }
+    if (this.extraction.summary && this.extraction.summary !== before) this.showSummary(this.extraction.summary);
+    if (this.ai) this.extraction.kills = this.ai.enemies.filter((enemy) => !enemy.alive).length;
+  }
+
+  private showSummary(summary: { success: boolean; lootValue: number; kills: number; xp: number; kept: Array<{ itemId: string; count: number }>; lost: Array<{ itemId: string; count: number }> }): void {
+    const root = document.getElementById("raid-summary");
+    const title = document.getElementById("summary-title");
+    const copy = document.getElementById("summary-copy");
+    if (title) title.textContent = summary.success ? "撤离成功" : "阵亡结算";
+    if (copy) {
+      copy.textContent = summary.success
+        ? `带出价值 ${summary.lootValue} · 击杀 ${summary.kills} · XP ${summary.xp} · 入库 ${summary.kept.length} 件`
+        : `背包与装备已丢失。安全箱保留 ${summary.kept.map((row) => row.itemId).join(", ") || "空"}`;
+    }
+    root?.classList.remove("hidden");
+    this.setPaused(true);
+  }
+
+  private bindStashUi(): void {
+    document.getElementById("btn-stash")?.addEventListener("click", () => this.openStash());
+    document.getElementById("btn-stash-deploy")?.addEventListener("click", () => this.beginRaidFromStash());
+    document.getElementById("btn-summary-close")?.addEventListener("click", () => {
+      document.getElementById("raid-summary")?.classList.add("hidden");
+      this.openStash();
+    });
+    document.querySelectorAll("#secure-size button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const size = ((btn as HTMLButtonElement).dataset.size ?? "secure_2x2") as "secure_2x2" | "secure_3x3" | "secure_3x4";
+        if (this.inventory && this.extraction) this.extraction.applySecureSize(size, this.inventory.secure);
+        this.renderStash();
+      });
+    });
+    document.querySelectorAll("#pack-size button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = (btn as HTMLButtonElement).dataset.pack ?? "tactical";
+        if (this.extraction) {
+          this.extraction.stash.backpackId = id;
+        }
+        this.inventory?.applyBackpack(id);
+        this.renderStash();
+      });
+    });
+  }
+
+  private renderStash(): void {
+    if (!this.extraction) return;
+    const credits = document.getElementById("stash-credits");
+    if (credits) credits.textContent = `Credits ${this.extraction.stash.credits} · XP ${this.extraction.stash.xp} · 安全箱 ${this.extraction.stash.secureSize}`;
+    const list = document.getElementById("stash-list");
+    if (list) {
+      const rows = [...this.extraction.stash.items, ...this.extraction.stash.secure.map((row) => ({ ...row, itemId: `${row.itemId} [SAFE]` }))];
+      list.innerHTML = rows.map((row) => `<div>${row.itemId} × ${row.count}</div>`).join("") || "<div>仓库为空</div>";
+    }
   }
 
   searchCorpse(id: string): void {
@@ -771,6 +890,30 @@ export class Game {
         this.inventoryUi?.render();
         return this.inventory?.probe() ?? null;
       },
+      stash: () => this.extraction?.stash ?? null,
+      ledger: () => this.extraction?.ledger ?? null,
+      summary: () => this.extraction?.summary ?? null,
+      beginRaid: () => this.beginRaidFromStash(),
+      killPlayer: () => {
+        this.playerHp = 0;
+        this.handleDeath();
+        return this.extraction?.summary ?? null;
+      },
+      extractTick: (seconds = 1) => {
+        const steps = Math.max(1, Math.round(seconds / 0.1));
+        for (let i = 0; i < steps; i += 1) this.tickExtraction(0.1);
+        return {
+          extracting: this.extraction?.extracting ?? false,
+          countdown: this.extraction?.countdown ?? 0,
+          summary: this.extraction?.summary ?? null,
+          point: this.extraction?.activePoint?.id ?? null,
+        };
+      },
+      setRaidTime: (seconds: number) => {
+        if (this.extraction) this.extraction.raidTime = seconds;
+      },
+      putSecure: (itemId: string) => this.inventory?.secure.tryAdd(itemId, 1) ?? null,
+      putBackpack: (itemId: string, count = 1) => this.inventory?.backpack.tryAdd(itemId, count) ?? null,
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;

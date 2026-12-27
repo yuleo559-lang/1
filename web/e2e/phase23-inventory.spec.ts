@@ -24,6 +24,7 @@ test.describe("Phase 2.3 grid inventory", () => {
     );
     expect(looted.items.length).toBeGreaterThan(inv.items.length);
 
+    await debug(page, "(api) => api.upgradeBackpack('military')");
     const rotated = await debug<boolean>(page, "(api) => api.rotateBackpackItem()");
     expect(rotated).toBeTruthy();
 
