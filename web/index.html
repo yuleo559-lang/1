@@ -18,19 +18,34 @@
       <canvas id="game-canvas"></canvas>
 
       <div id="boot-screen" class="overlay">
+        <div class="menu-shell">
+          <div class="menu-brand">
+            <div class="eyebrow">OFFLINE EXTRACTION · iPad / DESKTOP</div>
+            <h1>EXTRACTION ZERO</h1>
+            <h2>零号撤离</h2>
+            <p class="boot-copy">商业主菜单 · 仓库、战备、商人、任务与枪匠均在本机离线运行。</p>
+            <p id="menu-profile" class="boot-copy">档案未初始化</p>
+          </div>
+          <nav class="menu-nav" aria-label="Main menu">
+            <button id="btn-deploy" class="primary-btn" type="button">开始突袭 START RAID</button>
+            <button id="btn-continue" class="secondary-btn" type="button">继续 CONTINUE</button>
+            <button id="btn-stash" class="secondary-btn" type="button">仓库 STASH</button>
+            <button id="btn-menu-loadout" class="secondary-btn" type="button">装备 / 战备 LOADOUT</button>
+            <button id="btn-menu-traders" class="secondary-btn" type="button">商人 TRADERS</button>
+            <button id="btn-menu-quests" class="secondary-btn" type="button">任务 QUESTS</button>
+            <button id="btn-menu-gunsmith" class="secondary-btn" type="button">枪匠 / 皮肤 GUNSMITH</button>
+            <button id="btn-menu-settings" class="secondary-btn" type="button">设置 SETTINGS</button>
+            <button id="btn-menu-exit" class="ghost-btn" type="button">退出 EXIT</button>
+          </nav>
+        </div>
+      </div>
+
+      <div id="exit-screen" class="overlay hidden">
         <div class="boot-card">
-          <div class="eyebrow">COMBAT SLICE · MILITARY OUTPOST</div>
-          <h1>EXTRACTION ZERO</h1>
-          <h2>零号撤离</h2>
-          <p class="boot-copy">
-            写实军事撤离射击 · 前哨交火切片。M4A1 开火、开镜、换弹、检视，以及战术 AI 小队。
-          </p>
-          <ul class="boot-list">
-            <li>桌面：WASD 移动 · 鼠标视角 · 左键开火 · 右键 ADS · R 换弹 · F 检视 · V 切换视角</li>
-            <li>移动端：左侧摇杆 + 右侧视角区 + 可自定义触控按键</li>
-          </ul>
-          <button id="btn-deploy" class="primary-btn" type="button">进入前哨 DEPLOY</button>
-          <button id="btn-stash" class="secondary-btn" type="button">仓库 / 战备 STASH</button>
+          <div class="eyebrow">SESSION CLOSED</div>
+          <h2>已退出到安全界面</h2>
+          <p class="boot-copy">进度已保存在本机。可重新进入主菜单。</p>
+          <button id="btn-exit-back" class="primary-btn" type="button">返回主菜单</button>
         </div>
       </div>
 
@@ -61,6 +76,10 @@
         <button id="btn-bag" class="bag-btn" type="button">背包 TAB</button>
         <button id="btn-gyro-hud" class="gyro-hud-btn hidden" type="button">陀螺仪 关</button>
         <div id="gyro-live" class="gyro-live hidden">陀螺仪状态：未启用</div>
+        <div id="minimap" class="minimap" aria-label="Minimap">
+          <canvas id="minimap-canvas" width="148" height="148"></canvas>
+          <button id="btn-map-toggle" class="ghost-btn compact" type="button">地图 M</button>
+        </div>
         <div id="touch-hud" class="touch-hud hidden"></div>
       </div>
 
@@ -73,9 +92,17 @@
               <p id="stash-credits" class="boot-copy">Credits --</p>
             </div>
             <div class="hub-head-actions">
-              <button id="btn-stash-deploy" class="primary-btn compact" type="button">进入战局 DEPLOY RAID</button>
+              <button id="btn-hub-menu" class="ghost-btn compact" type="button">主菜单 MENU</button>
+            <button id="btn-stash-deploy" class="primary-btn compact" type="button">进入战局 DEPLOY RAID</button>
             </div>
           </header>
+          <div class="hub-tabs" id="hub-tabs">
+            <button type="button" data-hub="stash" class="active">仓库</button>
+            <button type="button" data-hub="loadout">装备</button>
+            <button type="button" data-hub="traders">商人</button>
+            <button type="button" data-hub="quests">任务</button>
+            <button type="button" data-hub="gunsmith">枪匠</button>
+          </div>
           <div class="hub-progress">
             <div id="skill-bars" class="boot-copy">LV 1</div>
             <div class="hub-toolbar">
@@ -242,6 +269,14 @@
               <button type="button" data-quality="high">高</button>
             </div>
             <label class="check"><input id="show-fps" type="checkbox" /> 显示 FPS / 帧时间</label>
+            <label class="check"><input id="default-fp" type="checkbox" /> 默认第一人称</label>
+          </section>
+
+          <section class="settings-section">
+            <h4>音频 Audio</h4>
+            <label>主音量 <input id="vol-master" type="range" min="0" max="1" step="0.05" /><span data-for="vol-master"></span></label>
+            <label>音效 <input id="vol-sfx" type="range" min="0" max="1" step="0.05" /><span data-for="vol-sfx"></span></label>
+            <label>环境 <input id="vol-ambient" type="range" min="0" max="1" step="0.05" /><span data-for="vol-ambient"></span></label>
           </section>
 
           <section class="settings-section">

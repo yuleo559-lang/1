@@ -25,6 +25,10 @@ export interface ControlSettings {
   gyroInvertY: boolean;
   quality: QualityPreset;
   showFps: boolean;
+  defaultFirstPerson: boolean;
+  masterVolume: number;
+  sfxVolume: number;
+  ambientVolume: number;
   hudLayout: HudButtonLayout[];
 }
 
@@ -94,6 +98,10 @@ export const DEFAULT_SETTINGS: ControlSettings = {
   gyroInvertY: false,
   quality: "medium",
   showFps: false,
+  defaultFirstPerson: false,
+  masterVolume: 0.85,
+  sfxVolume: 0.9,
+  ambientVolume: 0.7,
   hudLayout: DEFAULT_HUD_LAYOUT.map((b) => ({ ...b })),
 };
 
@@ -130,6 +138,10 @@ export function loadSettings(): ControlSettings {
       ...DEFAULT_SETTINGS,
       ...parsed,
       hudLayout: cloneLayout(parsed.hudLayout ?? DEFAULT_HUD_LAYOUT),
+      defaultFirstPerson: Boolean(parsed.defaultFirstPerson),
+      masterVolume: clamp(parsed.masterVolume ?? DEFAULT_SETTINGS.masterVolume, 0, 1),
+      sfxVolume: clamp(parsed.sfxVolume ?? DEFAULT_SETTINGS.sfxVolume, 0, 1),
+      ambientVolume: clamp(parsed.ambientVolume ?? DEFAULT_SETTINGS.ambientVolume, 0, 1),
     };
   } catch {
     return structuredClone(DEFAULT_SETTINGS);
