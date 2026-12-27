@@ -62,6 +62,8 @@ export class Game {
     compass: HTMLElement;
     firePips: HTMLElement;
     crosshair: HTMLElement;
+    interact: HTMLElement;
+    loot: HTMLElement;
   };
 
   constructor(
@@ -108,6 +110,8 @@ export class Game {
       compass: document.getElementById("compass-strip")!,
       firePips: document.getElementById("fire-pips")!,
       crosshair: document.getElementById("crosshair")!,
+      interact: document.getElementById("interact-prompt")!,
+      loot: document.getElementById("loot-toast")!,
     };
 
     window.addEventListener("resize", this.onResize);
@@ -128,19 +132,10 @@ export class Game {
     this.viewmodel.attachModels(this.art.rifle, this.art.smg, this.art.pistol);
     this.viewmodel.useWorldWeapon(false);
     this.ai = new CombatAiDirector(this.scene);
-    await this.ai.spawn(this.art.soldier, this.art.swatClips, this.art.rifle, [
-      {
-        home: new THREE.Vector3(-1.85, 0, 12.7),
-        cover: new THREE.Vector3(-2.15, 0, 12.45),
-        peek: new THREE.Vector3(-1.35, 0, 12.95),
-      },
-      {
-        home: new THREE.Vector3(3.55, 0, 12.55),
-        cover: new THREE.Vector3(3.35, 0, 12.35),
-        peek: new THREE.Vector3(3.85, 0, 12.85),
-      },
-    ]);
+    this.ai.setColliders(this.world.colliders);
+    await this.ai.spawn(this.art.soldier, this.art.swatClips, this.art.rifle);
     this.player.position.set(0.2, 0, 20.5);
+    this.exposeDebug();
   }
 
   start(): void {
@@ -300,7 +295,11 @@ export class Game {
         if (this.inspectReturnToThird) this.inspectReturnToThird = false;
       }
     }
-    if (this.input.inspectPressed) this.startInspect();
+    if (this.input.inspectPressed) {
+      const corpse = this.ai?.nearestCorpse(this.player.position) ?? null;
+      if (corpse) this.searchCorpse(corpse.id);
+      else this.startInspect();
+    }
 
     const ads = this.input.adsHeld;
     const sprinting = this.input.wantsSprint();
@@ -334,6 +333,7 @@ export class Game {
       this.world.colliders,
     );
     if (this.captureSprint) this.player.speed = 6.1;
+    if (sprinting && this.player.speed > 3.2) this.ai?.notifySprint(this.player.position);
 
     const inspecting = this.viewmodel.inspecting || weapons?.state === "Inspecting";
     if (this.inspectReturnToThird && !inspecting && !ads) this.inspectReturnToThird = false;
@@ -383,8 +383,10 @@ export class Game {
       );
     }
     this.viewmodel.update(dt, this.player.speed > 0.2, sprinting, ads, this.player.speed);
-    const aiTick = this.ai?.update(dt, this.player.position, this.playerHp > 0, this.clock.elapsedTime);
+    const crouched = this.player.stance !== "stand";
+    const aiTick = this.ai?.update(dt, this.player.position, this.playerHp > 0, this.clock.elapsedTime, crouched);
     if (aiTick && aiTick.playerDamage > 0) this.applyPlayerDamage(aiTick.playerDamage);
+    this.updateInteractPrompt();
     this.casings?.update(dt);
     this.player.weaponHook = "none";
 
@@ -451,6 +453,7 @@ export class Game {
     this.raycaster.camera = this.rig.camera;
     this.raycaster.far = weapons.definition.effectiveRangeM;
     this.ai?.spawnPlayerTracer(origin.clone().addScaledVector(direction, 0.6), direction);
+    this.ai?.notifyGunshot(this.player.position);
 
     const right = new THREE.Vector3().crossVectors(direction, new THREE.Vector3(0, 1, 0)).normalize();
     const up = new THREE.Vector3(0, 1, 0);
@@ -500,6 +503,25 @@ export class Game {
       }
     }
     this.hud.firePips.textContent = pips.join(" ");
+  }
+
+  private updateInteractPrompt(): void {
+    const corpse = this.ai?.nearestCorpse(this.player.position) ?? null;
+    if (!corpse) {
+      this.hud.interact.classList.add("hidden");
+      return;
+    }
+    this.hud.interact.textContent = corpse.searched ? "尸体已搜索" : "F 搜索阵亡士兵";
+    this.hud.interact.classList.remove("hidden");
+  }
+
+  searchCorpse(id: string): void {
+    const corpse = this.ai?.searchCorpse(id);
+    if (!corpse) return;
+    const summary = corpse.items.map((item) => `${item.itemId}×${item.count}`).join(" · ");
+    this.hud.loot.textContent = `缴获：${summary || "空"}`;
+    this.hud.loot.classList.remove("hidden");
+    this.showHint("已搜索敌方尸体");
   }
 
   private exposeDebug(): void {
@@ -563,12 +585,59 @@ export class Game {
           mats.push({ name: obj.name, type: material?.type ?? "none", color });
         });
         return {
+          id: enemy.id,
+          defId: enemy.def.id,
+          faction: enemy.faction.id,
+          difficulty: enemy.def.difficulty,
           hp: enemy.hp,
           alive: enemy.alive,
+          state: enemy.state,
           pos: enemy.avatar.group.position.toArray(),
+          lastKnown: enemy.lastKnown?.toArray() ?? null,
+          corpseId: enemy.corpse?.id ?? null,
+          loot: enemy.corpse?.items ?? [],
           mats,
         };
       }),
+      aiRoster: () => this.ai?.roster ?? null,
+      corpses: () => this.ai?.corpses.map((corpse) => ({
+        id: corpse.id,
+        enemyId: corpse.enemyId,
+        searched: corpse.searched,
+        items: corpse.items,
+        pos: corpse.position.toArray(),
+      })) ?? [],
+      player: () => ({
+        hp: this.playerHp,
+        armor: this.playerArmor,
+        pos: this.player.position.toArray(),
+        yaw: this.player.yaw,
+      }),
+      teleport: (x: number, z: number) => {
+        this.player.position.set(x, 0, z);
+      },
+      lookAt: (x: number, z: number) => {
+        this.player.yaw = Math.atan2(x - this.player.position.x, z - this.player.position.z);
+      },
+      notifyGunshot: () => this.ai?.notifyGunshot(this.player.position),
+      killEnemy: (index = 0) => {
+        const enemy = this.ai?.enemies[index];
+        if (!enemy || !this.ai) return null;
+        return this.ai.applyHit(enemy, 999, true, 80);
+      },
+      searchNearestCorpse: () => {
+        const corpse = this.ai?.nearestCorpse(this.player.position, 8);
+        if (!corpse) return null;
+        this.searchCorpse(corpse.id);
+        return corpse.items;
+      },
+      forceAiTick: (seconds = 1) => {
+        const steps = Math.max(1, Math.round(seconds / 0.05));
+        for (let i = 0; i < steps; i += 1) {
+          this.ai?.update(0.05, this.player.position, this.playerHp > 0, this.clock.elapsedTime, this.player.stance !== "stand");
+        }
+        return this.ai?.probe() ?? [];
+      },
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;

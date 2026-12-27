@@ -128,6 +128,90 @@ namespace ExtractionZero.Data
     }
 
     [Serializable]
+    public sealed class AiFactionRosterEntry
+    {
+        public string id;
+        public string displayName;
+        public string displayNameZh;
+        public float[] tint;
+        public string defaultLootTableId;
+    }
+
+    [Serializable]
+    public sealed class AiEnemyDefinition
+    {
+        public string id;
+        public string displayName;
+        public string displayNameZh;
+        public string factionId;
+        public string difficulty;
+        public float hp;
+        public int armorTier;
+        public int helmetTier;
+        public string weaponId;
+        public float visionRangeM;
+        public float visionFovDeg;
+        public float hearingRadiusM;
+        public float reactionSec;
+        public float burstAccuracy;
+        public float coverPreference;
+        public float aggression;
+        public string lootDropTableId;
+    }
+
+    [Serializable]
+    public sealed class AiDeployCount
+    {
+        public int easy = 4;
+        public int normal = 6;
+        public int hard = 8;
+        public int elite = 10;
+    }
+
+    [Serializable]
+    public sealed class AiDeployments
+    {
+        public string[] easy;
+        public string[] normal;
+        public string[] hard;
+        public string[] elite;
+    }
+
+    [Serializable]
+    public sealed class AiEnemyCatalog
+    {
+        public string mapDifficulty = "normal";
+        public AiDeployCount activeDeployCount = new AiDeployCount();
+        public DistanceTickTier[] distanceTickTiers;
+        public AiFactionRosterEntry[] factions;
+        public AiEnemyDefinition[] enemies;
+        public AiDeployments deployments;
+    }
+
+    [Serializable]
+    public sealed class AiLootEntry
+    {
+        public string itemId;
+        public int weight;
+        public int min;
+        public int max;
+    }
+
+    [Serializable]
+    public sealed class AiLootTable
+    {
+        public string id;
+        public int rolls;
+        public AiLootEntry[] entries;
+    }
+
+    [Serializable]
+    public sealed class AiLootCatalog
+    {
+        public AiLootTable[] tables;
+    }
+
+    [Serializable]
     public sealed class SecureContainerRule
     {
         public string id;

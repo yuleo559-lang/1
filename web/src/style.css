@@ -556,6 +556,28 @@ h2 {
   font-size: 12px;
 }
 
+.interact-prompt,
+.loot-toast {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  background: var(--hud);
+  color: var(--amber);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.interact-prompt {
+  bottom: 18%;
+}
+
+.loot-toast {
+  bottom: 24%;
+  color: var(--text);
+}
+
 .layout-stage .touch-btn {
   cursor: grab;
   outline: 1px dashed rgba(215, 177, 90, 0.35);
