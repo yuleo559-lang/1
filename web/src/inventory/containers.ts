@@ -36,6 +36,10 @@ const PLACEMENTS: Array<{ kind: ContainerKind; label: string; x: number; z: numb
   { kind: "safe", label: "保险箱", x: 1.6, z: 6.4, table: "safe", searchSec: 2.2 },
   { kind: "locker", label: "储物柜", x: -1.8, z: 5.8, table: "locker", searchSec: 1.5 },
   { kind: "rare_supply", label: "稀有物资箱", x: 6.8, z: 17.2, table: "rare_supply", searchSec: 2.0 },
+  { kind: "weapon_box", label: "室内武器柜", x: 3.15, z: -1.55, table: "weapon_box", searchSec: 1.6 },
+  { kind: "ammo_box", label: "室内弹药箱", x: -3.35, z: -2.15, table: "ammo_box", searchSec: 1.2 },
+  { kind: "medkit", label: "室内医疗箱", x: 0.15, z: -6.35, table: "medkit_box", searchSec: 1.2 },
+  { kind: "military_supply", label: "瞭望台补给", x: 12.05, z: 22.1, table: "military_supply", searchSec: 1.4 },
 ];
 
 export function spawnWorldContainers(
@@ -57,7 +61,9 @@ export function spawnWorldContainers(
       grid.tryAdd(drop.itemId, drop.count);
     }
     containers.push({
-      id: placements === PLACEMENTS ? `box_${place.kind}` : `box_${place.kind}_${place.x}_${place.z}`,
+      id: containers.some((row) => row.kind === place.kind)
+        ? `box_${place.kind}_${place.x}_${place.z}`
+        : `box_${place.kind}`,
       kind: place.kind,
       label: place.label,
       position: mesh.position.clone(),

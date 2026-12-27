@@ -217,7 +217,8 @@ namespace ExtractionZero.Player
             }
             if (float.IsInfinity(minY)) return;
             float floor = transform.parent != null ? transform.parent.position.y : 0f;
-            float lift = floor + 0.012f - minY;
+            bool prone = movement != null && movement.Stance == PlayerStance.Prone;
+            float lift = floor + (prone ? 0.0f : 0.006f) - minY;
             if (Mathf.Abs(lift) > 0.0005f)
             {
                 Vector3 pos = transform.position;

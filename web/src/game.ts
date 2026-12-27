@@ -13,6 +13,7 @@ import { WeaponAudio } from "./weapons/audio";
 import { ShellCasingPool } from "./weapons/casings";
 import { WeaponRuntime, type WeaponSnapshot } from "./weapons/weaponRuntime";
 import { applyArtToWorld, applyWorldQuality, buildWorld, type WorldBuild } from "./world";
+import { EnvironmentDirector } from "./environment";
 import { InventoryPanel, RaidInventorySession } from "./inventory";
 import { ExtractionSession, fillGrid, loadExtractPoints, spawnExtractBeacons } from "./extraction";
 import { loadStash as loadStashFromExtraction } from "./extraction/stash";
@@ -79,6 +80,7 @@ export class Game {
   private attachments: AttachmentDef[] = [];
   private skins: SkinDef[] = [];
   private casings: ShellCasingPool | null = null;
+  private environment: EnvironmentDirector | null = null;
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
   private readonly clock = new THREE.Clock();
@@ -136,6 +138,7 @@ export class Game {
 
     const quality = qualityConfig(settings.quality);
     this.world = buildWorld(this.scene, quality);
+    this.environment = new EnvironmentDirector(this.world, this.scene);
     this.soldier = new SoldierAvatar();
     this.viewmodel = new WeaponViewmodel();
     this.scene.add(this.soldier.group);
@@ -180,6 +183,7 @@ export class Game {
     this.exposeDebug();
     this.art = await loadArtAssets(quality.anisotropy);
     applyArtToWorld(this.world, this.scene, this.renderer, this.art);
+    this.environment?.dressOutpost(this.art);
     await this.soldier.load(cloneSkinned(this.art.soldier) as THREE.Group, this.art.swatClips, this.art.rifle);
     this.viewmodel.attachModels(this.art.rifle, this.art.smg, this.art.pistol);
     this.viewmodel.useWorldWeapon(false);
@@ -231,6 +235,7 @@ export class Game {
   start(): void {
     this.running = true;
     this.audio.unlock();
+    this.environment?.ambience.unlock();
     this.hud.root.classList.remove("hidden");
     this.clock.start();
     this.loop();
@@ -498,6 +503,7 @@ export class Game {
     if (aiTick && aiTick.playerDamage > 0) this.applyPlayerDamage(aiTick.playerDamage);
     this.updateInteractPrompt();
     this.casings?.update(dt);
+    this.environment?.update(dt, this.player.position, this.player.speed, this.player.grounded, this.clock.elapsedTime);
     this.player.weaponHook = "none";
 
     this.world.sun.target.position.copy(this.player.position);
@@ -729,6 +735,8 @@ export class Game {
     this.currentMapId = map.id;
     if (!this.captureLockedMap) {
       dressMap(this.world, this.scene, this.renderer, this.art, map);
+      if (map.id === "forest_outskirts") this.environment?.dressOutpost(this.art);
+      else this.environment?.dressGenericMap(this.art, map.id);
       this.ai.setColliders(this.world.colliders);
     }
     if (!this.captureLockedMap) {
@@ -1196,6 +1204,12 @@ export class Game {
         return this.mapProbe();
       },
       mapProbe: () => this.mapProbe(),
+      environment: () => this.environment?.probe() ?? null,
+      ambience: () => this.environment?.ambience.probe() ?? null,
+      proneGround: () => {
+        const probe = this.soldier.probe();
+        return { lowestY: probe.lowestY, stance: this.player.stance, posY: this.player.position.y };
+      },
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;
