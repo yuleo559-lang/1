@@ -1,5 +1,12 @@
 {
   "id": "military_base",
   "layout": "fortified_hesco_compound",
-  "sceneHint": "ExtractionZero/Scenes/military_base"
+  "sceneHint": "ExtractionZero/Scenes/military_base",
+  "enterableInterior": true,
+  "interiorId": "base_hq",
+  "interiorLoot": [
+    { "kind": "locker", "x": -2.4, "z": -11.2 },
+    { "kind": "ammo_box", "x": 2.6, "z": -8.6 }
+  ],
+  "weather": { "fog": true, "wind": true }
 }

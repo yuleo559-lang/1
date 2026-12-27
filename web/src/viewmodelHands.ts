@@ -54,18 +54,26 @@ function buildGlove(side: "left" | "right"): THREE.Group {
   const hand = new THREE.Group();
   const sign = side === "left" ? -1 : 1;
 
-  const palm = mesh(new THREE.BoxGeometry(0.062, 0.024, 0.074), GLOVE);
+  const palm = mesh(new THREE.BoxGeometry(0.064, 0.026, 0.078), GLOVE);
   palm.position.set(0, 0, -0.006);
   hand.add(palm);
+
+  const pad = mesh(new THREE.BoxGeometry(0.05, 0.01, 0.04), KNUCKLE);
+  pad.position.set(0, -0.014, -0.01);
+  hand.add(pad);
 
   const heel = mesh(new THREE.SphereGeometry(0.03, 10, 8), GLOVE);
   heel.scale.set(1.2, 0.62, 0.95);
   heel.position.set(0.002 * sign, -0.004, 0.034);
   hand.add(heel);
 
-  const knuckle = mesh(new THREE.BoxGeometry(0.058, 0.014, 0.024), KNUCKLE);
+  const knuckle = mesh(new THREE.BoxGeometry(0.06, 0.016, 0.026), KNUCKLE);
   knuckle.position.set(0, 0.016, -0.04);
   hand.add(knuckle);
+
+  const plate = mesh(new THREE.BoxGeometry(0.046, 0.008, 0.018), KNUCKLE);
+  plate.position.set(0, 0.02, -0.028);
+  hand.add(plate);
 
   const spreads = [-0.022, -0.007, 0.008, 0.022];
   const lengths = [0.058, 0.066, 0.062, 0.05];
@@ -88,14 +96,24 @@ function buildGlove(side: "left" | "right"): THREE.Group {
   wrist.position.set(0, -0.002, 0.058);
   hand.add(wrist);
 
-  const sleeve = mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.16, 12), SLEEVE);
+  const strap = mesh(new THREE.TorusGeometry(0.032, 0.005, 6, 12), CUFF);
+  strap.rotation.x = Math.PI / 2;
+  strap.position.set(0, -0.002, 0.072);
+  hand.add(strap);
+
+  const sleeve = mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.2, 12), SLEEVE);
   sleeve.rotation.x = Math.PI / 2.08;
-  sleeve.position.set(0.008 * sign, -0.028, 0.14);
+  sleeve.position.set(0.008 * sign, -0.03, 0.16);
   hand.add(sleeve);
 
-  const forearm = mesh(new THREE.CapsuleGeometry(0.034, 0.14, 5, 10), SLEEVE);
+  const fold = mesh(new THREE.TorusGeometry(0.036, 0.006, 6, 12), SLEEVE);
+  fold.rotation.x = Math.PI / 2.1;
+  fold.position.set(0.008 * sign, -0.034, 0.2);
+  hand.add(fold);
+
+  const forearm = mesh(new THREE.CapsuleGeometry(0.036, 0.18, 6, 12), SLEEVE);
   forearm.rotation.x = Math.PI / 2.04;
-  forearm.position.set(0.01 * sign, -0.07, 0.28);
+  forearm.position.set(0.01 * sign, -0.078, 0.32);
   hand.add(forearm);
 
   return hand;

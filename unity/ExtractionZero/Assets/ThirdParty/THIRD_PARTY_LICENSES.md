@@ -186,3 +186,7 @@ Every combat-slice art file below was copied from the verified uploaded archives
 | `Assets/ThirdParty/FreeSurvivalZombieKit/AdaptedSurvivalSystems.cs` | rewrite inspired by https://github.com/leandrovieiraa/FreeSurvivalZombieKit | EXTRACTION ZERO rewrite | Project code | Original repo has no LICENSE file; original scripts and models were not copied |
 
 The previous half-copied `Assets/ThirdParty/UnityCoreUtilities/` and `Assets/ThirdParty/UnityFPSFoundation/` trees were removed to eliminate the duplicate GUID conflict. Commercial use, modification, and redistribution of the MIT code above are allowed when the license notices are kept.
+
+## Phase 3.3–5 audit
+
+Phase 3.3 through Phase 5 did not import new third-party models, textures, audio packs, or fonts. Interior dressing, weather motes, horizon landmarks, procedural ambience, UI, save, and performance code are original EXTRACTION ZERO work. Existing Sketchfab CC BY 4.0, Poly Haven CC0, Mixamo, and MIT Unity-FPS-Foundation notices above remain the complete third-party inventory. Attribution for Sketchfab authors is still required in shipping builds.

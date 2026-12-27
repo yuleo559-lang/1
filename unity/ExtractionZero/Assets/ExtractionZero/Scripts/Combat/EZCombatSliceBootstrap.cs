@@ -1,7 +1,9 @@
 using ExtractionZero.AI;
 using ExtractionZero.Data;
+using ExtractionZero.Environment;
 using ExtractionZero.Extraction;
 using ExtractionZero.Inventory;
+using ExtractionZero.Performance;
 using UnityEngine;
 
 namespace ExtractionZero.Combat
@@ -58,6 +60,16 @@ namespace ExtractionZero.Combat
                 var extract = gameObject.AddComponent<EZExtractionDirector>();
                 extract.player = player;
             }
+            if (GetComponent<EZEnvironmentDirector>() == null)
+            {
+                var env = gameObject.AddComponent<EZEnvironmentDirector>();
+                env.player = player;
+            }
+            if (GetComponent<EZQualityPresetRuntime>() == null) gameObject.AddComponent<EZQualityPresetRuntime>();
+            if (GetComponent<EZLodOcclusionSetup>() == null) gameObject.AddComponent<EZLodOcclusionSetup>();
+            if (GetComponent<EZGpuInstancingSetup>() == null) gameObject.AddComponent<EZGpuInstancingSetup>();
+            if (GetComponent<EZIpad10Profile>() == null) gameObject.AddComponent<EZIpad10Profile>();
+            if (GetComponent<EZObjectPool>() == null) gameObject.AddComponent<EZObjectPool>().prewarm = 16;
             DeploySquad();
             GetComponent<EZRaidSettlement>()?.BeginRaid();
         }

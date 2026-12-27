@@ -9,6 +9,9 @@ import {
   type GyroMode,
   type QualityPreset,
 } from "./settings";
+import { persistOfflineSave, recoverOfflineSave } from "./save";
+
+recoverOfflineSave();
 
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 const boot = document.getElementById("boot-screen")!;
@@ -38,6 +41,7 @@ let settingsOpen = false;
 
 function persist(): void {
   saveSettings(settings);
+  persistOfflineSave();
   game.applySettings(settings);
   syncSettingsUi();
 }
@@ -75,6 +79,19 @@ function syncSettingsUi(): void {
   (document.getElementById("gyro-invert-x") as HTMLInputElement).checked = settings.gyroInvertX;
   (document.getElementById("gyro-invert-y") as HTMLInputElement).checked = settings.gyroInvertY;
   (document.getElementById("show-fps") as HTMLInputElement).checked = settings.showFps;
+  (document.getElementById("default-fp") as HTMLInputElement).checked = settings.defaultFirstPerson;
+  (document.getElementById("vol-master") as HTMLInputElement).value = String(settings.masterVolume);
+  (document.getElementById("vol-sfx") as HTMLInputElement).value = String(settings.sfxVolume);
+  (document.getElementById("vol-ambient") as HTMLInputElement).value = String(settings.ambientVolume);
+  const volPairs: Array<[string, number]> = [
+    ["vol-master", settings.masterVolume],
+    ["vol-sfx", settings.sfxVolume],
+    ["vol-ambient", settings.ambientVolume],
+  ];
+  for (const [id, value] of volPairs) {
+    const label = document.querySelector(`[data-for="${id}"]`);
+    if (label) label.textContent = value.toFixed(2);
+  }
   document.querySelectorAll("#gyro-mode button").forEach((btn) => {
     btn.classList.toggle("active", (btn as HTMLButtonElement).dataset.mode === settings.gyroMode);
   });
@@ -111,7 +128,7 @@ function ensureArt(): Promise<void> {
     button.textContent = "加载写实资源…";
     artReady = game.loadArt().then(() => {
       button.disabled = false;
-      button.textContent = "进入前哨 DEPLOY";
+      button.textContent = "开始突袭 START RAID";
     }).catch((error: unknown) => {
       button.disabled = false;
       button.textContent = "资源加载失败，仍可进入";
@@ -121,15 +138,44 @@ function ensureArt(): Promise<void> {
   return artReady;
 }
 
-async function deploy(): Promise<void> {
+async function ensurePlaying(): Promise<void> {
   await ensureArt();
+  if (playing) return;
   playing = true;
-  boot.classList.add("hidden");
   const touch = settings.forceTouchHud || matchMedia("(pointer: coarse)").matches;
   input.beginPlay(touch);
   game.start();
   game.applySettings(settings);
+}
+
+async function deploy(): Promise<void> {
+  await ensurePlaying();
+  boot.classList.add("hidden");
+  document.getElementById("exit-screen")?.classList.add("hidden");
+  if (!new URLSearchParams(window.location.search).get("capture")) {
+    game.beginRaidFromStash();
+  }
   applyCaptureMode();
+}
+
+async function openHub(tab: string): Promise<void> {
+  await ensurePlaying();
+  boot.classList.add("hidden");
+  document.getElementById("exit-screen")?.classList.add("hidden");
+  game.openStash(tab);
+}
+
+function showMenu(): void {
+  document.getElementById("stash-screen")?.classList.add("hidden");
+  document.getElementById("raid-summary")?.classList.add("hidden");
+  document.getElementById("exit-screen")?.classList.add("hidden");
+  boot.classList.remove("hidden");
+  game.setPaused(true);
+  const profile = document.getElementById("menu-profile");
+  const hasSave = Boolean(localStorage.getItem("ez.meta.v1") || localStorage.getItem("ez.stash.v1") || localStorage.getItem("extraction-zero-phase1-settings"));
+  if (profile) profile.textContent = hasSave ? "本机档案已就绪 · 可继续" : "首次启动 · 将初始化离线档案";
+  const cont = document.getElementById("btn-continue") as HTMLButtonElement | null;
+  if (cont) cont.disabled = !hasSave;
 }
 
 function applyCaptureMode(): void {
@@ -150,7 +196,40 @@ bindSlider("gyro-y", "gyroSensitivityY");
 document.getElementById("btn-deploy")!.addEventListener("click", () => {
   void deploy();
 });
-void ensureArt();
+document.getElementById("btn-continue")?.addEventListener("click", () => {
+  void openHub("stash");
+});
+document.getElementById("btn-stash")?.addEventListener("click", () => {
+  void openHub("stash");
+});
+document.getElementById("btn-menu-loadout")?.addEventListener("click", () => {
+  void openHub("loadout");
+});
+document.getElementById("btn-menu-traders")?.addEventListener("click", () => {
+  void openHub("traders");
+});
+document.getElementById("btn-menu-quests")?.addEventListener("click", () => {
+  void openHub("quests");
+});
+document.getElementById("btn-menu-gunsmith")?.addEventListener("click", () => {
+  void openHub("gunsmith");
+});
+document.getElementById("btn-menu-settings")?.addEventListener("click", () => {
+  openSettings();
+});
+document.getElementById("btn-menu-exit")?.addEventListener("click", () => {
+  boot.classList.add("hidden");
+  document.getElementById("exit-screen")?.classList.remove("hidden");
+});
+document.getElementById("btn-exit-back")?.addEventListener("click", () => {
+  showMenu();
+});
+document.getElementById("btn-hub-menu")?.addEventListener("click", () => {
+  showMenu();
+});
+void ensureArt().then(() => {
+  if (!playing) showMenu();
+});
 if (new URLSearchParams(window.location.search).get("capture")) {
   void deploy();
 }
@@ -175,6 +254,13 @@ document.getElementById("show-fps")!.addEventListener("change", (event) => {
   settings.showFps = (event.target as HTMLInputElement).checked;
   persist();
 });
+document.getElementById("default-fp")!.addEventListener("change", (event) => {
+  settings.defaultFirstPerson = (event.target as HTMLInputElement).checked;
+  persist();
+});
+bindSlider("vol-master", "masterVolume");
+bindSlider("vol-sfx", "sfxVolume");
+bindSlider("vol-ambient", "ambientVolume");
 document.querySelectorAll("#gyro-mode button").forEach((btn) => {
   btn.addEventListener("click", () => {
     settings.gyroMode = ((btn as HTMLButtonElement).dataset.mode ?? "off") as GyroMode;

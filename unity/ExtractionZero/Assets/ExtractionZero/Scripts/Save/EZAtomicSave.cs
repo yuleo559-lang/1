@@ -18,9 +18,29 @@ namespace ExtractionZero.Save
         {
             string path = PathFor(fileName);
             string temp = path + ".tmp";
+            string backup = path + ".bak";
             File.WriteAllText(temp, json);
-            if (File.Exists(path)) File.Delete(path);
-            File.Move(temp, path);
+            if (File.Exists(path))
+            {
+                if (File.Exists(backup)) File.Delete(backup);
+                File.Replace(temp, path, backup);
+            }
+            else
+            {
+                File.Move(temp, path);
+            }
+        }
+
+        public static string ReadWithBackup(string fileName)
+        {
+            string path = PathFor(fileName);
+            string backup = path + ".bak";
+            if (File.Exists(path))
+            {
+                try { return File.ReadAllText(path); }
+                catch { /* fall through to backup */ }
+            }
+            return File.Exists(backup) ? File.ReadAllText(backup) : null;
         }
 
         public static string Read(string fileName)

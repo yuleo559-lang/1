@@ -48,6 +48,7 @@ export class MetaSession {
   save(): void {
     localStorage.setItem(META_KEY, JSON.stringify(this.profile));
     this.syncLegacyStash();
+    void import("../save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
   }
 
   syncLegacyStash(): void {

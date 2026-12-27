@@ -55,6 +55,73 @@ body,
   z-index: 20;
 }
 
+.menu-shell {
+  width: min(980px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  padding: 32px;
+}
+
+.menu-nav {
+  display: grid;
+  gap: 10px;
+}
+
+.hub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  position: sticky;
+  top: 92px;
+  z-index: 6;
+  background: var(--panel);
+  padding: 6px 0;
+}
+
+.hub-tabs button {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.hub-tabs button.active {
+  background: rgba(215, 177, 90, 0.18);
+  color: var(--amber);
+}
+
+.minimap {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 148px;
+  z-index: 8;
+  pointer-events: auto;
+}
+
+#btn-map-toggle,
+.bag-btn {
+  pointer-events: auto;
+}
+
+.minimap canvas {
+  width: 148px;
+  height: 148px;
+  border: 1px solid var(--line);
+  background: rgba(6, 10, 8, 0.72);
+  border-radius: 8px;
+}
+
+.minimap.collapsed canvas {
+  display: none;
+}
+
 .boot-card,
 .modal-panel {
   width: min(720px, calc(100vw - 32px));
@@ -579,7 +646,7 @@ h2 {
   display: flex;
   gap: 8px;
 }
-.hub-head { justify-content: space-between; align-items: flex-start; }
+.hub-head { justify-content: space-between; align-items: flex-start; position: sticky; top: 0; z-index: 8; background: var(--panel); padding-bottom: 6px; }
 .hub-toolbar { flex-wrap: wrap; margin: 10px 0 12px; }
 .hub-toolbar input, .hub-toolbar select {
   background: #101610;
@@ -824,7 +891,12 @@ h2 {
   }
 
   .boot-card,
-  .modal-panel {
+  .modal-panel,
+  .menu-shell {
     padding: 18px;
+  }
+
+  .menu-shell {
+    grid-template-columns: 1fr;
   }
 }

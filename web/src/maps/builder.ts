@@ -1,15 +1,21 @@
 import * as THREE from "three";
-import { cloneProp, type ArtAssets } from "../assets";
+import { cloneProp, pbrFromMaps, type ArtAssets } from "../assets";
 import { aabb, type AABB } from "../collision";
 import type { WorldBuild } from "../world";
 import { applyArtToWorld } from "../world";
 import type { MapDefinition, MapPlacement } from "./types";
 
+let dressArt: ArtAssets | null = null;
+
+function surfaceMat(color: number, kind: "concrete" | "metal" | "road" = "concrete"): THREE.MeshStandardMaterial {
+  if (!dressArt) return new THREE.MeshStandardMaterial({ color, roughness: 0.86, metalness: 0.08 });
+  const maps = kind === "metal" ? dressArt.metal : kind === "road" ? dressArt.road : dressArt.concrete;
+  return pbrFromMaps(maps, color, kind === "metal" ? 0.42 : 0.04, 0.9);
+}
+
 function box(group: THREE.Group, colliders: AABB[], x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number, vaultable = false): void {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(sx, sy, sz),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.86, metalness: 0.08 }),
-  );
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), surfaceMat(color));
+  mesh.name = "EZ_MapSolid";
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -17,11 +23,30 @@ function box(group: THREE.Group, colliders: AABB[], x: number, y: number, z: num
   colliders.push(aabb(x, y, z, sx, sy, sz, vaultable));
 }
 
+function hollowBuilding(
+  group: THREE.Group,
+  colliders: AABB[],
+  x: number,
+  z: number,
+  sx: number,
+  sy: number,
+  sz: number,
+  color: number,
+): void {
+  const hx = sx * 0.5;
+  const hz = sz * 0.5;
+  box(group, colliders, x, sy * 0.5, z - hz, sx, sy, 0.42, color);
+  box(group, colliders, x - hx, sy * 0.5, z, 0.42, sy, sz, color);
+  box(group, colliders, x + hx, sy * 0.5, z, 0.42, sy, sz, color);
+  box(group, colliders, x - hx * 0.48, sy * 0.5, z + hz, sx * 0.36, sy, 0.42, color);
+  box(group, colliders, x + hx * 0.48, sy * 0.5, z + hz, sx * 0.36, sy, 0.42, color);
+  box(group, colliders, x, sy - 0.28, z + hz, Math.max(1.8, sx * 0.22), 0.56, 0.42, color);
+  box(group, colliders, x, sy + 0.08, z, sx, 0.22, sz, color);
+}
+
 function ground(group: THREE.Group, color: number, size = 180): void {
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(size, size),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.94, metalness: 0.02 }),
-  );
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), surfaceMat(color, "road"));
+  mesh.name = "EZ_MapGround";
   mesh.rotation.x = -Math.PI / 2;
   mesh.receiveShadow = true;
   group.add(mesh);
@@ -52,6 +77,7 @@ export function applyMapLighting(world: WorldBuild, scene: THREE.Scene, renderer
 export function dressMap(world: WorldBuild, scene: THREE.Scene, renderer: THREE.WebGLRenderer, art: ArtAssets, map: MapDefinition): void {
   world.group.clear();
   world.colliders.length = 0;
+  dressArt = art;
   applyMapLighting(world, scene, renderer, map);
   if (map.id === "forest_outskirts") {
     applyArtToWorld(world, scene, renderer, art);
@@ -70,8 +96,8 @@ function dressIndustrial(world: WorldBuild, art: ArtAssets): void {
   yard.rotation.x = -Math.PI / 2;
   yard.position.set(0, 0.01, 4);
   world.group.add(yard);
-  box(world.group, world.colliders, -10, 4, -6, 18, 8, 14, 0x5a5348);
-  box(world.group, world.colliders, 12, 3.4, -4, 14, 6.8, 12, 0x4e5558);
+  hollowBuilding(world.group, world.colliders, -10, -6, 18, 8, 14, 0x5a5348);
+  hollowBuilding(world.group, world.colliders, 12, -4, 14, 6.8, 12, 0x4e5558);
   const containers: Array<[number, number, number, number]> = [
     [-16, 8, 0.2, 0x8a3b2a],
     [-16, 12.4, 0.2, 0x2f5d86],
@@ -81,9 +107,12 @@ function dressIndustrial(world: WorldBuild, art: ArtAssets): void {
     [-4, -16, 0, 0x34506a],
   ];
   for (const [x, z, rot, color] of containers) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.6, 2.4), new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.25 }));
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.6, 2.4), surfaceMat(color, "metal"));
+    mesh.name = "EZ_CargoContainer";
     mesh.position.set(x, 1.3, z);
     mesh.rotation.y = rot;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     world.group.add(mesh);
     world.colliders.push(aabb(x, 1.3, z, 6.2, 2.6, 2.4, true));
   }
@@ -97,9 +126,9 @@ function dressIndustrial(world: WorldBuild, art: ArtAssets): void {
 
 function dressMilitary(world: WorldBuild, art: ArtAssets): void {
   ground(world.group, 0x4a4c3a);
-  box(world.group, world.colliders, 0, 3.2, -10, 16, 6.4, 10, 0x5b5e52);
-  box(world.group, world.colliders, -12, 2.6, 2, 8, 5.2, 8, 0x54584c);
-  box(world.group, world.colliders, 12, 2.6, 2, 8, 5.2, 8, 0x54584c);
+  hollowBuilding(world.group, world.colliders, 0, -10, 16, 6.4, 10, 0x5b5e52);
+  hollowBuilding(world.group, world.colliders, -12, 2, 8, 5.2, 8, 0x54584c);
+  hollowBuilding(world.group, world.colliders, 12, 2, 8, 5.2, 8, 0x54584c);
   const ring: Array<[number, number]> = [];
   for (let i = 0; i < 16; i += 1) {
     const a = (i / 16) * Math.PI * 2;
@@ -134,7 +163,7 @@ function dressTown(world: WorldBuild, art: ArtAssets): void {
     [13, 5, 0, 8, 6],
   ];
   for (const [x, h, z, sx, sz] of blocks) {
-    box(world.group, world.colliders, x, h / 2, z, sx, h, sz, 0x6a5a4c);
+    hollowBuilding(world.group, world.colliders, x, z, sx, h, sz, 0x6a5a4c);
   }
   for (const [x, z] of [[-4, 6], [5, -5], [-6, -8], [7, 8]] as Array<[number, number]>) {
     const rubble = cloneProp(art.cement, 1.1);
@@ -185,6 +214,8 @@ export function placementsFor(mapId: string): MapPlacement[] | undefined {
       { kind: "wooden_crate", label: "营房木箱", x: -12, z: 2, table: "wooden_crate", searchSec: 1.1 },
       { kind: "military_supply", label: "军需库", x: 12, z: 2, table: "military_supply", searchSec: 1.4 },
       { kind: "weapon_box", label: "武器库", x: 0, z: -10, table: "weapon_box", searchSec: 1.6 },
+      { kind: "locker", label: "室内装备柜", x: -2.4, z: -11.2, table: "locker", searchSec: 1.5 },
+      { kind: "ammo_box", label: "室内弹药箱", x: 2.6, z: -8.6, table: "ammo_box", searchSec: 1.2 },
       { kind: "medkit", label: "野战医疗", x: -6, z: 8, table: "medkit_box", searchSec: 1.2 },
       { kind: "ammo_box", label: "弹药堆", x: 6, z: 8, table: "ammo_box", searchSec: 1.2 },
       { kind: "safe", label: "指挥保险柜", x: 0, z: -6, table: "safe", searchSec: 2.2 },

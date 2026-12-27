@@ -25,6 +25,10 @@ export interface ControlSettings {
   gyroInvertY: boolean;
   quality: QualityPreset;
   showFps: boolean;
+  defaultFirstPerson: boolean;
+  masterVolume: number;
+  sfxVolume: number;
+  ambientVolume: number;
   hudLayout: HudButtonLayout[];
 }
 
@@ -94,6 +98,10 @@ export const DEFAULT_SETTINGS: ControlSettings = {
   gyroInvertY: false,
   quality: "medium",
   showFps: false,
+  defaultFirstPerson: false,
+  masterVolume: 0.85,
+  sfxVolume: 0.9,
+  ambientVolume: 0.7,
   hudLayout: DEFAULT_HUD_LAYOUT.map((b) => ({ ...b })),
 };
 
@@ -130,6 +138,10 @@ export function loadSettings(): ControlSettings {
       ...DEFAULT_SETTINGS,
       ...parsed,
       hudLayout: cloneLayout(parsed.hudLayout ?? DEFAULT_HUD_LAYOUT),
+      defaultFirstPerson: Boolean(parsed.defaultFirstPerson),
+      masterVolume: clamp(parsed.masterVolume ?? DEFAULT_SETTINGS.masterVolume, 0, 1),
+      sfxVolume: clamp(parsed.sfxVolume ?? DEFAULT_SETTINGS.sfxVolume, 0, 1),
+      ambientVolume: clamp(parsed.ambientVolume ?? DEFAULT_SETTINGS.ambientVolume, 0, 1),
     };
   } catch {
     return structuredClone(DEFAULT_SETTINGS);
@@ -152,6 +164,12 @@ export interface QualityConfig {
   foliageCount: number;
   targetFps: number;
   anisotropy: number;
+  drawDistance: number;
+  dynamicLights: number;
+  postProcessing: boolean;
+  aiTickScale: number;
+  weatherParticles: number;
+  casingPool: number;
 }
 
 export function qualityConfig(preset: QualityPreset): QualityConfig {
@@ -165,6 +183,12 @@ export function qualityConfig(preset: QualityPreset): QualityConfig {
       foliageCount: 40,
       targetFps: 30,
       anisotropy: 1,
+      drawDistance: 140,
+      dynamicLights: 1,
+      postProcessing: false,
+      aiTickScale: 0.55,
+      weatherParticles: 80,
+      casingPool: 8,
     };
   }
   if (preset === "high") {
@@ -176,6 +200,12 @@ export function qualityConfig(preset: QualityPreset): QualityConfig {
       foliageCount: 140,
       targetFps: 60,
       anisotropy: 8,
+      drawDistance: 280,
+      dynamicLights: 4,
+      postProcessing: true,
+      aiTickScale: 1,
+      weatherParticles: 420,
+      casingPool: 32,
     };
   }
   return {
@@ -186,5 +216,11 @@ export function qualityConfig(preset: QualityPreset): QualityConfig {
     foliageCount: 90,
     targetFps: 60,
     anisotropy: 4,
+    drawDistance: 210,
+    dynamicLights: 2,
+    postProcessing: true,
+    aiTickScale: 0.8,
+    weatherParticles: 220,
+    casingPool: 16,
   };
 }

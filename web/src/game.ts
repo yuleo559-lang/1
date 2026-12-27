@@ -12,7 +12,9 @@ import { WeaponViewmodel } from "./viewmodel";
 import { WeaponAudio } from "./weapons/audio";
 import { ShellCasingPool } from "./weapons/casings";
 import { WeaponRuntime, type WeaponSnapshot } from "./weapons/weaponRuntime";
-import { applyArtToWorld, applyWorldQuality, buildWorld, type WorldBuild } from "./world";
+import { applyArtToWorld, buildWorld, type WorldBuild } from "./world";
+import { EnvironmentDirector } from "./environment";
+import { QualityRuntime } from "./performance";
 import { InventoryPanel, RaidInventorySession } from "./inventory";
 import { ExtractionSession, fillGrid, loadExtractPoints, spawnExtractBeacons } from "./extraction";
 import { loadStash as loadStashFromExtraction } from "./extraction/stash";
@@ -79,6 +81,8 @@ export class Game {
   private attachments: AttachmentDef[] = [];
   private skins: SkinDef[] = [];
   private casings: ShellCasingPool | null = null;
+  private environment: EnvironmentDirector | null = null;
+  private readonly qualityRuntime = new QualityRuntime();
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
   private readonly clock = new THREE.Clock();
@@ -97,6 +101,7 @@ export class Game {
   private debugHud = false;
   private playerHp = 100;
   private playerArmor = 50;
+  ready = false;
   onSettingsRequest: (() => void) | null = null;
   private readonly hud: {
     root: HTMLElement;
@@ -136,6 +141,7 @@ export class Game {
 
     const quality = qualityConfig(settings.quality);
     this.world = buildWorld(this.scene, quality);
+    this.environment = new EnvironmentDirector(this.world, this.scene);
     this.soldier = new SoldierAvatar();
     this.viewmodel = new WeaponViewmodel();
     this.scene.add(this.soldier.group);
@@ -175,11 +181,12 @@ export class Game {
     const quality = qualityConfig(this.settings.quality);
     this.sharedData = await loadSharedGameData();
     this.weapons = new WeaponRuntime(this.sharedData);
-    this.casings = new ShellCasingPool(this.scene);
+    this.casings = new ShellCasingPool(this.scene, qualityConfig(this.settings.quality).casingPool);
     this.rig.adsFov = this.weapons.definition.adsFov;
     this.exposeDebug();
     this.art = await loadArtAssets(quality.anisotropy);
     applyArtToWorld(this.world, this.scene, this.renderer, this.art);
+    this.environment?.dressOutpost(this.art);
     await this.soldier.load(cloneSkinned(this.art.soldier) as THREE.Group, this.art.swatClips, this.art.rifle);
     this.viewmodel.attachModels(this.art.rifle, this.art.smg, this.art.pistol);
     this.viewmodel.useWorldWeapon(false);
@@ -201,6 +208,10 @@ export class Game {
       onClose: () => this.closeInventory(),
     });
     document.getElementById("btn-bag")?.addEventListener("click", () => this.toggleInventory());
+    document.getElementById("btn-map-toggle")?.addEventListener("click", () => this.toggleMinimap());
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "KeyM" && this.extraction?.inRaid) this.toggleMinimap();
+    });
     this.extraction = new ExtractionSession((id) => this.inventory?.catalogMap.get(id)?.baseValue ?? 0);
     this.extraction.points = await loadExtractPoints();
     this.extractBeacons = spawnExtractBeacons(this.scene, this.extraction.points);
@@ -223,14 +234,17 @@ export class Game {
       this.meta.pullLegacyStash();
       this.showSummary(abandoned);
     }
+    void import("./save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
     this.bindStashUi();
     this.player.position.set(0.2, 0, 20.5);
+    this.ready = true;
     this.exposeDebug();
   }
 
   start(): void {
     this.running = true;
     this.audio.unlock();
+    this.environment?.ambience.unlock();
     this.hud.root.classList.remove("hidden");
     this.clock.start();
     this.loop();
@@ -239,10 +253,14 @@ export class Game {
       this.showSummary(this.extraction.summary);
       return;
     }
+    this.rig.firstPerson = this.settings.defaultFirstPerson;
     if (capture) {
       this.captureLockedMap = true;
       this.beginRaidFromStash();
-    } else this.openStash();
+    } else {
+      this.hud.root.classList.add("hidden");
+      this.setPaused(true);
+    }
   }
 
   setPaused(paused: boolean): void {
@@ -254,14 +272,14 @@ export class Game {
 
   applySettings(settings: ControlSettings): void {
     this.settings = settings;
-    const quality = qualityConfig(settings.quality);
-    applyWorldQuality(this.world, quality, this.renderer);
+    this.qualityRuntime.apply(settings.quality, this.world, this.renderer, this.rig, this.environment, this.ai);
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.hud.fps.classList.toggle("hidden", !settings.showFps && !this.debugHud);
     const touch = settings.forceTouchHud || matchMedia("(pointer: coarse)").matches;
     this.input.usingTouch = touch;
     this.touchHud.setSettings(settings);
     this.touchHud.setVisible(touch && this.running);
+    this.environment?.ambience.setVolumes(settings.masterVolume, settings.sfxVolume, settings.ambientVolume);
   }
 
   showHint(text: string): void {
@@ -498,6 +516,7 @@ export class Game {
     if (aiTick && aiTick.playerDamage > 0) this.applyPlayerDamage(aiTick.playerDamage);
     this.updateInteractPrompt();
     this.casings?.update(dt);
+    this.environment?.update(dt, this.player.position, this.player.speed, this.player.grounded, this.clock.elapsedTime);
     this.player.weaponHook = "none";
 
     this.world.sun.target.position.copy(this.player.position);
@@ -535,6 +554,7 @@ export class Game {
       this.killTimer -= dt;
       if (this.killTimer <= 0) this.hud.kill.classList.add("hidden");
     }
+    this.drawMinimap();
   }
 
   private fireShot(ads: boolean): void {
@@ -686,19 +706,83 @@ export class Game {
     this.player.speedMul = this.inventory?.encumbranceMul() ?? 1;
   }
 
-  openStash(): void {
+  openStash(tab = "stash"): void {
     const screen = document.getElementById("stash-screen");
     screen?.classList.remove("hidden");
+    document.getElementById("boot-screen")?.classList.add("hidden");
     this.meta?.pullLegacyStash();
     this.renderStash();
     this.questUi?.render();
+    this.setHubTab(tab);
     this.setPaused(true);
+  }
+
+  setHubTab(tab: string): void {
+    document.querySelectorAll("#hub-tabs button").forEach((btn) => {
+      btn.classList.toggle("active", (btn as HTMLButtonElement).dataset.hub === tab);
+    });
+    const stash = document.querySelector(".hub-columns") as HTMLElement | null;
+    const progress = document.querySelector(".hub-progress") as HTMLElement | null;
+    if (progress) progress.style.display = tab === "quests" || tab === "gunsmith" || tab === "stash" ? "" : "none";
+    if (stash) stash.style.display = tab === "quests" ? "none" : "";
+    document.getElementById("quest-list")?.classList.toggle("hidden", tab !== "quests" && tab !== "stash");
+    document.getElementById("map-select")?.classList.toggle("hidden", tab !== "quests" && tab !== "stash");
+    document.getElementById("gunsmith-stats")?.classList.toggle("hidden", tab !== "gunsmith" && tab !== "stash");
+    document.getElementById("skin-gallery")?.classList.toggle("hidden", tab !== "gunsmith" && tab !== "stash");
+  }
+
+  toggleMinimap(): void {
+    document.getElementById("minimap")?.classList.toggle("collapsed");
+  }
+
+  private drawMinimap(): void {
+    const canvas = document.getElementById("minimap-canvas") as HTMLCanvasElement | null;
+    if (!canvas || !this.extraction?.inRaid) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(8,12,9,0.88)";
+    ctx.fillRect(0, 0, w, h);
+    const scale = 2.1;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const toMap = (x: number, z: number): [number, number] => [
+      cx + (x - this.player.position.x) * scale,
+      cy + (z - this.player.position.z) * scale,
+    ];
+    ctx.fillStyle = "#8ea36a";
+    for (const box of this.inventory?.containers ?? []) {
+      const [mx, mz] = toMap(box.position.x, box.position.z);
+      ctx.fillRect(mx - 2, mz - 2, 4, 4);
+    }
+    ctx.fillStyle = "#c45a3a";
+    for (const enemy of this.ai?.enemies ?? []) {
+      if (!enemy.alive) continue;
+      const [mx, mz] = toMap(enemy.avatar.group.position.x, enemy.avatar.group.position.z);
+      ctx.beginPath();
+      ctx.arc(mx, mz, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#d7b15a";
+    for (const point of this.extraction.points) {
+      const [mx, mz] = toMap(point.x, point.z);
+      ctx.fillRect(mx - 3, mz - 3, 6, 6);
+    }
+    ctx.fillStyle = "#e8eadf";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   beginRaidFromStash(): void {
     if (!this.inventory || !this.extraction) return;
     document.getElementById("stash-screen")?.classList.add("hidden");
     document.getElementById("raid-summary")?.classList.add("hidden");
+    document.getElementById("boot-screen")?.classList.add("hidden");
+    this.hud.root.classList.remove("hidden");
+    this.rig.firstPerson = this.settings.defaultFirstPerson;
     this.meta?.syncLegacyStash();
     this.extraction.stash = loadStashFromExtraction();
     const stats = this.meta ? computeLoadoutStats(this.meta.profile.loadout, this.meta.equipment) : null;
@@ -729,6 +813,8 @@ export class Game {
     this.currentMapId = map.id;
     if (!this.captureLockedMap) {
       dressMap(this.world, this.scene, this.renderer, this.art, map);
+      if (map.id === "forest_outskirts") this.environment?.dressOutpost(this.art);
+      else this.environment?.dressGenericMap(this.art, map.id);
       this.ai.setColliders(this.world.colliders);
     }
     if (!this.captureLockedMap) {
@@ -779,6 +865,11 @@ export class Game {
       noteExtract(this.progression, this.quests);
       addXp(this.progression, this.progressionCatalog, this.extraction.summary.xp);
       saveProgressState(this.progression);
+      if (this.meta) {
+        this.meta.profile.xp = this.progression.xp;
+        this.meta.profile.level = this.progression.level;
+        this.meta.save();
+      }
     }
   }
 
@@ -797,8 +888,11 @@ export class Game {
   }
 
   private bindStashUi(): void {
-    document.getElementById("btn-stash")?.addEventListener("click", () => this.openStash());
+    document.getElementById("btn-stash")?.addEventListener("click", () => this.openStash("stash"));
     document.getElementById("btn-stash-deploy")?.addEventListener("click", () => this.beginRaidFromStash());
+    document.querySelectorAll("#hub-tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => this.setHubTab((btn as HTMLButtonElement).dataset.hub ?? "stash"));
+    });
     document.getElementById("btn-summary-close")?.addEventListener("click", () => {
       document.getElementById("raid-summary")?.classList.add("hidden");
       this.openStash();
@@ -1124,6 +1218,11 @@ export class Game {
         this.handleDeath();
         return this.extraction?.summary ?? null;
       },
+      healPlayer: () => {
+        this.playerHp = 100;
+        this.playerArmor = 50;
+        return { hp: this.playerHp, armor: this.playerArmor };
+      },
       extractTick: (seconds = 1) => {
         const steps = Math.max(1, Math.round(seconds / 0.1));
         for (let i = 0; i < steps; i += 1) this.tickExtraction(0.1);
@@ -1196,6 +1295,48 @@ export class Game {
         return this.mapProbe();
       },
       mapProbe: () => this.mapProbe(),
+      environment: () => this.environment?.probe() ?? null,
+      ambience: () => this.environment?.ambience.probe() ?? null,
+      proneGround: () => {
+        const probe = this.soldier.probe();
+        return { lowestY: probe.lowestY, stance: this.player.stance, posY: this.player.position.y };
+      },
+      hudProbe: () => ({
+        fpsHidden: this.hud.fps.classList.contains("hidden"),
+        hp: this.playerHp,
+        armor: this.playerArmor,
+        ammo: this.hud.ammo.textContent,
+        weapon: this.hud.weapon.textContent,
+        fireMode: this.hud.fireMode.textContent,
+        interact: this.hud.interact.textContent,
+        extract: document.getElementById("extract-hud")?.textContent ?? "",
+        minimap: Boolean(document.getElementById("minimap-canvas")),
+      }),
+      settingsProbe: () => this.settings,
+      saveProbe: () => {
+        return import("./save").then((mod) => mod.probeOfflineSave());
+      },
+      persistSave: () => import("./save").then((mod) => mod.persistOfflineSave()),
+      corruptSave: () => import("./save").then((mod) => {
+        mod.corruptPrimarySave();
+        return mod.probeOfflineSave();
+      }),
+      recoverSave: () => import("./save").then((mod) => mod.recoverOfflineSave()),
+      ready: () => this.ready,
+      qualityProbe: () => this.qualityRuntime.probe(this.renderer, this.rig),
+      setQuality: (preset: "low" | "medium" | "high") => {
+        this.settings.quality = preset;
+        return this.qualityRuntime.apply(preset, this.world, this.renderer, this.rig, this.environment, this.ai);
+      },
+      settleAgain: () => {
+        if (!this.extraction?.ledger && !this.extraction?.summary) return this.extraction?.summary ?? null;
+        const backpack = this.inventory?.backpack;
+        const secure = this.inventory?.secure;
+        if (!backpack || !secure || !this.extraction) return this.extraction?.summary ?? null;
+        return this.extraction.summary?.success
+          ? this.extraction.settleExtract(backpack, secure)
+          : this.extraction.settleDeath("repeat", backpack, secure);
+      },
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;
@@ -1320,4 +1461,5 @@ function loadProgressState(): ProgressionState {
 
 function saveProgressState(state: ProgressionState): void {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(state));
+  void import("./save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
 }

@@ -19,7 +19,10 @@
         { "id": "forest_main", "displayName": "North Road", "displayNameZh": "北侧公路", "kind": "timed", "x": 0, "z": 32, "radiusM": 4.2, "countdownSec": 8, "opensAfterSec": 0 },
         { "id": "forest_creek", "displayName": "Creek Trail", "displayNameZh": "溪谷小径", "kind": "conditional", "x": -16, "z": 18, "radiusM": 3.6, "countdownSec": 7, "opensAfterSec": 40 }
       ],
-      "visitZones": [{ "id": "watchtower", "x": 0, "z": 0, "radiusM": 8 }]
+      "visitZones": [
+        { "id": "watchtower", "x": 11.4, "z": 21.6, "radiusM": 6 },
+        { "id": "hq_interior", "x": 0, "z": 0, "radiusM": 7 }
+      ]
     },
     {
       "id": "abandoned_industrial",

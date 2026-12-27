@@ -33,7 +33,11 @@ namespace ExtractionZero.UI
         public bool gyroInvertX;
         public bool gyroInvertY;
         public int qualityPreset = 1;
-        public bool showFps = true;
+        public bool showFps = false;
+        public bool defaultFirstPerson;
+        public float masterVolume = 0.85f;
+        public float sfxVolume = 0.9f;
+        public float ambientVolume = 0.7f;
         public HudButtonLayout[] hudLayout = CreateDefaultLayout();
 
         public static ControlSettingsData Current { get; private set; }

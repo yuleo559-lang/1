@@ -34,6 +34,14 @@ namespace ExtractionZero.EditorTools
                 var go = new GameObject("EZ_CombatSliceBootstrap");
                 go.AddComponent<EZCombatSliceBootstrap>();
             }
+            if (Object.FindFirstObjectByType<ExtractionZero.Environment.EZEnvironmentDirector>() == null)
+            {
+                var envGo = GameObject.Find("EZ_CombatSliceBootstrap") ?? new GameObject("EZ_EnvironmentDirector");
+                if (envGo.GetComponent<ExtractionZero.Environment.EZEnvironmentDirector>() == null)
+                {
+                    envGo.AddComponent<ExtractionZero.Environment.EZEnvironmentDirector>();
+                }
+            }
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             if (ping) Debug.Log("Combat slice scene saved: " + ScenePath);

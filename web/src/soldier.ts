@@ -222,6 +222,11 @@ export class SoldierAvatar {
     this.alignRifle();
     this.model.rotation.z = THREE.MathUtils.damp(this.model.rotation.z, pose.lean * 0.08, 10, dt);
     this.model.position.y = this.stanceOffsets[pose.stance] ?? 0;
+    if (pose.stance === "prone") {
+      this.model.updateMatrixWorld(true);
+      const lowest = this.lowestSkinnedY();
+      if (Number.isFinite(lowest)) this.model.position.y -= lowest;
+    }
   }
 
   playDeath(): void {
@@ -246,7 +251,7 @@ export class SoldierAvatar {
       this.model.position.y = 0;
       this.model.updateMatrixWorld(true);
       const lowest = this.lowestSkinnedY();
-      this.stanceOffsets[stance] = Number.isFinite(lowest) ? 0.01 - lowest : STANCE_Y[stance];
+      this.stanceOffsets[stance] = Number.isFinite(lowest) ? (stance === "prone" ? 0.0 : 0.004) - lowest : STANCE_Y[stance];
     });
     this.actions.crouch?.stop();
     this.actions.prone?.stop();

@@ -98,6 +98,8 @@ namespace ExtractionZero.UI
             }
 
             QualitySettings.vSyncCount = 0;
+            var runtime = GetComponent<ExtractionZero.Performance.EZQualityPresetRuntime>() ?? gameObject.AddComponent<ExtractionZero.Performance.EZQualityPresetRuntime>();
+            runtime.Apply(preset);
         }
     }
 }

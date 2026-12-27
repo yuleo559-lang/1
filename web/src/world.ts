@@ -229,14 +229,23 @@ export function applyArtToWorld(world: WorldBuild, scene: THREE.Scene, renderer:
 
 export function applyWorldQuality(world: WorldBuild, quality: QualityConfig, renderer: THREE.WebGLRenderer): void {
   renderer.setPixelRatio(quality.pixelRatio);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  world.sun.shadow.mapSize.set(2048, 2048);
-  world.sun.shadow.camera.far = 70;
-  world.sun.shadow.camera.left = -25;
-  world.sun.shadow.camera.right = 25;
-  world.sun.shadow.camera.top = 25;
-  world.sun.shadow.camera.bottom = -25;
+  renderer.shadowMap.enabled = quality.shadowMapSize > 0;
+  renderer.shadowMap.type = quality.shadowMapSize >= 2048 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  if (world.sun.shadow.map) {
+    world.sun.shadow.map.dispose();
+    world.sun.shadow.map = null;
+  }
+  world.sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
+  world.sun.shadow.camera.far = quality.shadowDistance;
+  const extent = Math.max(18, quality.shadowDistance * 0.42);
+  world.sun.shadow.camera.left = -extent;
+  world.sun.shadow.camera.right = extent;
+  world.sun.shadow.camera.top = extent;
+  world.sun.shadow.camera.bottom = -extent;
   world.sun.shadow.camera.updateProjectionMatrix();
   world.fog.density = quality.fogDensity;
+  world.interiorLights.forEach((light, index) => {
+    light.visible = index < quality.dynamicLights;
+    light.castShadow = quality.postProcessing && index === 0;
+  });
 }
