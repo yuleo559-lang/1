@@ -119,6 +119,90 @@
       "velocityMultiplier": 1.08,
       "recoilModifier": 1.1,
       "unitValue": 210
+    },
+    {
+      "id": "545_ps",
+      "displayName": "5.45x39 PS",
+      "caliber": "5.45x39mm",
+      "tier": 3,
+      "damage": 44,
+      "penetration": 26,
+      "armorDamage": 30,
+      "velocityMultiplier": 1.0,
+      "recoilModifier": 1.02,
+      "unitValue": 90
+    },
+    {
+      "id": "545_bp",
+      "displayName": "5.45x39 BP",
+      "caliber": "5.45x39mm",
+      "tier": 5,
+      "damage": 40,
+      "penetration": 48,
+      "armorDamage": 46,
+      "velocityMultiplier": 1.04,
+      "recoilModifier": 1.08,
+      "unitValue": 360
+    },
+    {
+      "id": "762_m80",
+      "displayName": "7.62x51 M80",
+      "caliber": "7.62x51mm",
+      "tier": 4,
+      "damage": 80,
+      "penetration": 40,
+      "armorDamage": 44,
+      "velocityMultiplier": 1.0,
+      "recoilModifier": 1.1,
+      "unitValue": 240
+    },
+    {
+      "id": "762_m61",
+      "displayName": "7.62x51 M61",
+      "caliber": "7.62x51mm",
+      "tier": 6,
+      "damage": 74,
+      "penetration": 64,
+      "armorDamage": 58,
+      "velocityMultiplier": 1.03,
+      "recoilModifier": 1.16,
+      "unitValue": 820
+    },
+    {
+      "id": "12g_buck",
+      "displayName": "12ga Buckshot",
+      "caliber": "12ga",
+      "tier": 2,
+      "damage": 22,
+      "penetration": 8,
+      "armorDamage": 10,
+      "velocityMultiplier": 0.9,
+      "recoilModifier": 1.2,
+      "unitValue": 48
+    },
+    {
+      "id": "12g_slug",
+      "displayName": "12ga Slug",
+      "caliber": "12ga",
+      "tier": 3,
+      "damage": 72,
+      "penetration": 22,
+      "armorDamage": 28,
+      "velocityMultiplier": 1.0,
+      "recoilModifier": 1.25,
+      "unitValue": 70
+    },
+    {
+      "id": "melee_edge",
+      "displayName": "Edged",
+      "caliber": "melee",
+      "tier": 1,
+      "damage": 55,
+      "penetration": 4,
+      "armorDamage": 6,
+      "velocityMultiplier": 1.0,
+      "recoilModifier": 1.0,
+      "unitValue": 1
     }
   ]
 }

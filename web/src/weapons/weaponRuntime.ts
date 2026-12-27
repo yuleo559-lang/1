@@ -42,13 +42,44 @@ export class WeaponRuntime {
   private weapon: WeaponDefinition;
   private ammo: AmmoDefinition;
 
+  recoilMul = 1;
+  adsSpeedMul = 1;
+  spreadMul = 1;
+  soundMul = 1;
+  capacityBonus = 0;
+  private readonly data: SharedGameData;
+
   constructor(data: SharedGameData) {
+    this.data = data;
     this.weapon = getWeapon(data, "m4a1");
     this.ammo = getAmmo(data, this.weapon.defaultAmmoId);
     this.magazine = this.weapon.magCapacity;
     this.chambered = this.weapon.chamberCapacity > 0 ? 1 : 0;
     this.durability = this.weapon.durabilityMax;
     this.fireMode = this.weapon.fireModes.includes("auto") ? "auto" : "semi";
+  }
+
+  switchTo(id: string, durability?: number): void {
+    this.weapon = getWeapon(this.data, id);
+    this.ammo = getAmmo(this.data, this.weapon.defaultAmmoId);
+    this.magazine = this.weapon.magCapacity + this.capacityBonus;
+    this.chambered = this.weapon.chamberCapacity > 0 ? 1 : 0;
+    this.durability = durability ?? this.weapon.durabilityMax;
+    this.fireMode = this.weapon.fireModes.includes("auto") ? "auto" : "semi";
+    this.state = "Idle";
+  }
+
+  applyAttachmentMods(mods: { recoilMul: number; adsSpeedMul: number; spreadMul: number; soundMul: number; capacityBonus: number }): void {
+    this.recoilMul = mods.recoilMul;
+    this.adsSpeedMul = mods.adsSpeedMul;
+    this.spreadMul = mods.spreadMul;
+    this.soundMul = mods.soundMul;
+    this.capacityBonus = mods.capacityBonus;
+    this.magazine = Math.min(this.magazine, this.weapon.magCapacity + this.capacityBonus);
+  }
+
+  repair(amount = 100): void {
+    this.durability = Math.min(this.weapon.durabilityMax, this.durability + amount);
   }
 
   get definition(): WeaponDefinition {
@@ -178,7 +209,7 @@ export class WeaponRuntime {
   }
 
   currentSpread(ads: boolean, moving: boolean, stance: "stand" | "crouch" | "prone"): number {
-    let spread = ads ? this.weapon.adsSpreadDeg : this.weapon.hipSpreadDeg;
+    let spread = (ads ? this.weapon.adsSpreadDeg : this.weapon.hipSpreadDeg) * this.spreadMul;
     if (moving) spread *= ads ? 1.18 : 1.45;
     if (stance === "crouch") spread *= 0.78;
     if (stance === "prone") spread *= 0.62;

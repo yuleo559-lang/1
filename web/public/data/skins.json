@@ -1,0 +1,12 @@
+{
+  "rarities": ["standard", "urban_camo", "carbon_ops", "desert_gold", "arctic_frost", "legendary_reactor"],
+  "skins": [
+    { "id": "skin_standard", "displayName": "Standard", "displayNameZh": "标准", "rarity": "standard", "metalness": 0.18, "roughness": 0.62, "color": 4868682, "emissive": 0, "inspectFlourish": "none", "unlock": "default" },
+    { "id": "skin_urban_camo", "displayName": "Urban Camo", "displayNameZh": "城市迷彩", "rarity": "urban_camo", "metalness": 0.12, "roughness": 0.74, "color": 4868674, "emissive": 0, "inspectFlourish": "camo_shift", "unlock": "level_3" },
+    { "id": "skin_carbon_ops", "displayName": "Carbon Ops", "displayNameZh": "碳纤行动", "rarity": "carbon_ops", "metalness": 0.55, "roughness": 0.38, "color": 1710618, "emissive": 1118481, "inspectFlourish": "carbon_sheen", "unlock": "level_6" },
+    { "id": "skin_desert_gold", "displayName": "Desert Gold", "displayNameZh": "沙漠金", "rarity": "desert_gold", "metalness": 0.82, "roughness": 0.28, "color": 13616202, "emissive": 2763296, "inspectFlourish": "gold_glint", "unlock": "quest_q_m4_kills" },
+    { "id": "skin_arctic_frost", "displayName": "Arctic Frost", "displayNameZh": "极地霜冻", "rarity": "arctic_frost", "metalness": 0.4, "roughness": 0.22, "color": 12634352, "emissive": 2252654, "inspectFlourish": "frost_shimmer", "unlock": "level_10" },
+    { "id": "skin_legendary_reactor", "displayName": "Legendary Reactor", "displayNameZh": "传奇反应堆", "rarity": "legendary_reactor", "metalness": 0.7, "roughness": 0.18, "color": 3847320, "emissive": 4513279, "inspectFlourish": "reactor_pulse", "unlock": "map_underground_facility" }
+  ],
+  "appliesTo": ["m4a1", "ak74m", "mp5", "m24", "vector", "m870", "g17", "m9", "combat_knife"]
+}

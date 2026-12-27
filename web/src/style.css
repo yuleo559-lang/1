@@ -571,8 +571,10 @@ h2 {
   overflow: auto;
   background: var(--panel);
   border: 1px solid var(--line);
-  padding: 16px 18px 20px;
+  padding: 10px 12px 12px;
 }
+.hub-shell h2 { margin: 0; font-size: 20px; }
+.hub-shell h4 { margin: 0 0 6px; }
 .hub-head, .hub-toolbar, .hub-columns, .trader-tabs, .trader-offer {
   display: flex;
   gap: 8px;
@@ -647,8 +649,9 @@ h2 {
 .trader-stock, .trader-log { overflow: auto; max-height: 220px; font-size: 12px; }
 .trader-offer { justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
 .primary-btn.compact { width: auto; padding: 8px 14px; }
-.hub-progress { margin: 8px 0 12px; }
-.quest-list { max-height: 92px; overflow: auto; font-size: 12px; border: 1px solid var(--line); padding: 6px; margin-bottom: 8px; }
+.hub-progress { margin: 4px 0 8px; }
+.quest-list { max-height: 58px; overflow: auto; font-size: 12px; border: 1px solid var(--line); padding: 6px; margin-bottom: 6px; }
+.stash-grid { max-height: 280px; overflow: auto; }
 #map-select button { border: 1px solid var(--line); background: #141a14; color: var(--text); padding: 6px 8px; }
 #map-select button.active { border-color: var(--amber); color: var(--amber); }
 .extract-hud {

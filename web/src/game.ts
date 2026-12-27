@@ -35,6 +35,20 @@ import {
   type ProgressionState,
   type QuestCatalog,
 } from "./progression";
+import {
+  attachPart,
+  computeMods,
+  detachPart,
+  equipSkin,
+  loadAttachments,
+  loadGunsmith,
+  loadSkins,
+  repairWeapon,
+  saveGunsmith,
+  type AttachmentDef,
+  type GunsmithState,
+  type SkinDef,
+} from "./weapons/gunsmith";
 
 export class Game {
   private readonly renderer: THREE.WebGLRenderer;
@@ -61,6 +75,9 @@ export class Game {
   private extractBeacons: THREE.Group | null = null;
   private currentMapId = "forest_outskirts";
   private captureLockedMap = false;
+  private gunsmith: GunsmithState = loadGunsmith();
+  private attachments: AttachmentDef[] = [];
+  private skins: SkinDef[] = [];
   private casings: ShellCasingPool | null = null;
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
@@ -187,6 +204,10 @@ export class Game {
     this.extraction = new ExtractionSession((id) => this.inventory?.catalogMap.get(id)?.baseValue ?? 0);
     this.extraction.points = await loadExtractPoints();
     this.extractBeacons = spawnExtractBeacons(this.scene, this.extraction.points);
+    this.attachments = await loadAttachments();
+    this.skins = await loadSkins();
+    this.bindGunsmithUi();
+    this.applyGunsmith();
     this.maps = await loadMapCatalog();
     this.quests = await loadQuestCatalog();
     this.progressionCatalog = await loadProgressionCatalog();
@@ -314,6 +335,7 @@ export class Game {
     if (!this.weapons?.beginInspect()) return;
     if (!this.rig.firstPerson) this.inspectReturnToThird = true;
     this.player.requestWeaponHook("inspect");
+    this.viewmodel.setInspectStyle(this.weapons.definition.inspectStyle ?? "ar_mag_chamber", this.weapons.definition.id);
     this.viewmodel.play("inspect", this.weapons.definition.inspectDurationSec);
   }
 
@@ -359,8 +381,8 @@ export class Game {
     }
     if (this.input.weaponSlot) {
       this.player.requestWeaponHook("switch", this.input.weaponSlot);
-      this.viewmodel.applyWeapon(this.input.weaponSlot);
-      weapons?.beginSwitch();
+      const mapped = this.input.weaponSlot === 2 ? "mp5" : this.input.weaponSlot === 3 ? "g17" : "m4a1";
+      this.switchWeapon(mapped);
     }
     if (this.input.fireModePressed && weapons) weapons.toggleFireMode();
     if (this.input.reloadPressed && weapons) {
@@ -831,6 +853,41 @@ export class Game {
       toggleFireMode: () => this.weapons?.toggleFireMode(),
       reload: () => this.weapons?.requestReload() ?? null,
       inspect: () => this.startInspect(),
+      switchWeapon: (id: string) => this.switchWeapon(id),
+      gunsmith: () => this.gunsmith,
+      attach: (id: string) => {
+        const ok = attachPart(this.gunsmith, this.attachments, id);
+        this.applyGunsmith();
+        return ok;
+      },
+      detachOptic: () => {
+        detachPart(this.gunsmith, "optic");
+        this.applyGunsmith();
+        return this.gunsmith;
+      },
+      repairGun: () => {
+        const value = repairWeapon(this.gunsmith, this.gunsmith.weaponId, 40);
+        this.weapons?.repair(40);
+        this.renderGunsmith();
+        return value;
+      },
+      wearGun: (amount = 20) => {
+        this.gunsmith.durability[this.gunsmith.weaponId] = Math.max(0, (this.gunsmith.durability[this.gunsmith.weaponId] ?? 100) - amount);
+        if (this.weapons) this.weapons.durability = this.gunsmith.durability[this.gunsmith.weaponId];
+        saveGunsmith(this.gunsmith);
+        return this.gunsmith.durability[this.gunsmith.weaponId];
+      },
+      equipSkin: (skinId: string) => {
+        const ok = equipSkin(this.gunsmith, this.gunsmith.weaponId, skinId);
+        this.applyGunsmith();
+        return ok;
+      },
+      inspectProbe: () => this.viewmodel.inspectSignature(),
+      unlockSkin: (skinId: string) => {
+        if (!this.gunsmith.unlockedSkins.includes(skinId)) this.gunsmith.unlockedSkins.push(skinId);
+        saveGunsmith(this.gunsmith);
+        return this.gunsmith.unlockedSkins;
+      },
       ads: (held: boolean) => {
         this.input.adsHeld = held;
       },
@@ -1142,6 +1199,92 @@ export class Game {
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;
+  }
+
+  switchWeapon(id: string): void {
+    this.gunsmith.weaponId = id;
+    saveGunsmith(this.gunsmith);
+    this.weapons?.switchTo(id, this.gunsmith.durability[id] ?? 100);
+    this.viewmodel.applyWeaponId(id);
+    this.viewmodel.setInspectStyle(this.weapons?.definition.inspectStyle ?? "ar_mag_chamber", id);
+    this.applyGunsmith();
+    this.weapons?.beginSwitch();
+  }
+
+  private applyGunsmith(): void {
+    if (!this.weapons) return;
+    this.weapons.applyAttachmentMods(computeMods(this.gunsmith, this.attachments));
+    const skinId = this.gunsmith.skinByWeapon[this.gunsmith.weaponId] ?? "skin_standard";
+    const skin = this.skins.find((row) => row.id === skinId) ?? this.skins[0];
+    if (skin) this.viewmodel.applySkin(skin);
+    this.renderGunsmith();
+  }
+
+  private bindGunsmithUi(): void {
+    const weaponSelect = document.getElementById("gunsmith-weapon") as HTMLSelectElement | null;
+    const attachSelect = document.getElementById("gunsmith-attach") as HTMLSelectElement | null;
+    const skinSelect = document.getElementById("gunsmith-skin") as HTMLSelectElement | null;
+    if (weaponSelect) {
+      for (const id of ["m4a1", "ak74m", "mp5", "m24", "vector", "m870", "g17", "combat_knife"]) {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = id.toUpperCase();
+        weaponSelect.appendChild(opt);
+      }
+      weaponSelect.addEventListener("change", () => this.switchWeapon(weaponSelect.value));
+    }
+    if (attachSelect) {
+      for (const row of this.attachments) {
+        const opt = document.createElement("option");
+        opt.value = row.id;
+        opt.textContent = `${row.displayNameZh} · ${row.slot}`;
+        attachSelect.appendChild(opt);
+      }
+    }
+    if (skinSelect) {
+      for (const skin of this.skins) {
+        const opt = document.createElement("option");
+        opt.value = skin.id;
+        opt.textContent = `${skin.displayNameZh} · ${skin.rarity}`;
+        skinSelect.appendChild(opt);
+      }
+    }
+    document.getElementById("btn-gunsmith-attach")?.addEventListener("click", () => {
+      const id = attachSelect?.value;
+      if (id) attachPart(this.gunsmith, this.attachments, id);
+      this.applyGunsmith();
+    });
+    document.getElementById("btn-gunsmith-detach")?.addEventListener("click", () => {
+      detachPart(this.gunsmith, "optic");
+      this.applyGunsmith();
+    });
+    document.getElementById("btn-gunsmith-repair")?.addEventListener("click", () => {
+      repairWeapon(this.gunsmith, this.gunsmith.weaponId, 40);
+      this.weapons?.repair(40);
+      this.renderGunsmith();
+    });
+    document.getElementById("btn-gunsmith-skin")?.addEventListener("click", () => {
+      const id = skinSelect?.value;
+      if (id) equipSkin(this.gunsmith, this.gunsmith.weaponId, id);
+      this.applyGunsmith();
+    });
+    this.renderGunsmith();
+  }
+
+  private renderGunsmith(): void {
+    const el = document.getElementById("gunsmith-stats");
+    const gallery = document.getElementById("skin-gallery");
+    const mods = computeMods(this.gunsmith, this.attachments);
+    const dur = this.gunsmith.durability[this.gunsmith.weaponId] ?? 100;
+    if (el) {
+      el.textContent = `${this.gunsmith.weaponId.toUpperCase()} · DUR ${dur.toFixed(0)} · REC x${mods.recoilMul.toFixed(2)} · ADS x${mods.adsSpeedMul.toFixed(2)} · SPR x${mods.spreadMul.toFixed(2)} · SND x${mods.soundMul.toFixed(2)} · MAG +${mods.capacityBonus} · SKIN ${this.gunsmith.skinByWeapon[this.gunsmith.weaponId] ?? "skin_standard"}`;
+    }
+    if (gallery) {
+      gallery.innerHTML = this.skins.map((skin) => {
+        const unlocked = this.gunsmith.unlockedSkins.includes(skin.id);
+        return `<div data-skin="${skin.id}">${skin.displayNameZh} · ${skin.rarity} · ${unlocked ? "已解锁" : "未解锁"} · ${skin.inspectFlourish}</div>`;
+      }).join("");
+    }
   }
 
   private mapProbe(): Record<string, unknown> {

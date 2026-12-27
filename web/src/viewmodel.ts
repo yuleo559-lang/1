@@ -15,6 +15,75 @@ const WEAPONS: Record<WeaponSlot, WeaponSpec> = {
   3: { name: "M9" },
 };
 
+function inspectPose(style: string, t: number): { x: number; y: number; z: number; rx: number; ry: number; rz: number; magDrop: number; magTilt: number } {
+  if (style === "sniper_bolt") {
+    return {
+      x: sampleKeys(t, [[0, 0], [0.3, 0.04], [0.7, 0.02], [1, 0]]),
+      y: sampleKeys(t, [[0, 0], [0.25, 0.06], [0.55, 0.02], [1, 0]]),
+      z: sampleKeys(t, [[0, 0], [0.2, 0.1], [0.5, 0.16], [0.8, 0.06], [1, 0]]),
+      rx: sampleKeys(t, [[0, 0], [0.28, -0.32], [0.62, 0.18], [1, 0]]),
+      ry: sampleKeys(t, [[0, 0], [0.2, 0.2], [0.55, -0.45], [1, 0]]),
+      rz: sampleKeys(t, [[0, 0], [0.35, 0.55], [0.7, -0.2], [1, 0]]),
+      magDrop: 0, magTilt: 0,
+    };
+  }
+  if (style === "shotgun_pump") {
+    return {
+      x: sampleKeys(t, [[0, 0], [0.4, -0.03], [1, 0]]),
+      y: sampleKeys(t, [[0, 0], [0.22, -0.05], [0.5, 0.03], [1, 0]]),
+      z: sampleKeys(t, [[0, 0], [0.18, 0.12], [0.42, -0.04], [0.7, 0.1], [1, 0]]),
+      rx: sampleKeys(t, [[0, 0], [0.3, 0.4], [0.65, -0.15], [1, 0]]),
+      ry: sampleKeys(t, [[0, 0], [0.25, -0.35], [0.6, 0.5], [1, 0]]),
+      rz: sampleKeys(t, [[0, 0], [0.2, 0.7], [0.55, -0.45], [1, 0]]),
+      magDrop: 0, magTilt: 0,
+    };
+  }
+  if (style === "pistol_slide") {
+    return {
+      x: sampleKeys(t, [[0, 0], [0.3, 0.05], [1, 0]]),
+      y: sampleKeys(t, [[0, 0], [0.25, 0.08], [1, 0]]),
+      z: sampleKeys(t, [[0, 0], [0.35, 0.06], [1, 0]]),
+      rx: sampleKeys(t, [[0, 0], [0.3, -0.55], [0.7, 0.2], [1, 0]]),
+      ry: sampleKeys(t, [[0, 0], [0.22, 0.85], [0.6, 0.2], [1, 0]]),
+      rz: sampleKeys(t, [[0, 0], [0.4, -0.35], [1, 0]]),
+      magDrop: sampleKeys(t, [[0, 0], [0.35, 0.08], [0.7, 0], [1, 0]]), magTilt: 0,
+    };
+  }
+  if (style === "knife_flip") {
+    return {
+      x: sampleKeys(t, [[0, 0], [0.25, -0.06], [0.6, 0.04], [1, 0]]),
+      y: sampleKeys(t, [[0, 0], [0.2, 0.1], [0.55, 0.02], [1, 0]]),
+      z: sampleKeys(t, [[0, 0], [0.3, 0.05], [1, 0]]),
+      rx: sampleKeys(t, [[0, 0], [0.5, Math.PI], [1, Math.PI * 2]]),
+      ry: sampleKeys(t, [[0, 0], [0.35, 0.6], [0.75, -0.4], [1, 0]]),
+      rz: sampleKeys(t, [[0, 0], [0.28, 1.2], [0.66, -0.8], [1, 0]]),
+      magDrop: 0, magTilt: 0,
+    };
+  }
+  if (style === "smg_mag_tilt") {
+    return {
+      x: sampleKeys(t, [[0, 0], [0.3, -0.05], [1, 0]]),
+      y: sampleKeys(t, [[0, 0], [0.25, 0.05], [1, 0]]),
+      z: sampleKeys(t, [[0, 0], [0.4, 0.07], [1, 0]]),
+      rx: sampleKeys(t, [[0, 0], [0.28, 0.18], [0.62, -0.22], [1, 0]]),
+      ry: sampleKeys(t, [[0, 0], [0.2, 0.4], [0.55, 0.9], [1, 0]]),
+      rz: sampleKeys(t, [[0, 0], [0.33, -0.3], [1, 0]]),
+      magDrop: sampleKeys(t, [[0, 0], [0.3, 0.12], [0.65, 0.02], [1, 0]]),
+      magTilt: sampleKeys(t, [[0, 0], [0.35, 0.45], [0.7, 0], [1, 0]]),
+    };
+  }
+  return {
+    x: sampleKeys(t, [[0, 0], [0.25, -0.08], [0.55, -0.02], [1, 0]]),
+    y: sampleKeys(t, [[0, 0], [0.2, 0.04], [0.5, 0.07], [1, 0]]),
+    z: sampleKeys(t, [[0, 0], [0.3, 0.08], [0.6, 0.04], [1, 0]]),
+    rx: sampleKeys(t, [[0, 0], [0.22, -0.18], [0.5, 0.22], [0.78, -0.08], [1, 0]]),
+    ry: sampleKeys(t, [[0, 0], [0.18, 0.55], [0.42, 1.15], [0.68, 0.35], [0.86, -0.25], [1, 0]]),
+    rz: sampleKeys(t, [[0, 0], [0.3, 0.28], [0.62, -0.22], [1, 0]]),
+    magDrop: sampleKeys(t, [[0, 0], [0.28, 0.14], [0.58, 0.04], [1, 0]]),
+    magTilt: sampleKeys(t, [[0, 0], [0.32, 0.55], [0.7, 0.1], [1, 0]]),
+  };
+}
+
 function easeInOut(t: number): number {
   return t * t * (3 - 2 * t);
 }
@@ -50,6 +119,9 @@ export class WeaponViewmodel {
   private worldWeapon = false;
   reloadDuration = 1.6;
   inspectDuration = 2.05;
+  inspectStyle = "ar_mag_chamber";
+  weaponId = "m4a1";
+  skinId = "skin_standard";
 
   constructor() {
     this.group.add(this.rifle);
@@ -106,6 +178,34 @@ export class WeaponViewmodel {
     }
     if (action === "inspect") this.inspectDuration = duration ?? 2.05;
     if (action === "fire") this.recoil = 1;
+  }
+
+  setInspectStyle(style: string, weaponId: string): void {
+    this.inspectStyle = style;
+    this.weaponId = weaponId;
+  }
+
+  applySkin(skin: { color: number; metalness: number; roughness: number; emissive: number }): void {
+    this.rifle.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const material = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      if (!material || !("color" in material)) return;
+      const std = material as THREE.MeshStandardMaterial;
+      std.color.setHex(skin.color);
+      if ("metalness" in std) std.metalness = skin.metalness;
+      if ("roughness" in std) std.roughness = skin.roughness;
+      if ("emissive" in std) std.emissive.setHex(skin.emissive);
+    });
+  }
+
+  inspectSignature(): string {
+    return `${this.weaponId}:${this.inspectStyle}:${this.action}:${this.actionProgress().toFixed(2)}`;
+  }
+
+  applyWeaponId(weaponId: string): void {
+    this.weaponId = weaponId;
+    const slot: WeaponSlot = weaponId === "mp5" || weaponId === "vector" ? 2 : weaponId === "g17" || weaponId === "m9" || weaponId === "combat_knife" ? 3 : 1;
+    this.applyWeapon(slot);
   }
 
   kick(): void {
@@ -172,12 +272,12 @@ export class WeaponViewmodel {
       if (t >= 1) this.action = "idle";
     } else if (this.action === "inspect") {
       const t = Math.min(1, this.actionTime / this.inspectDuration);
-      ry += sampleKeys(t, [[0, 0], [0.18, 0.55], [0.42, 1.15], [0.68, 0.35], [0.86, -0.25], [1, 0]]);
-      rx += sampleKeys(t, [[0, 0], [0.22, -0.18], [0.5, 0.22], [0.78, -0.08], [1, 0]]);
-      rz += sampleKeys(t, [[0, 0], [0.3, 0.28], [0.62, -0.22], [1, 0]]);
-      x += sampleKeys(t, [[0, 0], [0.25, -0.08], [0.55, -0.02], [1, 0]]);
-      y += sampleKeys(t, [[0, 0], [0.2, 0.04], [0.5, 0.07], [1, 0]]);
-      z += sampleKeys(t, [[0, 0], [0.3, 0.08], [0.6, 0.04], [1, 0]]);
+      const pose = inspectPose(this.inspectStyle, t);
+      ry += pose.ry; rx += pose.rx; rz += pose.rz; x += pose.x; y += pose.y; z += pose.z;
+      if (this.magazine && (this.inspectStyle === "ar_mag_chamber" || this.inspectStyle === "smg_mag_tilt")) {
+        this.magazine.position.y = this.magHome.y - pose.magDrop;
+        this.magazine.rotation.z = pose.magTilt;
+      }
       if (t >= 1) this.action = "idle";
     } else if (this.action === "fire") {
       const t = Math.min(1, this.actionTime / 0.12);
