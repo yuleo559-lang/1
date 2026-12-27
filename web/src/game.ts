@@ -101,6 +101,7 @@ export class Game {
   private debugHud = false;
   private playerHp = 100;
   private playerArmor = 50;
+  ready = false;
   onSettingsRequest: (() => void) | null = null;
   private readonly hud: {
     root: HTMLElement;
@@ -236,6 +237,7 @@ export class Game {
     void import("./save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
     this.bindStashUi();
     this.player.position.set(0.2, 0, 20.5);
+    this.ready = true;
     this.exposeDebug();
   }
 
@@ -863,6 +865,11 @@ export class Game {
       noteExtract(this.progression, this.quests);
       addXp(this.progression, this.progressionCatalog, this.extraction.summary.xp);
       saveProgressState(this.progression);
+      if (this.meta) {
+        this.meta.profile.xp = this.progression.xp;
+        this.meta.profile.level = this.progression.level;
+        this.meta.save();
+      }
     }
   }
 
@@ -1211,6 +1218,11 @@ export class Game {
         this.handleDeath();
         return this.extraction?.summary ?? null;
       },
+      healPlayer: () => {
+        this.playerHp = 100;
+        this.playerArmor = 50;
+        return { hp: this.playerHp, armor: this.playerArmor };
+      },
       extractTick: (seconds = 1) => {
         const steps = Math.max(1, Math.round(seconds / 0.1));
         for (let i = 0; i < steps; i += 1) this.tickExtraction(0.1);
@@ -1310,6 +1322,7 @@ export class Game {
         return mod.probeOfflineSave();
       }),
       recoverSave: () => import("./save").then((mod) => mod.recoverOfflineSave()),
+      ready: () => this.ready,
       qualityProbe: () => this.qualityRuntime.probe(this.renderer, this.rig),
       setQuality: (preset: "low" | "medium" | "high") => {
         this.settings.quality = preset;

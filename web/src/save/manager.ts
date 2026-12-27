@@ -110,8 +110,7 @@ function parseBlob(raw: string | null): OfflineSaveBlob | null {
 function hydrate(blob: OfflineSaveBlob): void {
   for (const key of TRACKED_KEYS) {
     const value = blob.raw[key];
-    if (value == null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    if (value != null) localStorage.setItem(key, value);
   }
 }
 

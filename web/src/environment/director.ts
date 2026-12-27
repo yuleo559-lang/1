@@ -163,7 +163,7 @@ export class EnvironmentDirector {
     const inside = this.volumes.some((volume) => this.contains(volume, player.x, player.y, player.z));
     this.indoor = inside;
     const target = inside ? 1 : 0;
-    this.indoorBlend += (target - this.indoorBlend) * Math.min(1, dt * 3.2);
+    this.indoorBlend += (target - this.indoorBlend) * Math.min(1, dt * 8);
     this.world.sun.intensity = THREE.MathUtils.lerp(this.outdoorSun, 0.42, this.indoorBlend);
     this.world.hemi.intensity = THREE.MathUtils.lerp(this.outdoorHemi, 0.22, this.indoorBlend);
     this.world.interiorLights[0].intensity = THREE.MathUtils.lerp(3.4, 8.6, this.indoorBlend);

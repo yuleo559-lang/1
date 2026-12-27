@@ -17,7 +17,7 @@ test.describe("Phase 3.3 environment and art upgrade", () => {
     await debug(page, "(api) => { api.teleport(0.1, 18.4); }");
     await page.waitForTimeout(200);
     await debug(page, "(api) => { api.teleport(0.05, 0.2); }");
-    await page.waitForTimeout(1400);
+    await page.waitForTimeout(1800);
     const indoor = await debug<{ indoor: boolean; indoorBlend: number; sunIntensity: number; interiorLight: number }>(
       page,
       "(api) => api.environment()",

@@ -1,3 +1,4 @@
+import { persistOfflineSave } from "../save";
 import type { SavedStack, StashState } from "./types";
 
 const STASH_KEY = "ez.stash.v1";
@@ -78,7 +79,7 @@ export function markSettled(settlementId: string): void {
 }
 
 function persistSoon(): void {
-  void import("../save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
+  persistOfflineSave();
 }
 
 export function stacksValue(stacks: SavedStack[], valueOf: (id: string) => number): number {
