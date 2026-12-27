@@ -153,7 +153,22 @@ export class SoldierAvatar {
       rightHand: this.rightHand ? handPos.toArray() : null,
       barrel: muzzle && trigger ? muzzlePos.clone().sub(triggerPos).normalize().toArray() : null,
       meshes: this.meshNames(),
+      lowestY: this.lowestSkinnedY(),
+      bodyBox: this.bodyBox(),
     };
+  }
+
+  private bodyBox(): { min: number[]; max: number[] } | null {
+    const box = new THREE.Box3();
+    let found = false;
+    this.model.traverse((obj) => {
+      if (!(obj instanceof THREE.SkinnedMesh)) return;
+      obj.skeleton.update();
+      const precise = new THREE.Box3().setFromObject(obj, true);
+      box.union(precise);
+      found = true;
+    });
+    return found ? { min: box.min.toArray(), max: box.max.toArray() } : null;
   }
 
   meshNames(): Array<{ name: string; visible: boolean }> {
@@ -230,8 +245,8 @@ export class SoldierAvatar {
       this.mixer?.update(0);
       this.model.position.y = 0;
       this.model.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(this.model);
-      this.stanceOffsets[stance] = Number.isFinite(box.min.y) ? 0.012 - box.min.y : STANCE_Y[stance];
+      const lowest = this.lowestSkinnedY();
+      this.stanceOffsets[stance] = Number.isFinite(lowest) ? 0.01 - lowest : STANCE_Y[stance];
     });
     this.actions.crouch?.stop();
     this.actions.prone?.stop();
@@ -239,6 +254,27 @@ export class SoldierAvatar {
     this.current = this.actions.idle ?? null;
     this.mixer?.update(0);
     this.model.position.y = this.stanceOffsets.stand;
+  }
+
+  private lowestSkinnedY(): number {
+    let lowest = Infinity;
+    const vertex = new THREE.Vector3();
+    this.model.traverse((obj) => {
+      if (!(obj instanceof THREE.SkinnedMesh)) return;
+      obj.skeleton.update();
+      obj.updateWorldMatrix(true, false);
+      const count = obj.geometry.attributes.position.count;
+      for (let i = 0; i < count; i += 1) {
+        obj.getVertexPosition(i, vertex);
+        obj.localToWorld(vertex);
+        if (vertex.y < lowest) lowest = vertex.y;
+      }
+    });
+    if (!Number.isFinite(lowest)) {
+      const box = new THREE.Box3().setFromObject(this.model, true);
+      lowest = box.min.y;
+    }
+    return lowest;
   }
 
   private prepareRifle(rifle: THREE.Object3D): void {
@@ -319,9 +355,12 @@ function tintHostile(mesh: THREE.Mesh): void {
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
   const tinted = materials.map((material) => {
     const clone = material.clone();
-    if (clone instanceof THREE.MeshStandardMaterial || clone instanceof THREE.MeshPhongMaterial) {
-      clone.color.offsetHSL(0.08, 0.12, -0.08);
-      clone.color.multiplyScalar(0.72);
+    if ("color" in clone && clone.color instanceof THREE.Color) {
+      clone.color.setRGB(2.6, 2.15, 1.05);
+    }
+    if ("emissive" in clone && clone.emissive instanceof THREE.Color) {
+      clone.emissive.set(0x6a5a28);
+      if ("emissiveIntensity" in clone) clone.emissiveIntensity = 0.22;
     }
     return clone;
   });

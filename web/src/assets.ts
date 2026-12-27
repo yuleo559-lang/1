@@ -89,8 +89,8 @@ export async function loadArtAssets(anisotropy: number): Promise<ArtAssets> {
     rifle, smg, pistol, building, hesco, sandbags, pine, hostileSoldier,
     crate, barrel, tyre, cement, shutter, shrub, fern,
   ] = await Promise.all([
-    loadPbr(textures, "slice/polyhaven/textures", "road_damaged", anisotropy, 14),
-    loadPbr(textures, "slice/polyhaven/textures", "cracked_concrete_wall", anisotropy, 8),
+    loadPbr(textures, "slice/polyhaven/textures", "road_damaged", anisotropy, 16),
+    loadPbr(textures, "slice/polyhaven/textures", "cracked_concrete_wall", anisotropy, 16),
     loadPbr(textures, "slice/polyhaven/textures", "rusty_metal_04", anisotropy, 2.2),
     rgbe.loadAsync(assetUrl("slice/polyhaven/hdris/abandoned_waterworks/abandoned_waterworks_1k.hdr")),
     fbx.loadAsync(assetUrl("models/mixamo/Swat.fbx")),

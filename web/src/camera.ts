@@ -66,8 +66,7 @@ export class PerspectiveCameraRig {
     const forward = new THREE.Vector3(-sy * cp, sp, -cy * cp).normalize();
     const right = new THREE.Vector3(cy, 0, -sy).normalize();
 
-    const fpPos = head.clone().addScaledVector(forward, 0.08);
-    fpPos.y -= 0.08;
+    const fpPos = head.clone().addScaledVector(forward, 0.06);
     const fpLook = fpPos.clone().add(forward);
 
     this.pivot.copy(head).addScaledVector(right, 0.42).add(new THREE.Vector3(0, 0.08, 0));
@@ -75,7 +74,7 @@ export class PerspectiveCameraRig {
     if (this.sideView) this.desired.copy(this.pivot).addScaledVector(right, arm).addScaledVector(forward, -0.2);
     else if (this.frontView) this.desired.copy(this.pivot).addScaledVector(forward, arm).addScaledVector(right, 0.12);
     else this.desired.copy(this.pivot).addScaledVector(forward, -arm).addScaledVector(right, 0.18);
-    this.desired.y += 0.18;
+    this.desired.y += this.sideView ? 0.02 : 0.18;
 
     const toCam = this.desired.clone().sub(this.pivot);
     const dist = toCam.length();

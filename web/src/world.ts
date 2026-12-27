@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { cloneProp, pbrFromMaps, type ArtAssets } from "./assets";
+import { cloneProp, pbrFromMaps, type ArtAssets, type PbrMaps } from "./assets";
 import { aabb, type AABB } from "./collision";
 import type { QualityConfig } from "./settings";
 
@@ -44,6 +44,12 @@ function addCollider(colliders: AABB[], x: number, y: number, z: number, sx: num
   colliders.push(aabb(x, y, z, sx, sy, sz, vaultable));
 }
 
+function setRepeat(maps: PbrMaps, repeat: number): void {
+  maps.map.repeat.set(repeat, repeat);
+  maps.normalMap.repeat.set(repeat, repeat);
+  maps.roughnessMap.repeat.set(repeat, repeat);
+}
+
 export function buildWorld(scene: THREE.Scene, quality: QualityConfig): WorldBuild {
   const group = new THREE.Group();
   const colliders: AABB[] = [];
@@ -55,14 +61,13 @@ export function buildWorld(scene: THREE.Scene, quality: QualityConfig): WorldBui
   const sun = new THREE.DirectionalLight(0xe8eef2, 2.15);
   sun.position.set(22, 36, 14);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
+  sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = quality.shadowDistance + 30;
-  const extent = quality.shadowDistance;
-  sun.shadow.camera.left = -extent;
-  sun.shadow.camera.right = extent;
-  sun.shadow.camera.top = extent;
-  sun.shadow.camera.bottom = -extent;
+  sun.shadow.camera.far = 70;
+  sun.shadow.camera.left = -25;
+  sun.shadow.camera.right = 25;
+  sun.shadow.camera.top = 25;
+  sun.shadow.camera.bottom = -25;
   sun.shadow.bias = -0.00025;
   sun.shadow.radius = 1.4;
   scene.add(sun);
@@ -84,17 +89,30 @@ export function buildWorld(scene: THREE.Scene, quality: QualityConfig): WorldBui
 }
 
 export function applyArtToWorld(world: WorldBuild, scene: THREE.Scene, renderer: THREE.WebGLRenderer, art: ArtAssets): void {
+  setRepeat(art.road, 16);
+  setRepeat(art.concrete, 16);
   const roadMat = pbrFromMaps(art.road, 0xffffff, 0.04, 0.92);
-  const concreteMat = pbrFromMaps(art.concrete, 0xffffff, 0.03, 0.9);
+  const dirtMaps: PbrMaps = {
+    map: art.road.map.clone(),
+    normalMap: art.road.normalMap.clone(),
+    roughnessMap: art.road.roughnessMap.clone(),
+  };
+  setRepeat(dirtMaps, 48);
+  dirtMaps.map.needsUpdate = true;
+  dirtMaps.normalMap.needsUpdate = true;
+  dirtMaps.roughnessMap.needsUpdate = true;
+  const dirtMat = pbrFromMaps(dirtMaps, 0xffffff, 0.04, 0.92);
+  const concreteMat = pbrFromMaps(art.concrete, 0x5c605a, 0.02, 0.96);
+  concreteMat.envMapIntensity = 0.08;
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), roadMat);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), dirtMat);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   world.group.add(ground);
 
   const courtyard = new THREE.Mesh(new THREE.PlaneGeometry(36, 28), concreteMat);
   courtyard.rotation.x = -Math.PI / 2;
-  courtyard.position.set(0, 0.015, 13.2);
+  courtyard.position.set(0, 0.008, 13.2);
   courtyard.receiveShadow = true;
   world.group.add(courtyard);
 
@@ -111,10 +129,6 @@ export function applyArtToWorld(world: WorldBuild, scene: THREE.Scene, renderer:
   addCollider(world.colliders, -3.55, 2.95, 9.55, 4.4, 5.9, 0.42);
   addCollider(world.colliders, 3.55, 2.95, 9.55, 4.4, 5.9, 0.42);
   addCollider(world.colliders, 0, 5.55, 9.55, 2.6, 0.7, 0.42);
-
-  const shutter = cloneProp(art.shutter, 1.05);
-  shutter.position.set(0, 0, 9.72);
-  world.group.add(shutter);
 
   const hescoSpots: Array<[number, number, number]> = [
     [-6.4, 11.2, 0.2],
@@ -137,12 +151,14 @@ export function applyArtToWorld(world: WorldBuild, scene: THREE.Scene, renderer:
   addCollider(world.colliders, 8.4, 0.5, 8.6, 2.5, 1.0, 6.3, true);
 
   const props: Array<[THREE.Object3D, number, number, number, number]> = [
-    [art.crate, 1.0, -8.4, 9.2, 0.3],
-    [art.crate, 1.0, -8.3, 10.5, -0.2],
-    [art.crate, 0.92, 8.8, 16.8, 0.5],
-    [art.barrel, 1.0, -9.1, 12.8, 0.4],
-    [art.barrel, 1.0, -8.3, 13.5, 1.1],
-    [art.barrel, 1.0, 9.2, 12.2, 0.2],
+    [art.crate, 1.08, -4.55, 10.85, 0.18],
+    [art.crate, 0.98, -4.35, 11.7, -0.22],
+    [art.crate, 1.08, 4.65, 10.8, -0.16],
+    [art.crate, 0.94, 8.55, 16.55, 0.42],
+    [art.barrel, 1.05, -5.85, 9.55, 0.35],
+    [art.barrel, 1.05, 5.95, 9.5, 0.2],
+    [art.barrel, 1.0, -7.35, 12.55, 0.55],
+    [art.barrel, 1.0, 7.45, 12.35, -0.28],
     [art.tyre, 1.0, 3.6, 18.4, 0.7],
     [art.tyre, 1.0, 4.4, 18.7, 1.4],
     [art.cement, 1.0, -3.8, 17.6, 0.2],
@@ -215,13 +231,12 @@ export function applyWorldQuality(world: WorldBuild, quality: QualityConfig, ren
   renderer.setPixelRatio(quality.pixelRatio);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  world.sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
-  world.sun.shadow.camera.far = quality.shadowDistance + 30;
-  const extent = quality.shadowDistance;
-  world.sun.shadow.camera.left = -extent;
-  world.sun.shadow.camera.right = extent;
-  world.sun.shadow.camera.top = extent;
-  world.sun.shadow.camera.bottom = -extent;
+  world.sun.shadow.mapSize.set(2048, 2048);
+  world.sun.shadow.camera.far = 70;
+  world.sun.shadow.camera.left = -25;
+  world.sun.shadow.camera.right = 25;
+  world.sun.shadow.camera.top = 25;
+  world.sun.shadow.camera.bottom = -25;
   world.sun.shadow.camera.updateProjectionMatrix();
   world.fog.density = quality.fogDensity;
 }

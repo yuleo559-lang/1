@@ -99,8 +99,8 @@ export class CombatAiDirector {
       }
       enemy.avatar.update(
         {
-          speed: sees ? 0.1 : speed,
-          stance: sees ? "crouch" : "stand",
+          speed: sees ? 0.08 : speed,
+          stance: "crouch",
           lean: 0,
           grounded: true,
           vaulting: false,
@@ -108,7 +108,7 @@ export class CombatAiDirector {
           sprinting: false,
           time: now,
           pitch: 0,
-          ads: sees,
+          ads: true,
         },
         dt,
       );

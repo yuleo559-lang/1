@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { ViewmodelHands } from "./viewmodelHands";
 import { attachRedDot } from "./weapons/m4a1Optic";
 
 export type WeaponSlot = 1 | 2 | 3;
@@ -42,6 +43,7 @@ export class WeaponViewmodel {
   private readonly flash: THREE.Mesh;
   private magazine: THREE.Object3D | null = null;
   private magHome = new THREE.Vector3();
+  private readonly hands = new ViewmodelHands();
   private ads = 0;
   private bob = 0;
   private recoil = 0;
@@ -51,6 +53,7 @@ export class WeaponViewmodel {
 
   constructor() {
     this.group.add(this.rifle);
+    this.rifle.add(this.hands.group);
     this.muzzle = new THREE.PointLight(0xffc27a, 0, 4, 2);
     this.muzzle.position.set(0.08, -0.12, -0.55);
     this.group.add(this.muzzle);
@@ -69,7 +72,7 @@ export class WeaponViewmodel {
   }
 
   attachModels(rifle: THREE.Object3D, smg: THREE.Object3D, pistol: THREE.Object3D): void {
-    this.models[1] = this.prepare(rifle, 0.58, new THREE.Vector3(0.0, -0.02, -0.04), true);
+    this.models[1] = this.prepare(rifle, 0.74, new THREE.Vector3(0.0, -0.02, -0.04), true);
     this.models[2] = this.prepare(smg, 0.48, new THREE.Vector3(0.02, -0.04, -0.06));
     this.models[3] = this.prepare(pistol, 0.28, new THREE.Vector3(0.02, -0.05, -0.04));
     this.applyWeapon(this.slot);
@@ -88,8 +91,10 @@ export class WeaponViewmodel {
     this.rifle.clear();
     const model = this.models[slot];
     if (model) this.rifle.add(model);
+    this.rifle.add(this.hands.group);
     this.magazine = model?.getObjectByName("magazine") ?? model?.getObjectByName("Magazine") ?? null;
     if (this.magazine) this.magHome.copy(this.magazine.position);
+    if (model) this.hands.bind(model, this.magazine);
     this.rifle.visible = !this.worldWeapon || slot !== 1;
   }
 
@@ -132,16 +137,16 @@ export class WeaponViewmodel {
     this.actionTime += dt;
 
     const restX = THREE.MathUtils.lerp(0.12, 0.0, this.ads);
-    const restY = THREE.MathUtils.lerp(-0.18, 0.0, this.ads);
-    const restZ = THREE.MathUtils.lerp(-0.42, -0.36, this.ads);
+    const restY = THREE.MathUtils.lerp(-0.12, 0.0, this.ads);
+    const restZ = THREE.MathUtils.lerp(-0.28, -0.26, this.ads);
     const breath = Math.sin(this.bob * 0.35) * (this.ads > 0.6 ? 0.0006 : 0.004);
     const bobAmp = moving && this.ads < 0.5 ? 0.01 : 0.0012;
     let x = restX + Math.sin(this.bob) * bobAmp * (1 - this.ads);
     let y = restY + Math.abs(Math.cos(this.bob)) * bobAmp * (1 - this.ads) + breath;
     let z = restZ;
-    let rx = THREE.MathUtils.lerp(sprinting && this.ads < 0.2 ? 0.42 : 0.03, 0, this.ads);
-    let ry = THREE.MathUtils.lerp(sprinting && this.ads < 0.2 ? 0.38 : 0.015, 0, this.ads);
-    let rz = Math.sin(this.bob * 0.5) * 0.01 * (1 - this.ads);
+    let rx = THREE.MathUtils.lerp(sprinting && this.ads < 0.2 ? 0.42 : 0.04, 0, this.ads);
+    let ry = THREE.MathUtils.lerp(sprinting && this.ads < 0.2 ? 0.38 : 0.2, 0, this.ads);
+    let rz = THREE.MathUtils.lerp(-0.16, 0, this.ads) + Math.sin(this.bob * 0.5) * 0.01 * (1 - this.ads);
 
     this.recoil = THREE.MathUtils.damp(this.recoil, 0, 14, dt);
     z += this.recoil * 0.04;
@@ -163,6 +168,7 @@ export class WeaponViewmodel {
         this.magazine.position.y = this.magHome.y - drop;
         this.magazine.visible = t < 0.42 || t > 0.58;
       }
+      this.hands.updateReload(t, true);
       if (t >= 1) this.action = "idle";
     } else if (this.action === "inspect") {
       const t = Math.min(1, this.actionTime / this.inspectDuration);
@@ -188,8 +194,14 @@ export class WeaponViewmodel {
     } else {
       this.muzzle.intensity = Math.max(this.muzzle.intensity, this.recoil * 4);
       (this.flash.material as THREE.MeshBasicMaterial).opacity = this.recoil * 0.7;
+      this.hands.updateReload(0, false);
     }
 
+    if (this.action !== "reload" && this.action !== "tacticalReload") {
+      this.hands.updateReload(0, false);
+    }
+
+    this.hands.group.visible = this.ads < 0.78;
     if (!this.worldWeapon) {
       this.group.position.set(x, y, z);
       this.group.rotation.set(rx, ry, rz);

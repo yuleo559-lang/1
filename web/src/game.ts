@@ -87,7 +87,7 @@ export class Game {
     this.scene.add(this.soldier.group);
     this.rig = new PerspectiveCameraRig(window.innerWidth / window.innerHeight);
     this.rig.camera.add(this.viewmodel.group);
-    const viewFill = new THREE.PointLight(0xfff1d2, 0.38, 3, 2);
+    const viewFill = new THREE.PointLight(0xfff1d2, 1.05, 3.4, 2);
     viewFill.position.set(0.15, 0.1, 0.1);
     this.rig.camera.add(viewFill);
     this.scene.add(this.rig.camera);
@@ -126,18 +126,18 @@ export class Game {
     applyArtToWorld(this.world, this.scene, this.renderer, this.art);
     await this.soldier.load(cloneSkinned(this.art.soldier) as THREE.Group, this.art.swatClips, this.art.rifle);
     this.viewmodel.attachModels(this.art.rifle, this.art.smg, this.art.pistol);
-    this.viewmodel.useWorldWeapon(true);
+    this.viewmodel.useWorldWeapon(false);
     this.ai = new CombatAiDirector(this.scene);
     await this.ai.spawn(this.art.soldier, this.art.swatClips, this.art.rifle, [
       {
-        home: new THREE.Vector3(1.6, 0, 14.6),
-        cover: new THREE.Vector3(-4.8, 0, 12.2),
-        peek: new THREE.Vector3(1.8, 0, 15.0),
+        home: new THREE.Vector3(-1.85, 0, 12.7),
+        cover: new THREE.Vector3(-2.15, 0, 12.45),
+        peek: new THREE.Vector3(-1.35, 0, 12.95),
       },
       {
-        home: new THREE.Vector3(6.2, 0, 13.4),
-        cover: new THREE.Vector3(4.9, 0, 12.0),
-        peek: new THREE.Vector3(5.4, 0, 14.2),
+        home: new THREE.Vector3(3.55, 0, 12.55),
+        cover: new THREE.Vector3(3.35, 0, 12.35),
+        peek: new THREE.Vector3(3.85, 0, 12.85),
       },
     ]);
     this.player.position.set(0.2, 0, 20.5);
@@ -201,18 +201,18 @@ export class Game {
       this.player.stance = "stand";
       this.player.position.set(0.2, 0, 18.4);
       this.player.yaw = 0.12;
-      this.player.pitch = -0.3;
+      this.player.pitch = -0.14;
     } else if (mode === "slice_1p_ads" || mode === "ads") {
       this.rig.firstPerson = true;
       this.player.position.set(0.1, 0, 18.2);
       this.player.yaw = 0.02;
-      this.player.pitch = -0.06;
+      this.player.pitch = -0.04;
       this.input.adsHeld = true;
     } else if (mode === "slice_1p_inspect" || mode === "inspect") {
       this.rig.firstPerson = true;
       this.player.position.set(0.1, 0, 18.4);
       this.player.yaw = 0;
-      this.player.pitch = -0.34;
+      this.player.pitch = -0.16;
       this.startInspect();
     } else if (mode === "slice_3p_outpost" || mode === "3p" || mode === "stand") {
       this.rig.firstPerson = false;
@@ -357,32 +357,32 @@ export class Game {
       }
     }
     const firstPersonView = this.rig.blendAmount < 0.45;
-    this.soldier.setVisible(true);
-    this.soldier.skipUpdates = false;
-    this.soldier.setFirstPersonBody(firstPersonView);
-    this.soldier.firstPersonHold = firstPersonView;
-    this.soldier.adsHold = firstPersonView && ads;
+    this.soldier.setVisible(!firstPersonView);
+    this.soldier.skipUpdates = firstPersonView;
+    this.soldier.firstPersonHold = false;
+    this.soldier.adsHold = false;
     this.viewmodel.setVisible(firstPersonView);
-    this.viewmodel.useWorldWeapon(firstPersonView);
+    this.viewmodel.useWorldWeapon(false);
     this.soldier.group.position.copy(this.player.position);
     this.soldier.group.rotation.y = this.player.yaw;
-    this.soldier.update(
-      {
-        speed: this.player.speed,
-        stance: this.player.stance,
-        lean: this.player.lean,
-        grounded: this.player.grounded,
-        vaulting: this.player.vaulting,
-        sliding: this.player.sliding,
-        time: this.clock.elapsedTime,
-        pitch: this.player.pitch,
-        ads,
-        sprinting: this.captureSprint || (sprinting && this.player.speed > 3.2),
-      },
-      dt,
-    );
+    if (!firstPersonView) {
+      this.soldier.update(
+        {
+          speed: this.player.speed,
+          stance: this.player.stance,
+          lean: this.player.lean,
+          grounded: this.player.grounded,
+          vaulting: this.player.vaulting,
+          sliding: this.player.sliding,
+          time: this.clock.elapsedTime,
+          pitch: this.player.pitch,
+          ads,
+          sprinting: this.captureSprint || (sprinting && this.player.speed > 3.2),
+        },
+        dt,
+      );
+    }
     this.viewmodel.update(dt, this.player.speed > 0.2, sprinting, ads, this.player.speed);
-    this.applyWorldWeaponPose(firstPersonView, ads);
     const aiTick = this.ai?.update(dt, this.player.position, this.playerHp > 0, this.clock.elapsedTime);
     if (aiTick && aiTick.playerDamage > 0) this.applyPlayerDamage(aiTick.playerDamage);
     this.casings?.update(dt);
@@ -422,63 +422,6 @@ export class Game {
     if (this.killTimer > 0) {
       this.killTimer -= dt;
       if (this.killTimer <= 0) this.hud.kill.classList.add("hidden");
-    }
-  }
-
-  private rifleBaseQuat: THREE.Quaternion | null = null;
-  private magHome: THREE.Vector3 | null = null;
-
-  private applyWorldWeaponPose(firstPersonView: boolean, ads: boolean): void {
-    const rifle = this.soldier.heldRifle;
-    const magazine = this.soldier.getMagazine();
-    if (!rifle) return;
-    if (!this.rifleBaseQuat) this.rifleBaseQuat = rifle.quaternion.clone();
-    rifle.quaternion.copy(this.rifleBaseQuat);
-    const inspecting = this.viewmodel.inspecting;
-    const reloading = this.viewmodel.action === "reload" || this.viewmodel.action === "tacticalReload";
-    const t = this.viewmodel.actionProgress();
-    if (inspecting) {
-      rifle.rotateY(1.15 * Math.sin(t * Math.PI));
-      rifle.rotateX(0.42 * Math.sin(t * Math.PI));
-      rifle.rotateZ(0.34 * Math.sin(t * Math.PI));
-    }
-    if (magazine) {
-      if (!this.magHome) this.magHome = magazine.position.clone();
-      magazine.position.copy(this.magHome);
-      magazine.visible = true;
-      if (reloading) {
-        const drop = t < 0.42 ? t * 0.55 : t < 0.58 ? 0.22 : (1 - t) * 0.2;
-        magazine.position.y -= drop;
-        magazine.visible = t < 0.42 || t > 0.58;
-      }
-    }
-    if (firstPersonView && ads) {
-      const reticle = rifle.getObjectByName("OpticCenter") ?? rifle.getObjectByName("RedReticle");
-      if (reticle) {
-        const world = new THREE.Vector3();
-        reticle.getWorldPosition(world);
-        const cam = this.rig.camera;
-        const muzzle = rifle.getObjectByName("muzzle");
-        const trigger = rifle.getObjectByName("trigger");
-        const barrel = new THREE.Vector3(0, 0, -1);
-        if (muzzle && trigger) {
-          const muzzlePos = new THREE.Vector3();
-          const triggerPos = new THREE.Vector3();
-          muzzle.getWorldPosition(muzzlePos);
-          trigger.getWorldPosition(triggerPos);
-          barrel.copy(muzzlePos.sub(triggerPos)).normalize();
-        } else {
-          cam.getWorldDirection(barrel);
-        }
-        cam.position.copy(world).addScaledVector(barrel, -0.14);
-        cam.lookAt(world.clone().addScaledVector(barrel, 12));
-      }
-    }
-    const muzzle = rifle.getObjectByName("muzzle");
-    if (muzzle && firstPersonView) {
-      const world = new THREE.Vector3();
-      muzzle.getWorldPosition(world);
-      this.viewmodel.group.worldToLocal(world);
     }
   }
 
@@ -593,11 +536,39 @@ export class Game {
         });
         return names;
       },
-      aiProbe: () => this.ai?.enemies.map((enemy) => ({
-        hp: enemy.hp,
-        alive: enemy.alive,
-        pos: enemy.avatar.group.position.toArray(),
-      })),
+      viewmodelProbe: () => {
+        this.viewmodel.group.updateMatrixWorld(true);
+        const cam = this.rig.camera;
+        const rows: Array<Record<string, unknown>> = [];
+        this.viewmodel.group.traverse((obj) => {
+          if (!obj.name && !(obj instanceof THREE.Mesh)) return;
+          if (!/Viewmodel|trigger|grip_offhand|muzzle|magazine|OpticCenter|assault-rifle$/.test(obj.name) && obj !== this.viewmodel.group) return;
+          const world = new THREE.Vector3();
+          obj.getWorldPosition(world);
+          const local = cam.worldToLocal(world.clone());
+          rows.push({ name: obj.name || obj.type, world: world.toArray(), cam: local.toArray(), visible: obj.visible });
+        });
+        return {
+          group: this.viewmodel.group.position.toArray(),
+          rot: this.viewmodel.group.rotation.toArray(),
+          rows,
+        };
+      },
+      aiProbe: () => this.ai?.enemies.map((enemy) => {
+        const mats: Array<{ name: string; type: string; color: number[] | null }> = [];
+        enemy.avatar.group.traverse((obj) => {
+          if (!(obj instanceof THREE.Mesh)) return;
+          const material = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+          const color = material && "color" in material && material.color instanceof THREE.Color ? material.color.toArray() : null;
+          mats.push({ name: obj.name, type: material?.type ?? "none", color });
+        });
+        return {
+          hp: enemy.hp,
+          alive: enemy.alive,
+          pos: enemy.avatar.group.position.toArray(),
+          mats,
+        };
+      }),
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;
