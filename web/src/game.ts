@@ -41,6 +41,7 @@ export class Game {
   private hintTimer = 0;
   private hitMarkerTimer = 0;
   private inspectReturnToThird = false;
+  private captureSprint = false;
   onSettingsRequest: (() => void) | null = null;
   private readonly hud: {
     root: HTMLElement;
@@ -157,6 +158,32 @@ export class Game {
     this.startInspect();
   }
 
+  setCapturePose(mode: "stand" | "prone" | "sprint" | "targets"): void {
+    if (mode === "prone") {
+      this.player.stance = "prone";
+      this.rig.firstPerson = false;
+      this.player.position.set(0, 0, 12.6);
+      this.player.yaw = 0;
+    } else if (mode === "sprint") {
+      this.player.stance = "stand";
+      this.rig.firstPerson = false;
+      this.captureSprint = true;
+      this.input.sprintHeld = true;
+      this.player.position.set(0, 0, 14);
+      this.player.yaw = Math.PI * 0.72;
+    } else if (mode === "targets") {
+      this.rig.firstPerson = true;
+      this.player.position.set(-2, 0, 11.4);
+      this.player.yaw = 0;
+      this.player.pitch = -0.04;
+    } else {
+      this.player.stance = "stand";
+      this.rig.firstPerson = false;
+      this.player.position.set(0, 0, 14);
+      this.player.yaw = Math.PI * 0.72;
+    }
+  }
+
   private startInspect(): void {
     if (!this.weapons?.beginInspect()) return;
     if (!this.rig.firstPerson) this.inspectReturnToThird = true;
@@ -248,6 +275,7 @@ export class Game {
     const moveX = Math.abs(this.input.move.x) > 0 ? this.input.move.x : keyMove.x;
     const moveY = Math.abs(this.input.move.y) > 0 ? this.input.move.y : keyMove.y;
 
+    if (this.captureSprint) this.input.sprintHeld = true;
     this.player.update(
       dt,
       {
@@ -263,6 +291,7 @@ export class Game {
       },
       this.world.colliders,
     );
+    if (this.captureSprint) this.player.speed = 6.1;
 
     const inspecting = this.viewmodel.inspecting || weapons?.state === "Inspecting";
     if (this.inspectReturnToThird && !inspecting && !ads) {
@@ -306,6 +335,7 @@ export class Game {
         time: this.clock.elapsedTime,
         pitch: this.player.pitch,
         ads,
+        sprinting: this.captureSprint || (sprinting && this.player.speed > 3.2),
       },
       dt,
     );
@@ -412,14 +442,20 @@ export class Game {
         this.input.fireHeld = held;
         if (held) this.input.firePressed = true;
       },
+      setStance: (stance: "stand" | "crouch" | "prone") => {
+        this.player.stance = stance;
+      },
+      setFirstPerson: (firstPerson: boolean) => {
+        this.rig.firstPerson = firstPerson;
+      },
       aimAtTier: (tier: number) => {
         const target = this.range?.targets.find((item) => item.tier === tier);
         if (!target) return false;
-        const dx = target.mesh.position.x - this.player.position.x;
-        const dz = target.mesh.position.z - this.player.position.z;
+        const dx = target.root.position.x - this.player.position.x;
+        const dz = target.root.position.z - this.player.position.z;
         this.player.yaw = Math.atan2(-dx, -dz);
         const eye = this.player.eyeHeight();
-        const dy = target.mesh.position.y - (this.player.position.y + eye);
+        const dy = 1.22 - (this.player.position.y + eye);
         this.player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
         this.rig.firstPerson = true;
         return true;

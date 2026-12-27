@@ -142,6 +142,10 @@ function applyCaptureMode(): void {
   if (mode === "1p") game.setFirstPerson(true);
   if (mode === "ads") game.beginAds();
   if (mode === "inspect") game.beginInspect();
+  if (mode === "prone") game.setCapturePose("prone");
+  if (mode === "sprint") game.setCapturePose("sprint");
+  if (mode === "stand") game.setCapturePose("stand");
+  if (mode === "targets") game.setCapturePose("targets");
 }
 
 bindSlider("sens-general", "generalSensitivity");
@@ -193,8 +197,38 @@ document.querySelectorAll("#quality-mode button").forEach((btn) => {
     persist();
   });
 });
+async function enableGyroFromGesture(): Promise<void> {
+  await input.requestGyroPermission();
+  if (input.gyroPermission === "granted") {
+    settings.gyroMode = "always";
+    persist();
+  }
+  syncGyroHud();
+  syncSettingsUi();
+}
+
+function syncGyroHud(): void {
+  const button = document.getElementById("btn-gyro-hud");
+  const live = document.getElementById("gyro-live");
+  if (button) button.textContent = settings.gyroMode === "off" ? "陀螺仪 关" : "陀螺仪 开";
+  if (live) {
+    live.textContent = input.gyroLive;
+    live.classList.toggle("hidden", !playing);
+  }
+}
+
 document.getElementById("btn-gyro-permission")!.addEventListener("click", () => {
-  void input.requestGyroPermission().then(() => syncSettingsUi());
+  void enableGyroFromGesture();
+});
+document.getElementById("btn-gyro-hud")!.addEventListener("click", () => {
+  if (settings.gyroMode === "off" || input.gyroPermission !== "granted") {
+    void enableGyroFromGesture();
+    return;
+  }
+  settings.gyroMode = "off";
+  persist();
+  input.gyroLive = "陀螺仪状态：已关闭";
+  syncGyroHud();
 });
 document.getElementById("btn-open-layout")!.addEventListener("click", () => {
   settingsModal.classList.add("hidden");
@@ -228,10 +262,9 @@ window.addEventListener("keydown", (event) => {
 });
 
 window.setInterval(() => {
-  if (settingsOpen) {
-    const status = document.getElementById("gyro-status");
-    if (status) status.textContent = input.gyroLive;
-  }
+  const status = document.getElementById("gyro-status");
+  if (status) status.textContent = input.gyroLive;
+  syncGyroHud();
 }, 200);
 
 canvas.addEventListener("contextmenu", (event) => event.preventDefault());

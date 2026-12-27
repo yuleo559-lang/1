@@ -383,7 +383,7 @@ namespace ExtractionZero.EditorTools
 
             body = new GameObject("ThirdPersonBody");
             body.transform.SetParent(player.transform, false);
-            GameObject soldierPrefab = LoadModel("Assets/ThirdParty/ThreeJS/Soldier.glb");
+            GameObject soldierPrefab = LoadModel("Assets/ThirdParty/Grab3D/tactical_operator.glb");
             Animator thirdPersonAnimator = null;
             if (soldierPrefab != null)
             {
@@ -393,12 +393,11 @@ namespace ExtractionZero.EditorTools
                 soldier.transform.SetParent(body.transform, false);
                 soldier.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 thirdPersonAnimator = soldier.GetComponent<Animator>();
-                AnimationClip idle = FindClip("Idle");
-                AnimationClip walk = FindClip("Walk");
-                AnimationClip run = FindClip("Run");
-                ImportedAvatarDriver driver = soldier.AddComponent<ImportedAvatarDriver>();
-                driver.Bind(movement, idle, walk, run);
-                AttachRifleToHand(soldier.transform);
+                AnimationClip walk = FindClip("walk");
+                AnimationClip run = FindClip("run");
+                Transform rifle = AttachRifleToHand(soldier.transform);
+                TacticalAvatarDriver driver = soldier.AddComponent<TacticalAvatarDriver>();
+                driver.Bind(movement, walk, run, rifle);
             }
             else
             {
@@ -425,15 +424,16 @@ namespace ExtractionZero.EditorTools
             viewmodel = new GameObject("WeaponViewmodel");
             viewmodel.transform.SetParent(camGo.transform, false);
             viewmodel.transform.localPosition = new Vector3(0.22f, -0.22f, 0.42f);
-            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Quaternius/assault_rifle_1.glb");
+            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Tevy/m4a1_carbine.glb");
             if (riflePrefab != null)
             {
                 GameObject rifle = (GameObject)PrefabUtility.InstantiatePrefab(riflePrefab);
                 if (rifle == null) rifle = Object.Instantiate(riflePrefab);
                 rifle.name = "Rifle";
                 rifle.transform.SetParent(viewmodel.transform, false);
-                rifle.transform.localScale = Vector3.one * 0.22f;
+                rifle.transform.localScale = Vector3.one * 0.72f;
                 rifle.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                ExtractionZero.Weapons.M4A1OpticBuilder.Attach(rifle.transform);
             }
             else
             {
@@ -452,7 +452,7 @@ namespace ExtractionZero.EditorTools
 
         static AnimationClip FindClip(string name)
         {
-            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("Assets/ThirdParty/ThreeJS/Soldier.glb");
+            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("Assets/ThirdParty/Grab3D/tactical_operator.glb");
             foreach (Object asset in assets)
             {
                 AnimationClip clip = asset as AnimationClip;
@@ -461,17 +461,19 @@ namespace ExtractionZero.EditorTools
             return null;
         }
 
-        static void AttachRifleToHand(Transform soldier)
+        static Transform AttachRifleToHand(Transform soldier)
         {
-            Transform hand = FindChild(soldier, "mixamorig:RightHand") ?? FindChild(soldier, "RightHand");
-            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Quaternius/assault_rifle_1.glb");
-            if (hand == null || riflePrefab == null) return;
+            GameObject riflePrefab = LoadModel("Assets/ThirdParty/Tevy/m4a1_carbine.glb");
+            if (riflePrefab == null) return null;
             GameObject rifle = (GameObject)PrefabUtility.InstantiatePrefab(riflePrefab);
             if (rifle == null) rifle = Object.Instantiate(riflePrefab);
             rifle.name = "ThirdPersonRifle";
-            rifle.transform.SetParent(hand, false);
-            rifle.transform.localScale = Vector3.one * 0.18f;
-            rifle.transform.localRotation = Quaternion.Euler(0f, 90f, 90f);
+            rifle.transform.SetParent(soldier, false);
+            rifle.transform.localScale = Vector3.one;
+            rifle.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            rifle.transform.localPosition = new Vector3(0.08f, 1.22f, 0.24f);
+            ExtractionZero.Weapons.M4A1OpticBuilder.Attach(rifle.transform);
+            return rifle.transform;
         }
 
         static Transform FindChild(Transform root, string name)

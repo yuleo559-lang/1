@@ -27,9 +27,9 @@ namespace ExtractionZero.UI
         public float joystickDeadzone = 0.12f;
         public float joystickSize = 1f;
         public bool floatingJoystick = true;
-        public GyroAimMode gyroMode = GyroAimMode.Off;
-        public float gyroSensitivityX = 1f;
-        public float gyroSensitivityY = 1f;
+        public GyroAimMode gyroMode = GyroAimMode.Always;
+        public float gyroSensitivityX = 1.35f;
+        public float gyroSensitivityY = 1.35f;
         public bool gyroInvertX;
         public bool gyroInvertY;
         public int qualityPreset = 1;

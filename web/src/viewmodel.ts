@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { attachRedDot } from "./weapons/m4a1Optic";
 
 export type WeaponSlot = 1 | 2 | 3;
 export type WeaponAction = "idle" | "reload" | "tacticalReload" | "inspect" | "fire";
@@ -61,7 +62,7 @@ export class WeaponViewmodel {
   }
 
   attachModels(rifle: THREE.Object3D, smg: THREE.Object3D, pistol: THREE.Object3D): void {
-    this.models[1] = this.prepare(rifle, 0.62, new THREE.Vector3(0.02, -0.04, -0.08));
+    this.models[1] = this.prepare(rifle, 0.58, new THREE.Vector3(0.0, -0.02, -0.04), true);
     this.models[2] = this.prepare(smg, 0.48, new THREE.Vector3(0.02, -0.04, -0.06));
     this.models[3] = this.prepare(pistol, 0.28, new THREE.Vector3(0.02, -0.05, -0.04));
     this.applyWeapon(this.slot);
@@ -111,9 +112,9 @@ export class WeaponViewmodel {
     this.bob += dt * (moving ? 8 + speed : 1.6);
     this.actionTime += dt;
 
-    const restX = THREE.MathUtils.lerp(0.16, 0.0, this.ads);
-    const restY = THREE.MathUtils.lerp(-0.18, -0.09, this.ads);
-    const restZ = THREE.MathUtils.lerp(-0.38, -0.26, this.ads);
+    const restX = THREE.MathUtils.lerp(0.12, 0.0, this.ads);
+    const restY = THREE.MathUtils.lerp(-0.18, -0.052, this.ads);
+    const restZ = THREE.MathUtils.lerp(-0.42, -0.34, this.ads);
     const breath = Math.sin(this.bob * 0.35) * (this.ads > 0.6 ? 0.0015 : 0.004);
     const bobAmp = moving && this.ads < 0.5 ? 0.01 : 0.0025;
     let x = restX + Math.sin(this.bob) * bobAmp;
@@ -164,7 +165,7 @@ export class WeaponViewmodel {
     this.group.rotation.set(rx, ry, rz);
   }
 
-  private prepare(source: THREE.Object3D, length: number, offset: THREE.Vector3): THREE.Object3D {
+  private prepare(source: THREE.Object3D, length: number, offset: THREE.Vector3, m4 = false): THREE.Object3D {
     const clone = source.clone(true);
     clone.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
@@ -177,12 +178,27 @@ export class WeaponViewmodel {
     const size = box.getSize(new THREE.Vector3());
     const longest = Math.max(size.x, size.y, size.z, 0.001);
     clone.scale.multiplyScalar(length / longest);
-    // Quaternius rifles are authored on X; yaw them so the barrel points down camera -Z.
-    if (size.x >= size.z) clone.rotation.y = Math.PI / 2;
+    // Tevy carbine faces +Z; camera looks down -Z. Quaternius guns are authored on X.
+    if (m4) {
+      clone.rotation.y = Math.PI;
+      attachRedDot(clone);
+    } else if (size.x >= size.z) {
+      clone.rotation.y = Math.PI / 2;
+    }
     clone.updateMatrixWorld(true);
     const fitted = new THREE.Box3().setFromObject(clone);
     const center = fitted.getCenter(new THREE.Vector3());
     clone.position.sub(center).add(offset);
+    if (m4) {
+      const reticle = clone.getObjectByName("RedReticle");
+      if (reticle) {
+        clone.updateMatrixWorld(true);
+        const sightWorld = new THREE.Vector3();
+        reticle.getWorldPosition(sightWorld);
+        clone.position.x -= sightWorld.x;
+        clone.position.y -= sightWorld.y - 0.01;
+      }
+    }
     return clone;
   }
 }
