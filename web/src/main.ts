@@ -9,6 +9,9 @@ import {
   type GyroMode,
   type QualityPreset,
 } from "./settings";
+import { persistOfflineSave, recoverOfflineSave } from "./save";
+
+recoverOfflineSave();
 
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
 const boot = document.getElementById("boot-screen")!;
@@ -38,6 +41,7 @@ let settingsOpen = false;
 
 function persist(): void {
   saveSettings(settings);
+  persistOfflineSave();
   game.applySettings(settings);
   syncSettingsUi();
 }

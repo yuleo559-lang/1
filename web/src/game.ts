@@ -231,6 +231,7 @@ export class Game {
       this.meta.pullLegacyStash();
       this.showSummary(abandoned);
     }
+    void import("./save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
     this.bindStashUi();
     this.player.position.set(0.2, 0, 20.5);
     this.exposeDebug();
@@ -1299,6 +1300,24 @@ export class Game {
         minimap: Boolean(document.getElementById("minimap-canvas")),
       }),
       settingsProbe: () => this.settings,
+      saveProbe: () => {
+        return import("./save").then((mod) => mod.probeOfflineSave());
+      },
+      persistSave: () => import("./save").then((mod) => mod.persistOfflineSave()),
+      corruptSave: () => import("./save").then((mod) => {
+        mod.corruptPrimarySave();
+        return mod.probeOfflineSave();
+      }),
+      recoverSave: () => import("./save").then((mod) => mod.recoverOfflineSave()),
+      settleAgain: () => {
+        if (!this.extraction?.ledger && !this.extraction?.summary) return this.extraction?.summary ?? null;
+        const backpack = this.inventory?.backpack;
+        const secure = this.inventory?.secure;
+        if (!backpack || !secure || !this.extraction) return this.extraction?.summary ?? null;
+        return this.extraction.summary?.success
+          ? this.extraction.settleExtract(backpack, secure)
+          : this.extraction.settleDeath("repeat", backpack, secure);
+      },
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;
@@ -1423,4 +1442,5 @@ function loadProgressState(): ProgressionState {
 
 function saveProgressState(state: ProgressionState): void {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(state));
+  void import("./save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
 }

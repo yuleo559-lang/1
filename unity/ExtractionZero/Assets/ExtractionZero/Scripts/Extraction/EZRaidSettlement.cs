@@ -70,6 +70,7 @@ namespace ExtractionZero.Extraction
             ledger = JsonUtility.FromJson<EZRaidLedger>(json);
             if (ledger == null || ledger.settled) return;
             string settlementId = "dead_" + ledger.raidId;
+            if (ledger.settled || ledger.settlementId == settlementId) return;
             stash.secure = ledger.liveSecure != null && ledger.liveSecure.Length > 0 ? ledger.liveSecure : ledger.broughtSecure;
             stash.items = new EZSavedStack[0];
             Finish(settlementId);

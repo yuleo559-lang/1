@@ -34,6 +34,7 @@ export function loadStash(): StashState {
 
 export function saveStash(stash: StashState): void {
   localStorage.setItem(STASH_KEY, JSON.stringify(stash));
+  persistSoon();
 }
 
 export function loadLedger(): import("./types").RaidLedger | null {
@@ -50,6 +51,7 @@ export function writeLedgerAtomic(ledger: import("./types").RaidLedger): void {
   localStorage.setItem(tempKey, JSON.stringify(ledger));
   localStorage.setItem(LEDGER_KEY, localStorage.getItem(tempKey) ?? JSON.stringify(ledger));
   localStorage.removeItem(tempKey);
+  persistSoon();
 }
 
 export function clearLedger(): void {
@@ -72,6 +74,11 @@ export function markSettled(settlementId: string): void {
   const list = raw ? JSON.parse(raw) as string[] : [];
   if (!list.includes(settlementId)) list.push(settlementId);
   localStorage.setItem(SETTLED_KEY, JSON.stringify(list.slice(-40)));
+  persistSoon();
+}
+
+function persistSoon(): void {
+  void import("../save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
 }
 
 export function stacksValue(stacks: SavedStack[], valueOf: (id: string) => number): number {

@@ -68,6 +68,7 @@ export function loadGunsmith(): GunsmithState {
 
 export function saveGunsmith(state: GunsmithState): void {
   localStorage.setItem(KEY, JSON.stringify(state));
+  void import("../save").then((mod) => mod.persistOfflineSave()).catch(() => undefined);
 }
 
 export function computeMods(state: GunsmithState, catalog: AttachmentDef[]): {
