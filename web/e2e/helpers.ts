@@ -11,7 +11,8 @@ export async function bootGame(page: Page): Promise<void> {
     const debug = (window as Window & { __EZ_DEBUG__?: { aiProbe?: () => unknown[] | undefined; aiRoster?: () => { enemies?: unknown[] } | null } }).__EZ_DEBUG__;
     const squad = debug?.aiProbe?.();
     const roster = debug?.aiRoster?.();
-    return Array.isArray(squad) && squad.length >= 6 && Boolean(roster?.enemies?.length);
+    const inventory = (debug as { inventory?: () => unknown } | undefined)?.inventory?.();
+    return Array.isArray(squad) && squad.length >= 6 && Boolean(roster?.enemies?.length) && Boolean(inventory);
   }, null, { timeout: 90000 });
   await page.waitForTimeout(400);
   (page as Page & { ezErrors?: string[] }).ezErrors = errors;

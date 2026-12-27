@@ -13,6 +13,7 @@ import { WeaponAudio } from "./weapons/audio";
 import { ShellCasingPool } from "./weapons/casings";
 import { WeaponRuntime, type WeaponSnapshot } from "./weapons/weaponRuntime";
 import { applyArtToWorld, applyWorldQuality, buildWorld, type WorldBuild } from "./world";
+import { InventoryPanel, RaidInventorySession } from "./inventory";
 
 export class Game {
   private readonly renderer: THREE.WebGLRenderer;
@@ -26,6 +27,8 @@ export class Game {
   private sharedData: SharedGameData | null = null;
   private weapons: WeaponRuntime | null = null;
   private ai: CombatAiDirector | null = null;
+  private inventory: RaidInventorySession | null = null;
+  private inventoryUi: InventoryPanel | null = null;
   private casings: ShellCasingPool | null = null;
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
@@ -134,6 +137,18 @@ export class Game {
     this.ai = new CombatAiDirector(this.scene);
     this.ai.setColliders(this.world.colliders);
     await this.ai.spawn(this.art.soldier, this.art.swatClips, this.art.rifle);
+    this.inventory = new RaidInventorySession();
+    await this.inventory.load(this.scene, this.art, this.ai.roster?.mapDifficulty ?? "normal");
+    this.inventoryUi = new InventoryPanel({
+      getBackpack: () => this.inventory!.backpack,
+      getSecure: () => this.inventory!.secure,
+      getContainer: () => this.inventory?.activeContainer?.grid ?? null,
+      getContainerLabel: () => this.inventory?.activeContainer?.label ?? "容器",
+      sortOrder: this.inventory.sortOrder,
+      onChanged: () => this.syncEncumbrance(),
+      onClose: () => this.closeInventory(),
+    });
+    document.getElementById("btn-bag")?.addEventListener("click", () => this.toggleInventory());
     this.player.position.set(0.2, 0, 20.5);
     this.exposeDebug();
   }
@@ -295,9 +310,15 @@ export class Game {
         if (this.inspectReturnToThird) this.inspectReturnToThird = false;
       }
     }
+    if (this.input.inventoryPressed) this.toggleInventory();
+    if (this.inventoryUi?.isOpen()) {
+      this.syncEncumbrance();
+      this.inventoryUi.render();
+      return;
+    }
     if (this.input.inspectPressed) {
-      const corpse = this.ai?.nearestCorpse(this.player.position) ?? null;
-      if (corpse) this.searchCorpse(corpse.id);
+      const box = this.inventory?.nearest(this.player.position) ?? null;
+      if (box) this.beginSearch(box.id);
       else this.startInspect();
     }
 
@@ -317,6 +338,7 @@ export class Game {
     const moveY = Math.abs(this.input.move.y) > 0 ? this.input.move.y : keyMove.y;
 
     if (this.captureSprint) this.input.sprintHeld = true;
+    this.syncEncumbrance();
     this.player.update(
       dt,
       {
@@ -332,6 +354,8 @@ export class Game {
       },
       this.world.colliders,
     );
+    this.tickSearch(dt);
+    this.syncCorpseContainers();
     if (this.captureSprint) this.player.speed = 6.1;
     if (sprinting && this.player.speed > 3.2) this.ai?.notifySprint(this.player.position);
 
@@ -506,13 +530,73 @@ export class Game {
   }
 
   private updateInteractPrompt(): void {
-    const corpse = this.ai?.nearestCorpse(this.player.position) ?? null;
-    if (!corpse) {
+    const box = this.inventory?.nearest(this.player.position) ?? null;
+    if (!box) {
       this.hud.interact.classList.add("hidden");
       return;
     }
-    this.hud.interact.textContent = corpse.searched ? "尸体已搜索" : "F 搜索阵亡士兵";
+    this.hud.interact.textContent = box.searched ? `F 打开 ${box.label}` : `F 搜索 ${box.label}`;
     this.hud.interact.classList.remove("hidden");
+  }
+
+  toggleInventory(): void {
+    if (!this.inventoryUi) return;
+    if (this.inventoryUi.isOpen()) this.closeInventory();
+    else this.openInventory(null);
+  }
+
+  openInventory(containerId: string | null): void {
+    if (!this.inventory || !this.inventoryUi) return;
+    this.inventory.activeContainer = containerId
+      ? this.inventory.containers.find((row) => row.id === containerId) ?? null
+      : this.inventory.activeContainer;
+    this.inventoryUi.setOpen(true);
+    this.setPaused(true);
+  }
+
+  closeInventory(): void {
+    if (!this.inventoryUi?.isOpen()) return;
+    this.inventoryUi?.setOpen(false);
+    if (this.inventory) this.inventory.activeContainer = null;
+    this.setPaused(false);
+  }
+
+  beginSearch(id: string): void {
+    const box = this.inventory?.containers.find((row) => row.id === id);
+    if (!box || !this.inventory) return;
+    if (box.searched) {
+      this.openInventory(box.id);
+      return;
+    }
+    this.inventory.searchTarget = box;
+    this.inventory.searching = 0;
+    document.getElementById("search-progress")?.classList.remove("hidden");
+  }
+
+  private tickSearch(dt: number): void {
+    const session = this.inventory;
+    if (!session?.searchTarget) return;
+    session.searching += dt;
+    const fill = document.getElementById("search-fill");
+    if (fill) fill.style.width = `${Math.min(100, (session.searching / session.searchTarget.searchSec) * 100)}%`;
+    if (session.searching >= session.searchTarget.searchSec) {
+      session.searchTarget.searched = true;
+      const id = session.searchTarget.id;
+      session.searchTarget = null;
+      document.getElementById("search-progress")?.classList.add("hidden");
+      this.openInventory(id);
+    }
+  }
+
+  private syncCorpseContainers(): void {
+    if (!this.ai || !this.inventory) return;
+    for (const corpse of this.ai.corpses) {
+      this.inventory.addCorpse(corpse.id, corpse.position, corpse.items, corpse.mesh);
+    }
+  }
+
+  private syncEncumbrance(): void {
+    this.player.speedMul = this.inventory?.encumbranceMul() ?? 1;
   }
 
   searchCorpse(id: string): void {
@@ -637,6 +721,55 @@ export class Game {
           this.ai?.update(0.05, this.player.position, this.playerHp > 0, this.clock.elapsedTime, this.player.stance !== "stand");
         }
         return this.ai?.probe() ?? [];
+      },
+      inventory: () => this.inventory?.probe() ?? null,
+      openInventory: () => this.openInventory(null),
+      closeInventory: () => this.closeInventory(),
+      searchContainer: (id: string) => {
+        const box = this.inventory?.containers.find((row) => row.id === id);
+        if (!box) return null;
+        box.searched = true;
+        this.openInventory(id);
+        return box.grid.snapshot();
+      },
+      lootIntoBackpack: (containerId: string) => {
+        const box = this.inventory?.containers.find((row) => row.id === containerId);
+        if (!box || !this.inventory) return null;
+        for (const item of [...box.grid.items]) {
+          this.inventory.backpack.tryAdd(item.itemId, item.count, item.rotated);
+          box.grid.remove(item.uid);
+        }
+        this.inventoryUi?.render();
+        this.syncEncumbrance();
+        return this.inventory.probe();
+      },
+      rotateBackpackItem: () => {
+        const item = this.inventory?.backpack.items.find((row) => row.w !== row.h);
+        if (!item || !this.inventory) return false;
+        const ok = this.inventory.backpack.rotate(item.uid);
+        this.inventoryUi?.render();
+        return ok;
+      },
+      splitBackpackStack: () => {
+        const item = this.inventory?.backpack.items.find((row) => row.count > 1);
+        if (!item || !this.inventory) return null;
+        const created = this.inventory.backpack.split(item.uid);
+        this.inventoryUi?.render();
+        return created;
+      },
+      mergeBackpackStacks: () => {
+        this.inventoryUi?.mergeSelected();
+        return this.inventory?.probe() ?? null;
+      },
+      sortBackpack: () => {
+        this.inventory?.backpack.autoSort(this.inventory.sortOrder);
+        this.inventoryUi?.render();
+        return this.inventory?.probe() ?? null;
+      },
+      upgradeBackpack: (id: string) => {
+        this.inventory?.applyBackpack(id);
+        this.inventoryUi?.render();
+        return this.inventory?.probe() ?? null;
       },
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;

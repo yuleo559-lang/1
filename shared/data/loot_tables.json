@@ -1,0 +1,540 @@
+{
+  "mapDifficulty": "normal",
+  "tables": [
+    {
+      "id": "wooden_crate",
+      "containerType": "wooden_crate",
+      "rolls": {
+        "easy": 2,
+        "normal": 3,
+        "hard": 3,
+        "elite": 4
+      },
+      "entries": [
+        {
+          "itemId": "food_crackers",
+          "weight": 16,
+          "min": 1,
+          "max": 2,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "water_bottle",
+          "weight": 14,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "bandage_army",
+          "weight": 12,
+          "min": 1,
+          "max": 2,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "mat_scrap_metal",
+          "weight": 12,
+          "min": 1,
+          "max": 2,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "mat_bolts",
+          "weight": 10,
+          "min": 1,
+          "max": 3,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "loot_cpu_fan",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "ammo_9x19_pst",
+          "weight": 8,
+          "min": 8,
+          "max": 20,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "loot_gold_chain",
+          "weight": 2,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        }
+      ]
+    },
+    {
+      "id": "military_supply",
+      "containerType": "military_supply",
+      "rolls": {
+        "easy": 3,
+        "normal": 3,
+        "hard": 4,
+        "elite": 5
+      },
+      "entries": [
+        {
+          "itemId": "food_mre",
+          "weight": 12,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "water_canteen",
+          "weight": 10,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "medkit_ai2",
+          "weight": 10,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "ammo_556_m855",
+          "weight": 14,
+          "min": 15,
+          "max": 40,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "loot_military_cable",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "armor_scav_vest",
+          "weight": 6,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "attach_foregrip",
+          "weight": 5,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "loot_nvg",
+          "weight": 2,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        }
+      ]
+    },
+    {
+      "id": "weapon_box",
+      "containerType": "weapon_box",
+      "rolls": {
+        "easy": 2,
+        "normal": 2,
+        "hard": 3,
+        "elite": 3
+      },
+      "entries": [
+        {
+          "itemId": "weapon_m9",
+          "weight": 12,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "weapon_mp5",
+          "weight": 10,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "weapon_m4a1",
+          "weight": 7,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "weapon_ak74",
+          "weight": 6,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "attach_red_dot",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "attach_holo",
+          "weight": 4,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "ammo_556_m855a1",
+          "weight": 10,
+          "min": 20,
+          "max": 40,
+          "rarityBias": 0
+        }
+      ]
+    },
+    {
+      "id": "medkit_box",
+      "containerType": "medkit",
+      "rolls": {
+        "easy": 2,
+        "normal": 3,
+        "hard": 3,
+        "elite": 4
+      },
+      "entries": [
+        {
+          "itemId": "bandage_army",
+          "weight": 16,
+          "min": 1,
+          "max": 3,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "medkit_ai2",
+          "weight": 12,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "medkit_ifak",
+          "weight": 10,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "medkit_salewa",
+          "weight": 7,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "painkillers_analgin",
+          "weight": 10,
+          "min": 1,
+          "max": 2,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "painkillers_ibuprofen",
+          "weight": 6,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "med_surgical",
+          "weight": 3,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        }
+      ]
+    },
+    {
+      "id": "ammo_box",
+      "containerType": "ammo_box",
+      "rolls": {
+        "easy": 2,
+        "normal": 3,
+        "hard": 3,
+        "elite": 4
+      },
+      "entries": [
+        {
+          "itemId": "ammo_556_m193",
+          "weight": 16,
+          "min": 20,
+          "max": 40,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "ammo_556_m855",
+          "weight": 14,
+          "min": 20,
+          "max": 45,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "ammo_556_m855a1",
+          "weight": 8,
+          "min": 15,
+          "max": 30,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "ammo_9x19_pst",
+          "weight": 14,
+          "min": 16,
+          "max": 40,
+          "rarityBias": 0
+        }
+      ]
+    },
+    {
+      "id": "safe",
+      "containerType": "safe",
+      "rolls": {
+        "easy": 2,
+        "normal": 2,
+        "hard": 3,
+        "elite": 3
+      },
+      "entries": [
+        {
+          "itemId": "loot_gold_chain",
+          "weight": 10,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "valuable_watch",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "loot_intel_folder",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "loot_gpu",
+          "weight": 6,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "loot_bitcoin",
+          "weight": 2,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 2
+        },
+        {
+          "itemId": "valuable_lion",
+          "weight": 1,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 2
+        },
+        {
+          "itemId": "quest_keycard_black",
+          "weight": 3,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        }
+      ]
+    },
+    {
+      "id": "locker",
+      "containerType": "locker",
+      "rolls": {
+        "easy": 2,
+        "normal": 3,
+        "hard": 3,
+        "elite": 4
+      },
+      "entries": [
+        {
+          "itemId": "helmet_ssh68",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "armor_scav_vest",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "food_mre",
+          "weight": 10,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "water_canteen",
+          "weight": 10,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "attach_red_dot",
+          "weight": 6,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "quest_docs",
+          "weight": 4,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "loot_military_cable",
+          "weight": 7,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        }
+      ]
+    },
+    {
+      "id": "enemy_corpse",
+      "containerType": "enemy_corpse",
+      "rolls": {
+        "easy": 2,
+        "normal": 3,
+        "hard": 4,
+        "elite": 5
+      },
+      "entries": [
+        {
+          "itemId": "bandage_army",
+          "weight": 12,
+          "min": 1,
+          "max": 2,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "ammo_556_m855",
+          "weight": 12,
+          "min": 10,
+          "max": 30,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "quest_dogtag",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "weapon_mp5",
+          "weight": 4,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "armor_pmc_plate",
+          "weight": 3,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        }
+      ]
+    },
+    {
+      "id": "rare_supply",
+      "containerType": "rare_supply",
+      "rolls": {
+        "easy": 3,
+        "normal": 3,
+        "hard": 4,
+        "elite": 5
+      },
+      "entries": [
+        {
+          "itemId": "loot_nvg",
+          "weight": 8,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "armor_blackwatch_plate",
+          "weight": 5,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "helmet_blackwatch",
+          "weight": 5,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "attach_suppressor",
+          "weight": 7,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "med_surgical",
+          "weight": 6,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 0
+        },
+        {
+          "itemId": "valuable_watch",
+          "weight": 6,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        },
+        {
+          "itemId": "loot_bitcoin",
+          "weight": 2,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 2
+        },
+        {
+          "itemId": "quest_radio",
+          "weight": 3,
+          "min": 1,
+          "max": 1,
+          "rarityBias": 1
+        }
+      ]
+    }
+  ]
+}

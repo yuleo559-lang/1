@@ -56,9 +56,46 @@
         <div id="hint-toast" class="hint-toast hidden"></div>
         <div id="interact-prompt" class="interact-prompt hidden"></div>
         <div id="loot-toast" class="loot-toast hidden"></div>
+        <div id="search-progress" class="search-progress hidden"><div id="search-fill" class="search-fill"></div></div>
+        <button id="btn-bag" class="bag-btn" type="button">背包 TAB</button>
         <button id="btn-gyro-hud" class="gyro-hud-btn hidden" type="button">陀螺仪 关</button>
         <div id="gyro-live" class="gyro-live hidden">陀螺仪状态：未启用</div>
         <div id="touch-hud" class="touch-hud hidden"></div>
+      </div>
+
+      <div id="inventory-panel" class="inventory-panel hidden">
+        <div class="inventory-shell">
+          <header class="inventory-head">
+            <div>
+              <div class="eyebrow">FIELD KIT</div>
+              <h3>装备与搜刮</h3>
+            </div>
+            <div class="inventory-stats">
+              <span>负重 <strong id="inv-weight">0 kg</strong></span>
+              <span>价值 <strong id="inv-value">0</strong></span>
+            </div>
+            <div class="inventory-actions">
+              <button id="btn-inv-rotate" class="ghost-btn" type="button">旋转 R</button>
+              <button id="btn-inv-split" class="ghost-btn" type="button">拆分</button>
+              <button id="btn-inv-sort" class="ghost-btn" type="button">整理</button>
+              <button id="btn-inv-close" class="ghost-btn" type="button">关闭</button>
+            </div>
+          </header>
+          <div class="inventory-columns">
+            <section id="container-column" class="inventory-column hidden">
+              <h4 id="container-title">容器</h4>
+              <div id="grid-container" class="inv-grid"></div>
+            </section>
+            <section class="inventory-column">
+              <h4>战术背包</h4>
+              <div id="grid-backpack" class="inv-grid"></div>
+            </section>
+            <section class="inventory-column secure-column">
+              <h4>安全箱 <span class="secure-badge">LOCK</span></h4>
+              <div id="grid-secure" class="inv-grid secure-grid"></div>
+            </section>
+          </div>
+        </div>
       </div>
 
       <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">

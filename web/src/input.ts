@@ -31,6 +31,8 @@ export class InputState {
   settingsPressed = false;
   debugPressed = false;
   respawnPressed = false;
+  inventoryPressed = false;
+  interactPressed = false;
   weaponSlot: 1 | 2 | 3 | 0 = 0;
   move: MoveAxes = { x: 0, y: 0 };
   lookTouch: LookDelta = { x: 0, y: 0 };
@@ -88,6 +90,8 @@ export class InputState {
     this.settingsPressed = false;
     this.debugPressed = false;
     this.respawnPressed = false;
+    this.inventoryPressed = false;
+    this.interactPressed = false;
     this.weaponSlot = 0;
   }
 
@@ -144,7 +148,14 @@ export class InputState {
     if (event.code === "KeyZ") this.pronePressed = true;
     if (event.code === "KeyR") this.reloadPressed = true;
     if (event.code === "KeyB") this.fireModePressed = true;
-    if (event.code === "KeyF") this.inspectPressed = true;
+    if (event.code === "KeyF") {
+      this.inspectPressed = true;
+      this.interactPressed = true;
+    }
+    if (event.code === "Tab" || event.code === "KeyI") {
+      event.preventDefault();
+      this.inventoryPressed = true;
+    }
     if (event.code === "KeyV") this.toggleCamPressed = true;
     if (event.code === "Escape") this.settingsPressed = true;
     if (event.code === "KeyP") this.debugPressed = true;

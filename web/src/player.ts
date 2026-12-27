@@ -43,6 +43,7 @@ export class PlayerController {
   ads = false;
   weaponHook: WeaponHook = "none";
   weaponSlot: 1 | 2 | 3 = 1;
+  speedMul = 1;
 
   private vy = 0;
   private slideTimer = 0;
@@ -130,6 +131,7 @@ export class PlayerController {
     if (sprinting) maxSpeed = 6.15;
     if (this.sliding) maxSpeed = 7.2;
     if (this.ads) maxSpeed *= 0.62;
+    maxSpeed *= this.speedMul;
 
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);

@@ -240,10 +240,15 @@ document.getElementById("btn-layout-reset")!.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (event) => {
-  if (event.code === "Escape" && playing) {
+    if (event.code === "Escape" && playing) {
     if (!layoutEditorEl.classList.contains("hidden")) {
       layoutEditor.close();
       openSettings();
+      return;
+    }
+    const inv = document.getElementById("inventory-panel");
+    if (inv && !inv.classList.contains("hidden")) {
+      game.closeInventory();
       return;
     }
     if (settingsOpen) closeSettings();

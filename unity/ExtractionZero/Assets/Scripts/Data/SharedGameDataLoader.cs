@@ -18,6 +18,7 @@ namespace ExtractionZero.Data
         static AiEnemyCatalog _enemies;
         static AiLootCatalog _lootTables;
         static InventoryRules _inventory;
+        static ContainerLootCatalog _lootContainers;
         static ExtractionRules _extraction;
 
         public static WeaponCatalog Weapons
@@ -60,6 +61,11 @@ namespace ExtractionZero.Data
             get { EnsureLoaded(); return _inventory; }
         }
 
+        public static ContainerLootCatalog ContainerLoot
+        {
+            get { EnsureLoaded(); return _lootContainers; }
+        }
+
         public static ExtractionRules Extraction
         {
             get { EnsureLoaded(); return _extraction; }
@@ -77,6 +83,7 @@ namespace ExtractionZero.Data
             _enemies = LoadCatalog("Data/ai_enemies", DefaultEnemies(), ValidateEnemies);
             _lootTables = LoadCatalog("Data/ai_loot_tables", DefaultLootTables(), ValidateLootTables);
             _inventory = LoadCatalog("Data/inventory_rules", DefaultInventory(), ValidateInventory);
+            _lootContainers = LoadCatalog("Data/loot_tables", DefaultContainerLoot(), ValidateContainerLoot);
             _extraction = LoadCatalog("Data/extraction_rules", DefaultExtraction(), ValidateExtraction);
         }
 
@@ -340,6 +347,16 @@ namespace ExtractionZero.Data
         static AiLootCatalog DefaultLootTables()
         {
             return new AiLootCatalog { tables = new AiLootTable[0] };
+        }
+
+        static bool ValidateContainerLoot(ContainerLootCatalog catalog)
+        {
+            return catalog.tables != null && catalog.tables.Length > 0;
+        }
+
+        static ContainerLootCatalog DefaultContainerLoot()
+        {
+            return new ContainerLootCatalog { tables = new ContainerLootTable[0] };
         }
 
         static InventoryRules DefaultInventory()

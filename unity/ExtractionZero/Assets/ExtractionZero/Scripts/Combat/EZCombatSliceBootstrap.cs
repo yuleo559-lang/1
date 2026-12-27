@@ -1,5 +1,6 @@
 using ExtractionZero.AI;
 using ExtractionZero.Data;
+using ExtractionZero.Inventory;
 using UnityEngine;
 
 namespace ExtractionZero.Combat
@@ -42,6 +43,10 @@ namespace ExtractionZero.Combat
             {
                 var ticks = gameObject.AddComponent<EZAiTickScheduler>();
                 ticks.player = player;
+            }
+            if (GetComponent<EZInventoryDirector>() == null)
+            {
+                gameObject.AddComponent<EZInventoryDirector>();
             }
             DeploySquad();
         }

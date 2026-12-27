@@ -91,6 +91,15 @@ namespace ExtractionZero.Data
         public int baseValue;
         public string rarity;
         public int stackMax;
+        public string name;
+        public string nameZh;
+        public string icon;
+        public string modelId;
+        public int gridW;
+        public int gridH;
+        public int maxStack;
+        public int sellPrice;
+        public string usageEffect;
     }
 
     [Serializable]
@@ -229,6 +238,42 @@ namespace ExtractionZero.Data
         public bool allowRotate = true;
         public string[] sortOrder;
         public SecureContainerRule[] secureContainers;
+        public string defaultBackpackId;
+        public BackpackTierRule[] backpacks;
+    }
+
+    [Serializable]
+    public sealed class BackpackTierRule
+    {
+        public string id;
+        public string displayName;
+        public int columns;
+        public int rows;
+        public float maxWeightKg;
+    }
+
+    [Serializable]
+    public sealed class LootTableEntry
+    {
+        public string itemId;
+        public int weight;
+        public int min;
+        public int max;
+    }
+
+    [Serializable]
+    public sealed class ContainerLootTable
+    {
+        public string id;
+        public string containerType;
+        public LootTableEntry[] entries;
+    }
+
+    [Serializable]
+    public sealed class ContainerLootCatalog
+    {
+        public string mapDifficulty;
+        public ContainerLootTable[] tables;
     }
 
     [Serializable]
