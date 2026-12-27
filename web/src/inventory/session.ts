@@ -30,6 +30,9 @@ export class RaidInventorySession {
   ];
   searching = 0;
   searchTarget: WorldContainer | null = null;
+  private tables: Awaited<ReturnType<typeof loadLootTables>> = [];
+  private scene: THREE.Scene | null = null;
+  private art: ArtAssets | null = null;
 
   constructor() {
     this.backpack = new GridInventory(5, 6, this.catalogMap);
@@ -51,10 +54,20 @@ export class RaidInventorySession {
     if (rules.sortOrder) this.sortOrder = rules.sortOrder;
     this.applyBackpack(rules.defaultBackpackId ?? "tactical");
     const tables = await loadLootTables();
+    this.tables = tables;
+    this.scene = scene;
+    this.art = art;
     this.containers = spawnWorldContainers(scene, art, this.catalogMap, tables, difficulty);
     this.backpack.tryAdd("weapon_m4a1", 1);
     this.backpack.tryAdd("ammo_556_m855a1", 30);
     this.backpack.tryAdd("bandage_army", 2);
+  }
+
+  respawnContainers(difficulty: string, placements?: Parameters<typeof spawnWorldContainers>[5]): void {
+    if (!this.scene || !this.art) return;
+    for (const box of this.containers) this.scene.remove(box.mesh);
+    this.containers = spawnWorldContainers(this.scene, this.art, this.catalogMap, this.tables, difficulty, placements);
+    this.activeContainer = null;
   }
 
   applyBackpack(id: string): void {

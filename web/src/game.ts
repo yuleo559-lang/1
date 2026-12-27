@@ -18,6 +18,23 @@ import { ExtractionSession, fillGrid, loadExtractPoints, spawnExtractBeacons } f
 import { loadStash as loadStashFromExtraction } from "./extraction/stash";
 import { computeLoadoutStats, HubPanel, MetaSession } from "./meta";
 import { buyFromTrader, sellToTrader } from "./meta/traders";
+import { dressMap, enemyHomes, getMap, loadMapCatalog, placementsFor, type MapCatalog } from "./maps";
+import {
+  acceptQuest,
+  addXp,
+  defaultProgression,
+  loadProgressionCatalog,
+  loadQuestCatalog,
+  noteExtract,
+  noteItems,
+  noteKill,
+  noteVisit,
+  QuestMapPanel,
+  turnInQuest,
+  type ProgressionCatalog,
+  type ProgressionState,
+  type QuestCatalog,
+} from "./progression";
 
 export class Game {
   private readonly renderer: THREE.WebGLRenderer;
@@ -36,6 +53,14 @@ export class Game {
   private extraction: ExtractionSession | null = null;
   private meta: MetaSession | null = null;
   private hub: HubPanel | null = null;
+  private maps: MapCatalog | null = null;
+  private quests: QuestCatalog | null = null;
+  private progressionCatalog: ProgressionCatalog | null = null;
+  private progression: ProgressionState = defaultProgression();
+  private questUi: QuestMapPanel | null = null;
+  private extractBeacons: THREE.Group | null = null;
+  private currentMapId = "forest_outskirts";
+  private captureLockedMap = false;
   private casings: ShellCasingPool | null = null;
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
@@ -161,7 +186,17 @@ export class Game {
     document.getElementById("btn-bag")?.addEventListener("click", () => this.toggleInventory());
     this.extraction = new ExtractionSession((id) => this.inventory?.catalogMap.get(id)?.baseValue ?? 0);
     this.extraction.points = await loadExtractPoints();
-    spawnExtractBeacons(this.scene, this.extraction.points);
+    this.extractBeacons = spawnExtractBeacons(this.scene, this.extraction.points);
+    this.maps = await loadMapCatalog();
+    this.quests = await loadQuestCatalog();
+    this.progressionCatalog = await loadProgressionCatalog();
+    this.progression = loadProgressState();
+    if (this.meta) {
+      this.questUi = new QuestMapPanel(this.quests, this.progressionCatalog, this.maps, this.progression, this.meta, (mapId) => {
+        this.progression.selectedMapId = mapId;
+        saveProgressState(this.progression);
+      });
+    }
     const abandoned = this.extraction.settleAbandonedRaid();
     if (abandoned) {
       this.meta.pullLegacyStash();
@@ -183,8 +218,10 @@ export class Game {
       this.showSummary(this.extraction.summary);
       return;
     }
-    if (capture) this.beginRaidFromStash();
-    else this.openStash();
+    if (capture) {
+      this.captureLockedMap = true;
+      this.beginRaidFromStash();
+    } else this.openStash();
   }
 
   setPaused(paused: boolean): void {
@@ -632,6 +669,7 @@ export class Game {
     screen?.classList.remove("hidden");
     this.meta?.pullLegacyStash();
     this.renderStash();
+    this.questUi?.render();
     this.setPaused(true);
   }
 
@@ -658,8 +696,28 @@ export class Game {
     this.playerHp = 100;
     this.playerArmor = stats ? Math.min(100, 40 + stats.armorHp) : 50;
     this.player.speedMul = stats ? Math.max(0.72, 1 - stats.movePenalty) : 1;
-    this.player.position.set(0.2, 0, 20.5);
+    const mapId = this.captureLockedMap ? "forest_outskirts" : this.progression.selectedMapId;
+    void this.applyRaidMap(mapId);
     this.setPaused(false);
+  }
+
+  async applyRaidMap(mapId: string): Promise<void> {
+    if (!this.maps || !this.art || !this.inventory || !this.extraction || !this.ai) return;
+    const map = getMap(this.maps, mapId);
+    this.currentMapId = map.id;
+    if (!this.captureLockedMap) {
+      dressMap(this.world, this.scene, this.renderer, this.art, map);
+      this.ai.setColliders(this.world.colliders);
+    }
+    if (!this.captureLockedMap) {
+      this.ai.despawnAll();
+      await this.ai.spawn(this.art.soldier, this.art.swatClips, this.art.rifle, enemyHomes(map), map.enemyIds);
+      this.inventory.respawnContainers(map.difficulty === "easy" ? "easy" : map.difficulty === "extreme" ? "elite" : map.difficulty, placementsFor(map.id));
+      if (this.extractBeacons) this.scene.remove(this.extractBeacons);
+      this.extraction.points = map.extracts;
+      this.extractBeacons = spawnExtractBeacons(this.scene, this.extraction.points);
+    }
+    this.player.position.set(map.spawn.x, 0, map.spawn.z);
   }
 
   handleDeath(): void {
@@ -690,6 +748,16 @@ export class Game {
       this.showSummary(this.extraction.summary);
     }
     if (this.ai) this.extraction.kills = this.ai.enemies.filter((enemy) => !enemy.alive).length;
+    if (this.quests) {
+      noteVisit(this.progression, this.quests, this.currentMapId, this.player.position.x, this.player.position.z);
+      const carried = [...(this.inventory?.backpack.items ?? []), ...(this.inventory?.secure.items ?? [])].map((item) => item.itemId);
+      noteItems(this.progression, this.quests, carried);
+    }
+    if (this.extraction.summary?.success && this.quests && this.progressionCatalog) {
+      noteExtract(this.progression, this.quests);
+      addXp(this.progression, this.progressionCatalog, this.extraction.summary.xp);
+      saveProgressState(this.progression);
+    }
   }
 
   private showSummary(summary: { success: boolean; lootValue: number; kills: number; xp: number; kept: Array<{ itemId: string; count: number }>; lost: Array<{ itemId: string; count: number }> }): void {
@@ -855,7 +923,10 @@ export class Game {
       killEnemy: (index = 0) => {
         const enemy = this.ai?.enemies[index];
         if (!enemy || !this.ai) return null;
-        return this.ai.applyHit(enemy, 999, true, 80);
+        const result = this.ai.applyHit(enemy, 999, true, 80);
+        if (this.quests) noteKill(this.progression, this.quests, enemy.def.id, this.weapons?.definition.id ?? "m4a1");
+        saveProgressState(this.progression);
+        return result;
       },
       searchNearestCorpse: () => {
         const corpse = this.ai?.nearestCorpse(this.player.position, 8);
@@ -1011,8 +1082,99 @@ export class Game {
       },
       putSecure: (itemId: string) => this.inventory?.secure.tryAdd(itemId, 1) ?? null,
       putBackpack: (itemId: string, count = 1) => this.inventory?.backpack.tryAdd(itemId, count) ?? null,
+      progression: () => this.progression,
+      acceptQuest: (id: string) => {
+        acceptQuest(this.progression, id);
+        saveProgressState(this.progression);
+        this.questUi?.render();
+        return this.progression;
+      },
+      bumpQuest: (id: string, amount = 1) => {
+        const def = this.quests?.quests.find((row) => row.id === id);
+        const row = this.progression.quests.find((item) => item.id === id);
+        if (def && row) {
+          row.current = Math.min(def.required, row.current + amount);
+          row.completed = row.current >= def.required;
+        }
+        saveProgressState(this.progression);
+        return this.progression.quests.find((item) => item.id === id) ?? null;
+      },
+      turnInQuest: (id: string) => {
+        if (!this.quests || !this.progressionCatalog || !this.meta) return null;
+        const result = turnInQuest(this.progression, this.quests, this.progressionCatalog, this.meta.profile, id);
+        this.meta.save();
+        saveProgressState(this.progression);
+        this.hub?.render();
+        this.questUi?.render();
+        return result;
+      },
+      addXp: (amount: number) => {
+        if (!this.progressionCatalog) return this.progression;
+        addXp(this.progression, this.progressionCatalog, amount);
+        if (this.meta) {
+          this.meta.profile.xp = this.progression.xp;
+          this.meta.profile.level = this.progression.level;
+          this.meta.save();
+        }
+        saveProgressState(this.progression);
+        return this.progression;
+      },
+      unlockMaps: () => {
+        if (!this.maps) return this.progression;
+        this.progression.unlockedMaps = this.maps.maps.map((row) => row.id);
+        this.progression.level = Math.max(this.progression.level, 14);
+        saveProgressState(this.progression);
+        this.questUi?.render();
+        return this.progression;
+      },
+      selectMap: (id: string) => {
+        this.progression.selectedMapId = id;
+        saveProgressState(this.progression);
+        return this.progression.selectedMapId;
+      },
+      loadMap: async (id: string) => {
+        this.captureLockedMap = false;
+        this.progression.selectedMapId = id;
+        await this.applyRaidMap(id);
+        return this.mapProbe();
+      },
+      mapProbe: () => this.mapProbe(),
     };
     (window as Window & { __EZ_DATA__?: SharedGameData; __EZ_DEBUG__?: typeof api }).__EZ_DATA__ = this.sharedData ?? undefined;
     (window as Window & { __EZ_DEBUG__?: typeof api }).__EZ_DEBUG__ = api;
   }
+
+  private mapProbe(): Record<string, unknown> {
+    const map = this.maps ? getMap(this.maps, this.currentMapId) : null;
+    let meshCount = 0;
+    this.world.group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) meshCount += 1;
+    });
+    return {
+      id: this.currentMapId,
+      layout: map?.layout ?? "",
+      meshCount,
+      colliderCount: this.world.colliders.length,
+      fogDensity: this.world.fog.density,
+      enemyIds: this.ai?.enemies.map((enemy) => enemy.def.id) ?? [],
+      enemyCount: this.ai?.enemies.length ?? 0,
+      signature: `${this.currentMapId}:${meshCount}:${this.world.colliders.length}:${this.world.fog.density.toFixed(3)}`,
+    };
+  }
+}
+
+const PROGRESS_KEY = "ez.progress.v1";
+
+function loadProgressState(): ProgressionState {
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return defaultProgression();
+    return { ...defaultProgression(), ...JSON.parse(raw) as ProgressionState };
+  } catch {
+    return defaultProgression();
+  }
+}
+
+function saveProgressState(state: ProgressionState): void {
+  localStorage.setItem(PROGRESS_KEY, JSON.stringify(state));
 }

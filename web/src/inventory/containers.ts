@@ -44,9 +44,10 @@ export function spawnWorldContainers(
   catalog: Map<string, CatalogItem>,
   tables: ContainerLootTable[],
   difficulty: string,
+  placements: Array<{ kind: ContainerKind; label: string; x: number; z: number; table: string; searchSec: number }> = PLACEMENTS,
 ): WorldContainer[] {
   const containers: WorldContainer[] = [];
-  for (const place of PLACEMENTS) {
+  for (const place of placements) {
     const mesh = makeContainerMesh(art, place.kind);
     mesh.position.set(place.x, 0, place.z);
     scene.add(mesh);
@@ -56,7 +57,7 @@ export function spawnWorldContainers(
       grid.tryAdd(drop.itemId, drop.count);
     }
     containers.push({
-      id: `box_${place.kind}`,
+      id: placements === PLACEMENTS ? `box_${place.kind}` : `box_${place.kind}_${place.x}_${place.z}`,
       kind: place.kind,
       label: place.label,
       position: mesh.position.clone(),

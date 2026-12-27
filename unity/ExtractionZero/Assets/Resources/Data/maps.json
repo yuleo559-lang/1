@@ -1,0 +1,105 @@
+{
+  "defaultMapId": "forest_outskirts",
+  "maps": [
+    {
+      "id": "forest_outskirts",
+      "displayName": "Forest Outskirts",
+      "displayNameZh": "森林外围",
+      "difficulty": "easy",
+      "risk": 1,
+      "unlockLevel": 1,
+      "layout": "military_outpost_pine_forest",
+      "lighting": { "fogColor": 9146000, "fogDensity": 0.012, "sun": 15264000, "hemiSky": 13231068, "ambient": 0.72, "exposure": 1.08 },
+      "spawn": { "x": 0.2, "z": 20.5 },
+      "enemyIds": ["scav_recruit", "scav_lookout", "scav_runner", "scav_guard"],
+      "enemyCount": 4,
+      "lootRarityWeights": { "common": 62, "uncommon": 26, "rare": 10, "epic": 2, "legendary": 0 },
+      "extractRule": "standard_multi",
+      "extracts": [
+        { "id": "forest_main", "displayName": "North Road", "displayNameZh": "北侧公路", "kind": "timed", "x": 0, "z": 32, "radiusM": 4.2, "countdownSec": 8, "opensAfterSec": 0 },
+        { "id": "forest_creek", "displayName": "Creek Trail", "displayNameZh": "溪谷小径", "kind": "conditional", "x": -16, "z": 18, "radiusM": 3.6, "countdownSec": 7, "opensAfterSec": 40 }
+      ],
+      "visitZones": [{ "id": "watchtower", "x": 0, "z": 0, "radiusM": 8 }]
+    },
+    {
+      "id": "abandoned_industrial",
+      "displayName": "Abandoned Industrial",
+      "displayNameZh": "废弃工业区",
+      "difficulty": "normal",
+      "risk": 2,
+      "unlockLevel": 3,
+      "layout": "warehouse_yard_cargo",
+      "lighting": { "fogColor": 8026746, "fogDensity": 0.018, "sun": 12632256, "hemiSky": 10592664, "ambient": 0.55, "exposure": 0.98 },
+      "spawn": { "x": -18, "z": 22 },
+      "enemyIds": ["scav_rifleman", "pmc_contractor", "scav_medic", "pmc_pointman", "scav_guard", "pmc_assaulter"],
+      "enemyCount": 6,
+      "lootRarityWeights": { "common": 48, "uncommon": 32, "rare": 15, "epic": 4, "legendary": 1 },
+      "extractRule": "industrial_gate",
+      "extracts": [
+        { "id": "ind_gate", "displayName": "Rail Gate", "displayNameZh": "铁路闸口", "kind": "timed", "x": 20, "z": -8, "radiusM": 4.4, "countdownSec": 8, "opensAfterSec": 0 },
+        { "id": "ind_dock", "displayName": "Loading Dock", "displayNameZh": "装卸码头", "kind": "item_cost", "x": -22, "z": -10, "radiusM": 3.8, "countdownSec": 9, "opensAfterSec": 0, "costCredits": 3000, "costItemIds": ["loot_military_cable"] }
+      ],
+      "visitZones": [{ "id": "warehouse_office", "x": 6, "z": 4, "radiusM": 6 }]
+    },
+    {
+      "id": "military_base",
+      "displayName": "Military Base",
+      "displayNameZh": "军事基地",
+      "difficulty": "hard",
+      "risk": 3,
+      "unlockLevel": 8,
+      "layout": "fortified_hesco_compound",
+      "lighting": { "fogColor": 10134440, "fogDensity": 0.01, "sun": 16382456, "hemiSky": 14081768, "ambient": 0.8, "exposure": 1.12 },
+      "spawn": { "x": 0, "z": 28 },
+      "enemyIds": ["pmc_assaulter", "pmc_marksman", "blackwatch_operator", "pmc_breacher", "pmc_contractor", "pmc_pointman", "scav_rifleman", "blackwatch_lead"],
+      "enemyCount": 8,
+      "lootRarityWeights": { "common": 34, "uncommon": 34, "rare": 22, "epic": 8, "legendary": 2 },
+      "extractRule": "base_checkpoint",
+      "extracts": [
+        { "id": "base_south", "displayName": "South Checkpoint", "displayNameZh": "南侧检查站", "kind": "timed", "x": 0, "z": 34, "radiusM": 4, "countdownSec": 8, "opensAfterSec": 0 },
+        { "id": "base_heli", "displayName": "Helipad", "displayNameZh": "停机坪", "kind": "conditional", "x": 18, "z": -16, "radiusM": 5, "countdownSec": 10, "opensAfterSec": 70 }
+      ],
+      "visitZones": [{ "id": "command_tent", "x": 0, "z": -6, "radiusM": 7 }]
+    },
+    {
+      "id": "ruined_town",
+      "displayName": "Ruined Town",
+      "displayNameZh": "城镇废墟",
+      "difficulty": "hard",
+      "risk": 3,
+      "unlockLevel": 8,
+      "layout": "urban_street_ambush",
+      "lighting": { "fogColor": 11053200, "fogDensity": 0.016, "sun": 14592600, "hemiSky": 12093584, "ambient": 0.5, "exposure": 0.94 },
+      "spawn": { "x": -24, "z": 0 },
+      "enemyIds": ["pmc_assaulter", "pmc_marksman", "blackwatch_operator", "pmc_breacher", "pmc_contractor", "pmc_pointman", "scav_rifleman", "blackwatch_lead"],
+      "enemyCount": 8,
+      "lootRarityWeights": { "common": 40, "uncommon": 30, "rare": 20, "epic": 8, "legendary": 2 },
+      "extractRule": "town_alleys",
+      "extracts": [
+        { "id": "town_east", "displayName": "East Highway", "displayNameZh": "东侧公路", "kind": "timed", "x": 26, "z": 2, "radiusM": 4.2, "countdownSec": 8, "opensAfterSec": 0 },
+        { "id": "town_church", "displayName": "Chapel Yard", "displayNameZh": "教堂后院", "kind": "conditional", "x": 4, "z": -22, "radiusM": 3.8, "countdownSec": 8, "opensAfterSec": 50 }
+      ],
+      "visitZones": [{ "id": "plaza", "x": 0, "z": 0, "radiusM": 7 }]
+    },
+    {
+      "id": "underground_facility",
+      "displayName": "Underground Facility",
+      "displayNameZh": "高危险地下设施",
+      "difficulty": "extreme",
+      "risk": 5,
+      "unlockLevel": 14,
+      "layout": "enclosed_bunker_vaults",
+      "lighting": { "fogColor": 790032, "fogDensity": 0.045, "sun": 4210752, "hemiSky": 2763306, "ambient": 0.18, "exposure": 0.82 },
+      "spawn": { "x": 0, "z": 26 },
+      "enemyIds": ["blackwatch_lead", "blackwatch_sniper", "blackwatch_heavy", "blackwatch_commander", "pmc_assaulter", "pmc_marksman", "blackwatch_operator", "pmc_breacher", "pmc_contractor", "pmc_pointman"],
+      "enemyCount": 10,
+      "lootRarityWeights": { "common": 18, "uncommon": 28, "rare": 30, "epic": 18, "legendary": 6 },
+      "extractRule": "keycard_extract",
+      "extracts": [
+        { "id": "bunker_lift", "displayName": "Service Lift", "displayNameZh": "勤务电梯", "kind": "item_cost", "x": 0, "z": -24, "radiusM": 3.6, "countdownSec": 10, "opensAfterSec": 0, "costCredits": 0, "costItemIds": ["quest_keycard_black"] },
+        { "id": "bunker_vent", "displayName": "Vent Shaft", "displayNameZh": "通风井", "kind": "conditional", "x": 16, "z": 8, "radiusM": 3.2, "countdownSec": 9, "opensAfterSec": 90 }
+      ],
+      "visitZones": [{ "id": "vault_hall", "x": 0, "z": -8, "radiusM": 6 }]
+    }
+  ]
+}

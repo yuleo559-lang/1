@@ -1,0 +1,39 @@
+{
+  "maxLevel": 30,
+  "xpCurve": [0, 400, 900, 1500, 2300, 3300, 4500, 5900, 7500, 9300, 11400, 13800, 16500, 19500, 22800, 26400, 30300, 34500, 39000, 43800, 49000, 54600, 60600, 67000, 73800, 81000, 88600, 96600, 105000, 113800, 123000],
+  "skills": [
+    { "id": "strength", "displayName": "Strength", "displayNameZh": "力量", "maxLevel": 10, "effectPerLevel": 1.6, "stat": "carryKg" },
+    { "id": "endurance", "displayName": "Endurance", "displayNameZh": "耐力", "maxLevel": 10, "effectPerLevel": 0.04, "stat": "stamina" },
+    { "id": "searchSpeed", "displayName": "Search Speed", "displayNameZh": "搜索速度", "maxLevel": 10, "effectPerLevel": 0.05, "stat": "searchMul" },
+    { "id": "recoilControl", "displayName": "Recoil Control", "displayNameZh": "后坐控制", "maxLevel": 10, "effectPerLevel": 0.035, "stat": "recoilMul" }
+  ],
+  "unlocks": {
+    "stashRows": [
+      { "rows": 14, "level": 1 },
+      { "rows": 16, "level": 5 },
+      { "rows": 18, "level": 10 },
+      { "rows": 20, "level": 15 },
+      { "rows": 22, "level": 20 },
+      { "rows": 24, "level": 25 }
+    ],
+    "traders": [
+      { "traderId": "weapons", "level": 1 },
+      { "traderId": "gear", "level": 1 },
+      { "traderId": "medical", "level": 1 },
+      { "traderId": "materials", "level": 1 }
+    ],
+    "gear": [
+      { "itemId": "armor_pmc_plate", "level": 4 },
+      { "itemId": "weapon_vector", "level": 6 },
+      { "itemId": "weapon_m24", "level": 10 },
+      { "itemId": "secure_3x3", "level": 12 }
+    ],
+    "maps": [
+      { "mapId": "forest_outskirts", "level": 1 },
+      { "mapId": "abandoned_industrial", "level": 3 },
+      { "mapId": "military_base", "level": 8 },
+      { "mapId": "ruined_town", "level": 8 },
+      { "mapId": "underground_facility", "level": 14 }
+    ]
+  }
+}

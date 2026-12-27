@@ -1,0 +1,74 @@
+{
+  "quests": [
+    {
+      "id": "q_kill_scavs",
+      "type": "kill_enemies",
+      "displayName": "Thin the Scavs",
+      "displayNameZh": "清剿拾荒者",
+      "traderId": "weapons",
+      "targetEnemyIds": ["scav_recruit", "scav_lookout", "scav_runner", "scav_guard", "scav_rifleman", "scav_medic"],
+      "required": 3,
+      "rewards": { "xp": 180, "credits": 4200, "traderRep": { "weapons": 0.06 }, "unlocks": [] }
+    },
+    {
+      "id": "q_loot_gpu",
+      "type": "search_items",
+      "displayName": "Recover a GPU",
+      "displayNameZh": "找回显卡",
+      "traderId": "materials",
+      "targetItemIds": ["loot_gpu"],
+      "required": 1,
+      "rewards": { "xp": 220, "credits": 6800, "traderRep": { "materials": 0.07 }, "unlocks": ["gear_ll2_hint"] }
+    },
+    {
+      "id": "q_collect_scrap",
+      "type": "collect_materials",
+      "displayName": "Scrap Drive",
+      "displayNameZh": "废金属征集",
+      "traderId": "materials",
+      "targetItemIds": ["mat_scrap_metal", "mat_bolts"],
+      "required": 4,
+      "rewards": { "xp": 140, "credits": 2600, "traderRep": { "materials": 0.05 }, "unlocks": [] }
+    },
+    {
+      "id": "q_extract_safe",
+      "type": "extract_safely",
+      "displayName": "Come Home Alive",
+      "displayNameZh": "安全撤离",
+      "traderId": "gear",
+      "required": 1,
+      "rewards": { "xp": 200, "credits": 5000, "traderRep": { "gear": 0.06 }, "unlocks": ["map_abandoned_industrial"] }
+    },
+    {
+      "id": "q_visit_tower",
+      "type": "visit_zone",
+      "displayName": "Mark the Watchtower",
+      "displayNameZh": "标记瞭望塔",
+      "traderId": "gear",
+      "mapId": "forest_outskirts",
+      "zone": { "x": 0, "z": 0, "radiusM": 8 },
+      "required": 1,
+      "rewards": { "xp": 120, "credits": 1800, "traderRep": { "gear": 0.04 }, "unlocks": [] }
+    },
+    {
+      "id": "q_rare_bitcoin",
+      "type": "find_rare_loot",
+      "displayName": "Physical Coin",
+      "displayNameZh": "找到稀有比特币",
+      "traderId": "medical",
+      "targetItemIds": ["loot_bitcoin", "loot_gold_chain", "valuable_lion"],
+      "required": 1,
+      "rewards": { "xp": 260, "credits": 9000, "traderRep": { "medical": 0.05 }, "unlocks": ["map_military_base"] }
+    },
+    {
+      "id": "q_m4_kills",
+      "type": "weapon_kills",
+      "displayName": "M4A1 Qualification",
+      "displayNameZh": "M4A1武器击杀",
+      "traderId": "weapons",
+      "weaponId": "m4a1",
+      "required": 2,
+      "rewards": { "xp": 240, "credits": 5400, "traderRep": { "weapons": 0.08 }, "unlocks": ["weapon_vector"] }
+    }
+  ]
+}
