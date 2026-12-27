@@ -113,7 +113,7 @@ export class TrainingRange {
   }
 
   raycast(raycaster: THREE.Raycaster): RangeTarget | null {
-    const hits = raycaster.intersectObjects(this.group.children, true);
+    const hits = raycaster.intersectObjects(this.group.children, true).filter((hit) => !(hit.object instanceof THREE.Sprite));
     for (const hit of hits) {
       const target = this.targets.find((item) => item.root === hit.object || item.root.children.includes(hit.object) || isDescendant(item.root, hit.object));
       if (target) return target;

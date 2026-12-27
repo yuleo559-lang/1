@@ -113,16 +113,16 @@ export class WeaponViewmodel {
     this.actionTime += dt;
 
     const restX = THREE.MathUtils.lerp(0.12, 0.0, this.ads);
-    const restY = THREE.MathUtils.lerp(-0.18, -0.052, this.ads);
-    const restZ = THREE.MathUtils.lerp(-0.42, -0.34, this.ads);
-    const breath = Math.sin(this.bob * 0.35) * (this.ads > 0.6 ? 0.0015 : 0.004);
-    const bobAmp = moving && this.ads < 0.5 ? 0.01 : 0.0025;
-    let x = restX + Math.sin(this.bob) * bobAmp;
-    let y = restY + Math.abs(Math.cos(this.bob)) * bobAmp + breath;
+    const restY = THREE.MathUtils.lerp(-0.18, 0.0, this.ads);
+    const restZ = THREE.MathUtils.lerp(-0.42, -0.36, this.ads);
+    const breath = Math.sin(this.bob * 0.35) * (this.ads > 0.6 ? 0.0006 : 0.004);
+    const bobAmp = moving && this.ads < 0.5 ? 0.01 : 0.0012;
+    let x = restX + Math.sin(this.bob) * bobAmp * (1 - this.ads);
+    let y = restY + Math.abs(Math.cos(this.bob)) * bobAmp * (1 - this.ads) + breath;
     let z = restZ;
-    let rx = sprinting && this.ads < 0.2 ? 0.42 : 0.03;
-    let ry = sprinting && this.ads < 0.2 ? 0.38 : 0.015;
-    let rz = Math.sin(this.bob * 0.5) * 0.01;
+    let rx = THREE.MathUtils.lerp(sprinting && this.ads < 0.2 ? 0.42 : 0.03, 0, this.ads);
+    let ry = THREE.MathUtils.lerp(sprinting && this.ads < 0.2 ? 0.38 : 0.015, 0, this.ads);
+    let rz = Math.sin(this.bob * 0.5) * 0.01 * (1 - this.ads);
 
     this.recoil = THREE.MathUtils.damp(this.recoil, 0, 14, dt);
     z += this.recoil * 0.04;
@@ -163,6 +163,19 @@ export class WeaponViewmodel {
 
     this.group.position.set(x, y, z);
     this.group.rotation.set(rx, ry, rz);
+    if (this.ads > 0.92 && this.slot === 1) this.alignAdsOptic();
+  }
+
+  private alignAdsOptic(): void {
+    const camera = this.group.parent;
+    const reticle = this.group.getObjectByName("OpticCenter") ?? this.group.getObjectByName("RedReticle");
+    if (!camera || !reticle) return;
+    this.group.updateMatrixWorld(true);
+    const world = new THREE.Vector3();
+    reticle.getWorldPosition(world);
+    const local = camera.worldToLocal(world);
+    this.group.position.x -= local.x;
+    this.group.position.y -= local.y;
   }
 
   private prepare(source: THREE.Object3D, length: number, offset: THREE.Vector3, m4 = false): THREE.Object3D {
@@ -171,6 +184,14 @@ export class WeaponViewmodel {
       if (obj instanceof THREE.Mesh) {
         obj.castShadow = false;
         obj.frustumCulled = false;
+        const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const material of materials) {
+          if (material instanceof THREE.MeshStandardMaterial) {
+            material.metalness = Math.min(material.metalness, 0.42);
+            material.roughness = Math.max(material.roughness, 0.52);
+            material.envMapIntensity = 0.35;
+          }
+        }
       }
     });
     clone.updateMatrixWorld(true);
@@ -185,19 +206,21 @@ export class WeaponViewmodel {
     } else if (size.x >= size.z) {
       clone.rotation.y = Math.PI / 2;
     }
+    clone.position.set(0, 0, 0);
     clone.updateMatrixWorld(true);
-    const fitted = new THREE.Box3().setFromObject(clone);
-    const center = fitted.getCenter(new THREE.Vector3());
-    clone.position.sub(center).add(offset);
     if (m4) {
-      const reticle = clone.getObjectByName("RedReticle");
+      const reticle = clone.getObjectByName("OpticCenter") ?? clone.getObjectByName("RedReticle");
       if (reticle) {
-        clone.updateMatrixWorld(true);
         const sightWorld = new THREE.Vector3();
         reticle.getWorldPosition(sightWorld);
-        clone.position.x -= sightWorld.x;
-        clone.position.y -= sightWorld.y - 0.01;
+        // The clone is still unparented, so the reticle world point is already in
+        // the same space as clone.position. Subtracting it puts the optic on axis.
+        clone.position.sub(sightWorld);
       }
+    } else {
+      const fitted = new THREE.Box3().setFromObject(clone);
+      const center = fitted.getCenter(new THREE.Vector3());
+      clone.position.sub(center).add(offset);
     }
     return clone;
   }

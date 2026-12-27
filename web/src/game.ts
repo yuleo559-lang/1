@@ -75,7 +75,7 @@ export class Game {
     this.scene.add(this.soldier.group);
     this.rig = new PerspectiveCameraRig(window.innerWidth / window.innerHeight);
     this.rig.camera.add(this.viewmodel.group);
-    const viewFill = new THREE.PointLight(0xfff1d2, 1.6, 4, 2);
+    const viewFill = new THREE.PointLight(0xfff1d2, 0.38, 3, 2);
     viewFill.position.set(0.15, 0.1, 0.1);
     this.rig.camera.add(viewFill);
     this.scene.add(this.rig.camera);
@@ -105,7 +105,7 @@ export class Game {
     this.exposeDebug();
     this.art = await loadArtAssets(quality.anisotropy);
     applyArtToWorld(this.world, this.scene, this.renderer, this.art);
-    await this.soldier.load(this.art.soldier, this.art.rifle);
+    await this.soldier.load(this.art.soldier, this.art.swatClips, this.art.rifle);
     this.viewmodel.attachModels(this.art.rifle, this.art.smg, this.art.pistol);
   }
 
@@ -159,18 +159,24 @@ export class Game {
   }
 
   setCapturePose(mode: "stand" | "prone" | "sprint" | "targets"): void {
+    this.rig.sideView = false;
+    this.rig.frontView = false;
     if (mode === "prone") {
       this.player.stance = "prone";
       this.rig.firstPerson = false;
+      this.rig.sideView = true;
       this.player.position.set(0, 0, 12.6);
       this.player.yaw = 0;
+      this.player.pitch = -0.08;
     } else if (mode === "sprint") {
       this.player.stance = "stand";
       this.rig.firstPerson = false;
+      this.rig.frontView = true;
       this.captureSprint = true;
       this.input.sprintHeld = true;
       this.player.position.set(0, 0, 14);
-      this.player.yaw = Math.PI * 0.72;
+      this.player.yaw = 0;
+      this.player.pitch = -0.06;
     } else if (mode === "targets") {
       this.rig.firstPerson = true;
       this.player.position.set(-2, 0, 11.4);
@@ -179,8 +185,12 @@ export class Game {
     } else {
       this.player.stance = "stand";
       this.rig.firstPerson = false;
+      this.rig.frontView = true;
+      this.captureSprint = false;
+      this.input.sprintHeld = false;
       this.player.position.set(0, 0, 14);
-      this.player.yaw = Math.PI * 0.72;
+      this.player.yaw = 0;
+      this.player.pitch = -0.04;
     }
   }
 
@@ -403,6 +413,7 @@ export class Game {
     direction.z += (Math.random() * 2 - 1) * spread;
     direction.normalize();
     this.raycaster.set(origin, direction);
+    this.raycaster.camera = this.rig.camera;
     this.raycaster.far = weapons.definition.effectiveRangeM;
 
     const right = new THREE.Vector3().crossVectors(direction, new THREE.Vector3(0, 1, 0)).normalize();
@@ -445,9 +456,54 @@ export class Game {
       setStance: (stance: "stand" | "crouch" | "prone") => {
         this.player.stance = stance;
       },
+      setYaw: (yaw: number) => {
+        this.player.yaw = yaw;
+      },
+      setSideView: (on: boolean) => {
+        this.rig.sideView = on;
+        if (on) this.rig.frontView = false;
+      },
+      setFrontView: (on: boolean) => {
+        this.rig.frontView = on;
+        if (on) this.rig.sideView = false;
+      },
+      adsProbe: () => {
+        const names = ["OpticCenter", "RedReticle", "RedDotOptic", "sight", "muzzle", "trigger"];
+        const points: Record<string, unknown> = {};
+        for (const name of names) {
+          const node = this.viewmodel.group.getObjectByName(name);
+          if (!node) {
+            points[name] = null;
+            continue;
+          }
+          const world = new THREE.Vector3();
+          node.getWorldPosition(world);
+          const ndc = world.clone().project(this.rig.camera);
+          const cam = this.rig.camera.worldToLocal(world.clone());
+          points[name] = {
+            world: world.toArray(),
+            cam: cam.toArray(),
+            screen: [(ndc.x * 0.5 + 0.5) * window.innerWidth, (-ndc.y * 0.5 + 0.5) * window.innerHeight],
+          };
+        }
+        const optic = this.viewmodel.group.getObjectByName("RedDotOptic");
+        const axis = new THREE.Vector3(0, 0, 1);
+        if (optic) axis.transformDirection(optic.matrixWorld);
+        return {
+          ads: this.rig.ads,
+          vm: this.viewmodel.group.position.toArray(),
+          vmRot: this.viewmodel.group.rotation.toArray(),
+          opticAxis: axis.toArray(),
+          points,
+        };
+      },
+      capturePose: (mode: "stand" | "prone" | "sprint" | "targets") => {
+        this.setCapturePose(mode);
+      },
       setFirstPerson: (firstPerson: boolean) => {
         this.rig.firstPerson = firstPerson;
       },
+      soldierProbe: () => this.soldier.probe(),
       aimAtTier: (tier: number) => {
         const target = this.range?.targets.find((item) => item.tier === tier);
         if (!target) return false;

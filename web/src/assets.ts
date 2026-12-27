@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+import type { SwatClips } from "./soldier";
 import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
@@ -17,7 +19,8 @@ export interface ArtAssets {
   fabric: PbrMaps;
   asphalt: PbrMaps;
   hdri: THREE.DataTexture;
-  soldier: Awaited<ReturnType<GLTFLoader["loadAsync"]>>;
+  soldier: THREE.Group;
+  swatClips: SwatClips;
   rifle: THREE.Object3D;
   smg: THREE.Object3D;
   pistol: THREE.Object3D;
@@ -74,9 +77,10 @@ export async function loadArtAssets(anisotropy: number): Promise<ArtAssets> {
   const textures = new THREE.TextureLoader();
   const gltf = new GLTFLoader();
   gltf.setMeshoptDecoder(MeshoptDecoder);
+  const fbx = new FBXLoader();
   const rgbe = new RGBELoader();
 
-  const [concrete, metal, ground, wood, fabric, asphalt, hdri, soldier, rifle, smg, pistol, crate, barrel, boulder, barrier, ammo, shrub] =
+  const [concrete, metal, ground, wood, fabric, asphalt, hdri, soldier, idleFbx, walkFbx, runFbx, crouchFbx, proneFbx, rifle, smg, pistol, crate, barrel, boulder, barrier, ammo, shrub] =
     await Promise.all([
       loadPbr(textures, "concrete_wall_007", anisotropy, 2.4),
       loadPbr(textures, "painted_metal_shutter", anisotropy, 1.6),
@@ -85,7 +89,12 @@ export async function loadArtAssets(anisotropy: number): Promise<ArtAssets> {
       loadPbr(textures, "hessian_380", anisotropy, 2.2),
       loadPbr(textures, "asphalt_02", anisotropy, 10),
       rgbe.loadAsync(assetUrl("hdris/ahornsteig_1k.hdr")),
-      gltf.loadAsync(assetUrl("models/tactical_operator.glb")),
+      fbx.loadAsync(assetUrl("models/mixamo/Swat.fbx")),
+      fbx.loadAsync(assetUrl("models/mixamo/Rifle_Idle.fbx")),
+      fbx.loadAsync(assetUrl("models/mixamo/Rifle_Walk.fbx")),
+      fbx.loadAsync(assetUrl("models/mixamo/Rifle_Run.fbx")),
+      fbx.loadAsync(assetUrl("models/mixamo/Rifle_Crouch.fbx")),
+      fbx.loadAsync(assetUrl("models/mixamo/Prone_Idle.fbx")),
       loadModel(gltf, "models/m4a1_carbine.glb"),
       loadModel(gltf, "models/submachine_gun_1.glb"),
       loadModel(gltf, "models/pistol_1.glb"),
@@ -98,7 +107,23 @@ export async function loadArtAssets(anisotropy: number): Promise<ArtAssets> {
     ]);
 
   hdri.mapping = THREE.EquirectangularReflectionMapping;
-  return { concrete, metal, ground, wood, fabric, asphalt, hdri, soldier, rifle, smg, pistol, crate, barrel, boulder, barrier, ammo, shrub };
+  const clip = (group: THREE.Group, name: string): THREE.AnimationClip => {
+    const found = group.animations[0];
+    if (!found) throw new Error(`Missing Mixamo clip ${name}`);
+    found.name = name;
+    return found;
+  };
+  return {
+    concrete, metal, ground, wood, fabric, asphalt, hdri, soldier,
+    swatClips: {
+      idle: clip(idleFbx, "Rifle_Idle"),
+      walk: clip(walkFbx, "Rifle_Walk"),
+      run: clip(runFbx, "Rifle_Run"),
+      crouch: clip(crouchFbx, "Rifle_Crouch"),
+      prone: clip(proneFbx, "Prone_Idle"),
+    },
+    rifle, smg, pistol, crate, barrel, boulder, barrier, ammo, shrub,
+  };
 }
 
 export function pbrFromMaps(maps: PbrMaps, color = 0xffffff, metalness = 0, roughness = 1): THREE.MeshStandardMaterial {
