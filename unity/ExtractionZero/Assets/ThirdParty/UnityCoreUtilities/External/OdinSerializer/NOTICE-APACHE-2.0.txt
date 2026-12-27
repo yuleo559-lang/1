@@ -1,4 +1,0 @@
-Odin Serializer sources in this folder are Copyright (c) 2018 Sirenix IVS and carry Apache License 2.0 headers in the source files. They were vendored by Unity-Core-Utilities and copied here because Nexora.Core save serialization references NexoraOdinSerializer.
-
-Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
-Upstream serializer project: https://github.com/TeamSirenix/odin-serializer

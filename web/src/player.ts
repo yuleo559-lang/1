@@ -29,7 +29,7 @@ const PRONE_HEIGHT = 0.52;
 const RADIUS = 0.34;
 
 export class PlayerController {
-  readonly position = new THREE.Vector3(0, 0, 22);
+  readonly position = new THREE.Vector3(0.2, 0, 20.5);
   yaw = 0;
   pitch = 0;
   stance: Stance = "stand";

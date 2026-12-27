@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1520a0e4bf9b28d5969dfcd82bd24aa8, type: 3}
+  m_Name: EZ_M4A1_ItemDefinition
+  m_EditorClassIdentifier: 
+  _id: 41014001
+  _owningCategory: {fileID: 11400000, guid: e40273d400dfe2448ba912dc8cc3b03c, type: 2}
+  _shortDescription: M4A1 carbine bound to Unity-FPS-Foundation Gun stack
+  _longDescription: Shared weapons.json M4A1 applied through EZWeaponAdapter onto Gun, GunMagazineBehaviour, GunRecoilBehaviour, GunFiringMechanism, and GunAimBehaviour.
+  _icon: {fileID: 0}
+  _worldPickupPrefab: {fileID: 0}
+  _stackedWorldPickupPrefab: {fileID: 0}
+  _weight: 3.4
+  _maxStackSize: 1
+  _itemTag:
+    _definitionID: 556265618
+  _itemRarity:
+    _definitionID: 1914250887
+  _itemActions: []
+  _dynamicProperties:
+  - _itemPropertyDefinition: 1709454880
+    _valueRange: {x: 30, y: 30}
+    _generateRandomValue: 0
+  - _itemPropertyDefinition: 1387350247
+    _valueRange: {x: 100, y: 100}
+    _generateRandomValue: 0
+  - _itemPropertyDefinition: 1855977883
+    _valueRange: {x: 0, y: 0}
+    _generateRandomValue: 0
+  _sharedItemBehaviours: []
+  motionPreset: {fileID: 11400000, guid: ec1f7afde1cf5d14ba2428b2966e2f85, type: 2}
+  getClip: {fileID: 7400000, guid: 233505f8e631c2f479b8361e036a6e29, type: 3}
+  hideClip: {fileID: 7400000, guid: ca79eb52c4fcfd347b66524d4f179371, type: 3}
+  idleClip: {fileID: 7400000, guid: e0345bd271aefa844b9d1faaa41e6a22, type: 3}
+  reloadClip: {fileID: 7400000, guid: f93bd1ca4ee514349926a04944b39c6a, type: 3}
+  shotClip: {fileID: 7400000, guid: 185338d4548b700498b133682d7907e7, type: 3}
+  sharedWeaponId: m4a1
+  references:
+    version: 2
+    RefIds: []

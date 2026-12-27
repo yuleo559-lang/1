@@ -29,6 +29,8 @@ export class InputState {
   sprintHeld = false;
   toggleCamPressed = false;
   settingsPressed = false;
+  debugPressed = false;
+  respawnPressed = false;
   weaponSlot: 1 | 2 | 3 | 0 = 0;
   move: MoveAxes = { x: 0, y: 0 };
   lookTouch: LookDelta = { x: 0, y: 0 };
@@ -62,7 +64,8 @@ export class InputState {
 
   beginPlay(touch: boolean): void {
     this.usingTouch = touch;
-    if (!touch) {
+    const capture = new URLSearchParams(window.location.search).get("capture");
+    if (!touch && !capture) {
       void this.canvas.requestPointerLock();
     }
   }
@@ -83,6 +86,8 @@ export class InputState {
     this.pronePressed = false;
     this.toggleCamPressed = false;
     this.settingsPressed = false;
+    this.debugPressed = false;
+    this.respawnPressed = false;
     this.weaponSlot = 0;
   }
 
@@ -142,6 +147,9 @@ export class InputState {
     if (event.code === "KeyF") this.inspectPressed = true;
     if (event.code === "KeyV") this.toggleCamPressed = true;
     if (event.code === "Escape") this.settingsPressed = true;
+    if (event.code === "KeyP") this.debugPressed = true;
+    if (event.code === "KeyR" && event.shiftKey) this.respawnPressed = true;
+    if (event.code === "F8") this.respawnPressed = true;
     if (event.code === "Digit1") this.weaponSlot = 1;
     if (event.code === "Digit2") this.weaponSlot = 2;
     if (event.code === "Digit3") this.weaponSlot = 3;

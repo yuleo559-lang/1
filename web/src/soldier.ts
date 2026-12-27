@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { attachRedDot } from "./weapons/m4a1Optic";
 
 export type Stance = "stand" | "crouch" | "prone";
 
@@ -23,6 +24,12 @@ export interface SwatClips {
   prone: THREE.AnimationClip;
 }
 
+const STANCE_Y: Record<Stance, number> = {
+  stand: 0,
+  crouch: 0,
+  prone: 0.02,
+};
+
 export class SoldierAvatar {
   readonly group = new THREE.Group();
   private mixer: THREE.AnimationMixer | null = null;
@@ -35,17 +42,30 @@ export class SoldierAvatar {
   private rightHand: THREE.Object3D | null = null;
   private leftHand: THREE.Object3D | null = null;
   private rightMiddle: THREE.Object3D | null = null;
+  private stanceOffsets: Record<Stance, number> = { ...STANCE_Y };
+  skipUpdates = false;
+  firstPersonHold = false;
+  adsHold = false;
+
+  get heldRifle(): THREE.Object3D | null {
+    return this.rifle;
+  }
+
+  get rootObject(): THREE.Object3D | null {
+    return this.root;
+  }
 
   constructor() {
     this.group.add(this.model);
   }
 
-  async load(swat: THREE.Group, clips: SwatClips, rifleSource: THREE.Object3D): Promise<void> {
+  async load(swat: THREE.Group, clips: SwatClips, rifleSource: THREE.Object3D, hostile = false): Promise<void> {
     swat.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         obj.castShadow = true;
         obj.receiveShadow = true;
         obj.frustumCulled = false;
+        if (hostile) tintHostile(obj);
       }
     });
     swat.updateMatrixWorld(true);
@@ -88,6 +108,7 @@ export class SoldierAvatar {
       }
     });
     this.prepareRifle(this.rifle);
+    attachRedDot(this.rifle);
 
     if (this.rightHand) {
       this.rightHand.updateWorldMatrix(true, false);
@@ -103,25 +124,15 @@ export class SoldierAvatar {
     } else {
       this.model.add(this.rifle);
     }
+
+    this.calibrateStanceOffsets();
   }
 
   probe(): Record<string, unknown> {
     const rifleBox = this.rifle ? new THREE.Box3().setFromObject(this.rifle) : null;
-    let skinnedMinY = Infinity;
-    this.root?.traverse((obj) => {
-      if (!(obj instanceof THREE.SkinnedMesh)) return;
-      obj.skeleton.update();
-      const position = obj.geometry.getAttribute("position");
-      const vertex = new THREE.Vector3();
-      for (let i = 0; i < position.count; i += 1) {
-        obj.getVertexPosition(i, vertex);
-        vertex.applyMatrix4(obj.matrixWorld);
-        skinnedMinY = Math.min(skinnedMinY, vertex.y);
-      }
-    });
     const muzzle = this.rifle?.getObjectByName("muzzle");
     const trigger = this.rifle?.getObjectByName("trigger");
-    const head = this.root?.getObjectByName("mixamorigHead");
+    const head = this.root?.getObjectByName("mixamorigHead") ?? this.root?.getObjectByName("mixamorig:Head");
     const muzzlePos = new THREE.Vector3();
     const triggerPos = new THREE.Vector3();
     const headPos = new THREE.Vector3();
@@ -134,21 +145,68 @@ export class SoldierAvatar {
       rifleParent: this.rifle?.parent?.name ?? null,
       rifleScale: this.rifle?.scale.toArray() ?? null,
       rifleBox: rifleBox ? { min: rifleBox.min.toArray(), max: rifleBox.max.toArray() } : null,
-      skinnedMinY,
       modelY: this.model.position.y,
+      stanceOffsets: this.stanceOffsets,
       muzzle: muzzle ? muzzlePos.toArray() : null,
       trigger: trigger ? triggerPos.toArray() : null,
       head: head ? headPos.toArray() : null,
       rightHand: this.rightHand ? handPos.toArray() : null,
       barrel: muzzle && trigger ? muzzlePos.clone().sub(triggerPos).normalize().toArray() : null,
+      meshes: this.meshNames(),
+      lowestY: this.lowestSkinnedY(),
+      bodyBox: this.bodyBox(),
     };
+  }
+
+  private bodyBox(): { min: number[]; max: number[] } | null {
+    const box = new THREE.Box3();
+    let found = false;
+    this.model.traverse((obj) => {
+      if (!(obj instanceof THREE.SkinnedMesh)) return;
+      obj.skeleton.update();
+      const precise = new THREE.Box3().setFromObject(obj, true);
+      box.union(precise);
+      found = true;
+    });
+    return found ? { min: box.min.toArray(), max: box.max.toArray() } : null;
+  }
+
+  meshNames(): Array<{ name: string; visible: boolean }> {
+    const names: Array<{ name: string; visible: boolean }> = [];
+    this.root?.traverse((obj) => {
+      if (obj instanceof THREE.Mesh || obj instanceof THREE.SkinnedMesh) {
+        names.push({ name: obj.name, visible: obj.visible });
+      }
+    });
+    return names;
   }
 
   setVisible(visible: boolean): void {
     this.group.visible = visible;
   }
 
+  setHeadHidden(hidden: boolean): void {
+    this.root?.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) && !(obj instanceof THREE.SkinnedMesh)) return;
+      const name = obj.name.toLowerCase();
+      if (/head|eye|visor|hat|helmet|hair/.test(name)) obj.visible = !hidden;
+    });
+  }
+
+  setFirstPersonBody(hidden: boolean): void {
+    this.root?.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) && !(obj instanceof THREE.SkinnedMesh)) return;
+      obj.visible = true;
+    });
+    this.setHeadHidden(hidden);
+  }
+
+  getMagazine(): THREE.Object3D | null {
+    return this.rifle?.getObjectByName("magazine") ?? this.rifle?.getObjectByName("Magazine") ?? null;
+  }
+
   update(pose: SoldierPose, dt: number): void {
+    if (this.skipUpdates) return;
     let next = this.actions.idle ?? null;
     if (pose.stance === "prone") next = this.actions.prone ?? next;
     else if (pose.stance === "crouch" || pose.sliding) next = this.actions.crouch ?? next;
@@ -162,9 +220,61 @@ export class SoldierAvatar {
     }
     this.mixer?.update(dt);
     this.alignRifle();
-
     this.model.rotation.z = THREE.MathUtils.damp(this.model.rotation.z, pose.lean * 0.08, 10, dt);
-    this.keepAboveGround();
+    this.model.position.y = this.stanceOffsets[pose.stance] ?? 0;
+  }
+
+  playDeath(): void {
+    this.model.rotation.x = -1.35;
+    this.model.position.y = 0.18;
+  }
+
+  resetPose(): void {
+    this.model.rotation.x = 0;
+    this.model.position.y = this.stanceOffsets.stand;
+  }
+
+  private calibrateStanceOffsets(): void {
+    (["stand", "crouch", "prone"] as Stance[]).forEach((stance) => {
+      const action =
+        stance === "prone" ? this.actions.prone : stance === "crouch" ? this.actions.crouch : this.actions.idle;
+      this.actions.idle?.stop();
+      this.actions.crouch?.stop();
+      this.actions.prone?.stop();
+      action?.reset().play();
+      this.mixer?.update(0);
+      this.model.position.y = 0;
+      this.model.updateMatrixWorld(true);
+      const lowest = this.lowestSkinnedY();
+      this.stanceOffsets[stance] = Number.isFinite(lowest) ? 0.01 - lowest : STANCE_Y[stance];
+    });
+    this.actions.crouch?.stop();
+    this.actions.prone?.stop();
+    this.actions.idle?.reset().play();
+    this.current = this.actions.idle ?? null;
+    this.mixer?.update(0);
+    this.model.position.y = this.stanceOffsets.stand;
+  }
+
+  private lowestSkinnedY(): number {
+    let lowest = Infinity;
+    const vertex = new THREE.Vector3();
+    this.model.traverse((obj) => {
+      if (!(obj instanceof THREE.SkinnedMesh)) return;
+      obj.skeleton.update();
+      obj.updateWorldMatrix(true, false);
+      const count = obj.geometry.attributes.position.count;
+      for (let i = 0; i < count; i += 1) {
+        obj.getVertexPosition(i, vertex);
+        obj.localToWorld(vertex);
+        if (vertex.y < lowest) lowest = vertex.y;
+      }
+    });
+    if (!Number.isFinite(lowest)) {
+      const box = new THREE.Box3().setFromObject(this.model, true);
+      lowest = box.min.y;
+    }
+    return lowest;
   }
 
   private prepareRifle(rifle: THREE.Object3D): void {
@@ -213,55 +323,46 @@ export class SoldierAvatar {
       const finger = middle.sub(handPos);
       if (finger.lengthSq() > 1e-8) palm.addScaledVector(finger.normalize(), 0.038);
     }
+    const basis = this.group.getWorldQuaternion(new THREE.Quaternion());
+    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(basis);
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(basis);
+    if (this.firstPersonHold) {
+      palm.y += this.adsHold ? 0.28 : 0.1;
+      palm.addScaledVector(forward, this.adsHold ? 0.08 : 0.06);
+      palm.addScaledVector(right, this.adsHold ? -0.02 : 0.0);
+    }
 
-    const barrel = leftPos.sub(handPos);
-    if (barrel.lengthSq() < 0.0025) {
-      barrel.set(0, 0, -1).applyQuaternion(this.group.getWorldQuaternion(new THREE.Quaternion()));
+    const barrel = this.firstPersonHold ? forward.clone() : leftPos.sub(handPos);
+    if (!this.firstPersonHold && barrel.lengthSq() < 0.0025) {
+      barrel.copy(forward);
     }
     barrel.normalize();
 
     const upHint = Math.abs(barrel.y) > 0.92 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
-    const right = new THREE.Vector3().crossVectors(upHint, barrel);
-    if (right.lengthSq() < 1e-8) right.set(1, 0, 0);
-    right.normalize();
-    const up = new THREE.Vector3().crossVectors(barrel, right).normalize();
-    const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, barrel));
+    const rightAxis = new THREE.Vector3().crossVectors(upHint, barrel);
+    if (rightAxis.lengthSq() < 1e-8) rightAxis.set(1, 0, 0);
+    rightAxis.normalize();
+    const up = new THREE.Vector3().crossVectors(barrel, rightAxis).normalize();
+    const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(rightAxis, up, barrel));
 
-    // Desired mount scale is 1 so the rifle stays in meters. The Mixamo hand
-    // already carries the centimeter armature scale, so the local mount scale
-    // becomes 1 / handScale after the world matrix is converted back to local.
     const desired = new THREE.Matrix4().compose(palm, quat, new THREE.Vector3(1, 1, 1));
     const local = new THREE.Matrix4().copy(this.rightHand.matrixWorld).invert().multiply(desired);
     local.decompose(this.mount.position, this.mount.quaternion, this.mount.scale);
   }
+}
 
-  private keepAboveGround(): void {
-    if (!this.root) return;
-    this.model.position.y = 0;
-    this.model.updateMatrixWorld(true);
-    let minY = Infinity;
-    this.root.traverse((obj) => {
-      if (!(obj instanceof THREE.Mesh)) return;
-      let node: THREE.Object3D | null = obj;
-      while (node) {
-        if (node === this.rifle) return;
-        node = node.parent;
-      }
-      if (obj instanceof THREE.SkinnedMesh) {
-        obj.skeleton.update();
-        const position = obj.geometry.getAttribute("position");
-        const vertex = new THREE.Vector3();
-        for (let i = 0; i < position.count; i += 1) {
-          obj.getVertexPosition(i, vertex);
-          vertex.applyMatrix4(obj.matrixWorld);
-          minY = Math.min(minY, vertex.y);
-        }
-        return;
-      }
-      const box = new THREE.Box3().setFromObject(obj);
-      minY = Math.min(minY, box.min.y);
-    });
-    if (!Number.isFinite(minY)) return;
-    this.model.position.y += 0.012 - minY;
-  }
+function tintHostile(mesh: THREE.Mesh): void {
+  const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  const tinted = materials.map((material) => {
+    const clone = material.clone();
+    if ("color" in clone && clone.color instanceof THREE.Color) {
+      clone.color.setRGB(2.6, 2.15, 1.05);
+    }
+    if ("emissive" in clone && clone.emissive instanceof THREE.Color) {
+      clone.emissive.set(0x6a5a28);
+      if ("emissiveIntensity" in clone) clone.emissiveIntensity = 0.22;
+    }
+    return clone;
+  });
+  mesh.material = Array.isArray(mesh.material) ? tinted : tinted[0];
 }
