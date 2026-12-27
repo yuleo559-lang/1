@@ -1,0 +1,220 @@
+===== military_style_building_with_animations.glb =====
+0: Sketchfab_model {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+  1: Military_Hut.fbx {"matrix": [0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, -0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+    2: Object_2
+      3: RootNode
+        4: Object_4
+          5: _rootJoint
+            18: DoorStart_01 {"translation": [60.84425, 123.11779, 730.35492], "rotation": [0.0, 1.0, 0.0, 0.00172]}
+              19: DoorEnd_02 {"translation": [109.74183, 0.0, -3.20754], "rotation": [-0.0, -0.6878, -0.0, 0.7259]}
+                20: HandleStem_03 {"translation": [-3.65193, -0.0, -0.24035], "rotation": [-0.0, 0.9999, 0.0, 0.01412]}
+                  21: HandleKnob_04 {"translation": [3.07877, 0.0, 0.0], "rotation": [0.0, 0.69861, -0.0, 0.7155]}
+                    22: HandleEnd_05 {"translation": [18.94956, 0.0, -0.00072], "rotation": [0.0, 0.7292, 0.0, 0.6843]}
+            23: BlastShuttersBase_06 {"translation": [-1.00826, 494.71808, 832.42212], "rotation": [-0.46634, 0.8846, 0.0, 0.0]}
+              24: BSLeftStart_07 {"translation": [333.02802, -5.82633, 0.0], "rotation": [-0.0, 0.0, 0.46356, 0.88607]}
+                25: BSLeftEnd_08 {"translation": [99.00629, 0.5918, 0.0], "rotation": [-0.00314, 1.0, 0.0, 0.0]}
+              26: BSRightStart_09 {"translation": [124.55058, -310.34744, 0.0], "rotation": [-0.48028, 0.87712, 0.0, 0.0]}
+                27: BSRightEnd_010 {"translation": [100.60639, 3.29966, -0.0], "rotation": [-0.48028, 0.87712, -0.0, 0.0]}
+            28: BlastDoorsBase_011 {"translation": [-0.38244, -28.82363, -707.3222], "rotation": [0.41413, 0.91022, 0.0, 0.0]}
+              29: BDLeftStart_012 {"translation": [308.48193, -5.59829, 0.0], "rotation": [-0.0, 0.0, -0.41565, 0.90953]}
+                30: BDLeftEnd_013 {"translation": [177.9525, -0.02337, 0.0], "rotation": [-0.00167, 1.0, 0.0, 0.0]}
+              31: BDRightStart_00 {"translation": [35.68266, 305.54895, 0.0], "rotation": [0.41726, 0.90879, 0.0, -0.0]}
+                32: BDRightEnd_014 {"translation": [174.98433, -0.04666, 0.0], "rotation": [0.41726, 0.90879, 0.0, 0.0]}
+            33: GarageDoorBase_015 {"translation": [0.0, 24.39895, -716.84802], "rotation": [-0.49979, -0.50021, 0.49979, 0.50021]}
+              34: GDSection1_016 {"translation": [63.97108, 0.0, 0.0], "rotation": [-0.0, 0.0, 0.00039, 1.0]}
+                35: GDSection2_017 {"translation": [64.32858, 0.0, 0.0], "rotation": [-0.0, -0.0, -0.00014, 1.0]}
+                  36: GDSection3_018 {"translation": [63.7793, -0.0, 0.0], "rotation": [1.0, 0.00026, 0.0, 0.0]}
+                    37: GDSection4_019 {"translation": [63.89124, 0.0, -0.0], "rotation": [-0.0, -0.0, -9e-05, 1.0]}
+                      38: GDSectionTop_020 {"translation": [63.70557, -0.0, -0.0], "rotation": [-0.49991, -0.50009, -0.49991, 0.50009]}
+            39: CameraBase1_021 {"translation": [146.73613, 327.18927, 901.96252], "rotation": [-0.49151, -0.50835, 0.49151, 0.50835]}
+              40: CameraStem1_022 {"translation": [8.96278, 0.0, 0.0], "rotation": [-0.47553, -0.53317, -0.46574, 0.5222]}
+                41: CameraEnd1_023 {"translation": [25.0418, -0.0, 0.0], "rotation": [0.02844, 0.70653, -0.02844, 0.70653]}
+            42: CameraBase2_024 {"translation": [-212.7878, 368.89236, -820.09869], "rotation": [0.49151, 0.50835, 0.49151, 0.50835]}
+              43: CameraStem2_025 {"translation": [8.96278, 0.0, 0.0], "rotation": [-0.44845, -0.50271, -0.49211, 0.55136]}
+                44: CameraEnd2_026 {"translation": [25.0418, 0.0, 0.0], "rotation": [0.02844, 0.70653, -0.02844, 0.70653]}
+          7: Object_7 [mesh 0: Door_Door_map_0] [skin 0]
+          9: Object_9 [mesh 1: Blast_Shutters_Blast_Shutters_map_0] [skin 0]
+          11: Object_11 [mesh 2: Blast_Doors_Blast_Doors_map_0] [skin 0]
+          13: Object_13 [mesh 3: GarageDoor_Garage_Doors_map_0] [skin 0]
+          15: Object_15 [mesh 4: Camera1_Cameras_map_0] [skin 0]
+          17: Object_17 [mesh 5: Camera2_Cameras_map_0] [skin 0]
+          6: Object_6 {"matrix": [1.0, 0.0, 0.0, 0.0, -0.0, 1.0, 0.0, 0.0, -0.0, -0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+          8: Object_8 {"matrix": [1.0, -0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -0.0, 0.0, 1.0]}
+          10: Object_10 {"matrix": [1.0, -0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+          12: Object_12 {"matrix": [1.0, 0.0, 0.0, 0.0, -0.0, 1.0, 0.0, 0.0, -0.0, -0.0, 1.0, 0.0, -0.0, -0.0, 0.0, 1.0]}
+          14: Object_14 {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+          16: Object_16 {"matrix": [-1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -0.0, 0.0, -1.0, 0.0, 35.66226, 40.15103, 81.99721, 1.0]}
+          45: Ceiling
+            46: Ceiling_Ceiling_map_0 [mesh 6: Ceiling_Ceiling_map_0]
+          47: Roof
+            48: Roof_Roof_map_0 [mesh 7: Roof_Roof_map_0]
+          49: Front_Outside_Wall
+            50: Front_Outside_Wall_Outside_Walls_map_0 [mesh 8: Front_Outside_Wall_Outside_Walls_map_0]
+          51: Back_Outside_Wall
+            52: Back_Outside_Wall_Outside_Walls_map_0 [mesh 9: Back_Outside_Wall_Outside_Walls_map_0]
+          53: Front_Inside_Wall
+            54: Front_Inside_Wall_Inside_Walls_map_0 [mesh 10: Front_Inside_Wall_Inside_Walls_map_0]
+          55: Back_Inside_Wall
+            56: Back_Inside_Wall_Inside_Walls_map_0 [mesh 11: Back_Inside_Wall_Inside_Walls_map_0]
+          57: Front_Entrace
+            58: Front_Entrace_Front_Entrance_map_0 [mesh 12: Front_Entrace_Front_Entrance_map_0]
+          59: DoorFrames
+            60: DoorFrames_Front_Entrance_map_0 [mesh 13: DoorFrames_Front_Entrance_map_0]
+            61: DoorFrames_Inside_Walls_map_0 [mesh 14: DoorFrames_Inside_Walls_map_0]
+            62: DoorFrames_Outside_Walls_map_0 [mesh 15: DoorFrames_Outside_Walls_map_0]
+            63: DoorFrames_Foundation_map_0 [mesh 16: DoorFrames_Foundation_map_0]
+          64: MetalFrame
+            65: MetalFrame_Metal_Frame_map_0 [mesh 17: MetalFrame_Metal_Frame_map_0]
+          66: Fuse_Box
+            67: Fuse_Box_Fuse_Box_map_0 [mesh 18: Fuse_Box_Fuse_Box_map_0]
+          68: Tracks {"translation": [0.84886, 269.78528, 51.52451]}
+            69: Tracks_Keypads_SecurityLight_Tracks_Brackets_mao_0 [mesh 19: Tracks_Keypads_SecurityLight_Tracks_Brackets_mao_0]
+          70: Signs
+            71: Signs_Signs_map_0 [mesh 20: Signs_Signs_map_0]
+          72: Barricades
+            73: Barricades_Barricades_map_0 [mesh 21: Barricades_Barricades_map_0]
+          74: Brackets {"translation": [-0.19926, 285.91351, -634.04199]}
+            75: Brackets_Keypads_SecurityLight_Tracks_Brackets_mao_0 [mesh 22: Brackets_Keypads_SecurityLight_Tracks_Brackets_mao_0]
+          76: Fluorescent_Lights
+            77: Fluorescent_Lights_Florescent_Lights_map_0 [mesh 23: Fluorescent_Lights_Florescent_Lights_map_0]
+          78: Foundation
+            79: Foundation_Foundation_map_0 [mesh 24: Foundation_Foundation_map_0]
+          80: Window_Frames
+            81: Window_Frames_Window_Frames_map_0 [mesh 25: Window_Frames_Window_Frames_map_0]
+          82: Windows {"translation": [0.0, 4.38681, 0.0]}
+            83: Windows_Windows_map_0 [mesh 26: Windows_Windows_map_0]
+            84: Windows_Window_Glass_map_0 [mesh 27: Windows_Window_Glass_map_0]
+          85: Keypads_SecurityLights
+            86: Keypads_SecurityLights_Keypads_SecurityLight_Tracks_Brackets_mao_0 [mesh 28: Keypads_SecurityLights_Keypads_SecurityLight_Tracks_Brackets_mao_0]
+          87: Door
+          88: Blast_Shutters
+          89: Blast_Doors
+          90: GarageDoor
+          91: Camera1
+          92: Camera2 {"translation": [35.66226, 40.15103, 81.99722], "rotation": [0.0, 1.0, 0.0, -0.0]}
+
+===== hesco_barrier_pbr.glb =====
+0: Sketchfab_model {"matrix": [1.62153, 0.0, 0.0, 0.0, 0.0, 0.0, -1.62153, 0.0, 0.0, 1.62153, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+  1: 281737ad719d48a389c17c84ef9e9762.fbx {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+    2: RootNode
+      3: HescoBarrier_LOW {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, -1.04075, 19.42588, -3.10348, 1.0]}
+        4: Object_4 {"matrix": [1.0, 0.0, -0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 15.36863, 24.14126, -20.30546, 1.0]}
+          5: HescoBarrier_LOW_Material #25_0 [mesh 0: HescoBarrier_LOW_Material #25_0]
+
+===== sandbags_pro.glb =====
+0: Sketchfab_model {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+  1: 4301f574ab2d465f9f952927cfc12c77.fbx {"matrix": [0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, -0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+    2: RootNode
+      3: sandbags 1 {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -148.24629, 0.8616, -26.89383, 1.0]}
+        4: sandbags 1_sandbags 1_0 [mesh 0: sandbags 1_sandbags 1_0]
+      5: sandbags 2 {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 148.31027, -0.8616, -11.52448, 1.0]}
+        6: sandbags 2_sandbags 2_0 [mesh 1: sandbags 2_sandbags 2_0]
+
+===== pine_tree.glb =====
+0: Sketchfab_model {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+  1: TREE.obj.cleaner.materialmerger.gles
+    2: Object_2 [mesh 0: Object_0]
+    3: Object_3 [mesh 1: Object_1]
+    4: Object_4 [mesh 2: Object_2]
+    5: Object_5 [mesh 3: Object_3]
+    6: Object_6 [mesh 4: Object_4]
+
+===== soldier.glb =====
+0: Sketchfab_model {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+  1: 2588435bc82f4caf9829bd9b1a253e83.fbx {"matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+    2: Object_2
+      3: RootNode
+        4: Object_4
+          5: _rootJoint
+            22: mixamorig:Hips_01 {"translation": [0.00016, 101.12115, 0.24621]}
+              23: mixamorig:Spine_02 {"translation": [-0.00011, 9.85676, -1.22318], "rotation": [-0.06093, -0.0, 1e-05, 0.99814]}
+                24: mixamorig:Spine1_03 {"translation": [-0.0, 11.65375, 0.0], "rotation": [0.0002, -0.0, -1e-05, 1.0]}
+                  25: mixamorig:Spine2_04 {"translation": [-0.0, 13.36911, 0.0], "rotation": [-0.0, -0.0, -0.0, 1.0]}
+                    26: mixamorig:Neck_05 {"translation": [1e-05, 14.72542, 2.59482], "rotation": [0.06074, 0.0, 0.0, 0.99815]}
+                      27: mixamorig:Head_06 {"translation": [3e-05, 10.25192, 3.13181], "rotation": [0.0, 0.0, -0.0, 1.0]}
+                        28: mixamorig:HeadTop_End_07 {"translation": [0.00016, 18.35116, 6.61406], "rotation": [0.0, 0.0, -0.0, 1.0]}
+                        29: mixamorig:RightEye_08 {"translation": [-2.9353, 7.62211, 9.08942], "rotation": [0.0, 0.0, -0.0, 1.0]}
+                        30: mixamorig:LeftEye_09 {"translation": [2.93878, 7.62219, 9.08966], "rotation": [0.0, 0.0, -0.0, 1.0]}
+                    31: mixamorig:LeftShoulder_010 {"translation": [6.08523, 8.89723, 1.79517], "rotation": [0.5295, 0.6127, -0.46961, 0.3517]}
+                      32: mixamorig:LeftArm_011 {"translation": [0.0, 12.87779, 0.0], "rotation": [-0.011, -0.00083, 0.07494, 0.99713]}
+                        33: mixamorig:LeftForeArm_012 {"translation": [-0.0, 27.30967, 0.0], "rotation": [-0.01514, -0.00078, 0.05172, 0.99855]}
+                          34: mixamorig:LeftHand_013 {"translation": [-0.0, 27.52169, -0.0], "rotation": [0.05286, -0.17539, -0.0312, 0.98258]}
+                            35: mixamorig:LeftHandMiddle1_014 {"translation": [-1.0865, 12.68536, -0.09517], "rotation": [-0.03916, -0.00071, 0.0182, 0.99907]}
+                              36: mixamorig:LeftHandMiddle2_015 {"translation": [-0.02256, 3.60176, 0.0], "rotation": [0.06789, -0.0, -0.0, 0.99769]}
+                                37: mixamorig:LeftHandMiddle3_016 {"translation": [0.0113, 3.44777, -0.0], "rotation": [-0.00251, 0.0, -0.0, 1.0]}
+                                  38: mixamorig:LeftHandMiddle4_017 {"translation": [0.01127, 3.66745, -0.0], "rotation": [0.0, 0.0, 0.0, 1.0]}
+                            39: mixamorig:LeftHandThumb1_018 {"translation": [-3.30804, 3.52127, 2.12378], "rotation": [0.14861, 0.04261, 0.2723, 0.94971]}
+                              40: mixamorig:LeftHandThumb2_019 {"translation": [-0.36208, 4.7136, 0.0], "rotation": [0.03447, -0.0, -0.0, 0.99941]}
+                                41: mixamorig:LeftHandThumb3_020 {"translation": [0.27628, 4.35627, 0.0], "rotation": [-0.03326, -0.0, -0.0, 0.99945]}
+                                  42: mixamorig:LeftHandThumb4_021 {"translation": [0.0858, 3.44508, 0.0], "rotation": [0.0, -0.0, 0.0, 1.0]}
+                            43: mixamorig:LeftHandIndex1_022 {"translation": [-3.84566, 11.94195, 0.13816], "rotation": [0.01719, -7e-05, -0.00418, 0.99984]}
+                              44: mixamorig:LeftHandIndex2_023 {"translation": [-0.01339, 3.87854, 0.0], "rotation": [0.02604, 0.0, 0.0, 0.99966]}
+                                45: mixamorig:LeftHandIndex3_024 {"translation": [0.00212, 3.40312, -0.0], "rotation": [0.02312, 0.0, 0.0, 0.99973]}
+                                  46: mixamorig:LeftHandIndex4_025 {"translation": [0.01128, 3.06693, -0.0], "rotation": [0.0, 0.0, -0.0, 1.0]}
+                            47: mixamorig:LeftHandRing1_026 {"translation": [1.16791, 12.24945, -0.09981], "rotation": [-0.03287, 0.00014, -0.00411, 0.99945]}
+                              48: mixamorig:LeftHandRing2_027 {"translation": [-0.01922, 3.58903, 0.0], "rotation": [0.01652, -0.0, 0.0, 0.99986]}
+                                49: mixamorig:LeftHandRing3_028 {"translation": [-0.01002, 3.29613, 0.0], "rotation": [0.07749, 0.0, 0.0, 0.99699]}
+                                  50: mixamorig:LeftHandRing4_029 {"translation": [0.02923, 3.647, 0.0], "rotation": [0.0, 0.0, -0.0, 1.0]}
+                            51: mixamorig:LeftHandPinky1_030 {"translation": [3.76425, 11.23401, 0.14465], "rotation": [-0.02502, -0.00056, 0.02235, 0.99944]}
+                              52: mixamorig:LeftHandPinky2_031 {"translation": [-0.00565, 4.12274, 0.0], "rotation": [0.01326, 0.0, -0.0, 0.99991]}
+                                53: mixamorig:LeftHandPinky3_032 {"translation": [0.00099, 2.58607, 0.0], "rotation": [0.00777, 0.0, -0.0, 0.99997]}
+                                  54: mixamorig:LeftHandPinky4_033 {"translation": [0.00466, 2.91393, -0.0], "rotation": [0.0, 0.0, -0.0, 1.0]}
+                    55: mixamorig:RightShoulder_034 {"translation": [-6.0852, 8.89722, 1.79522], "rotation": [-0.52951, 0.61268, -0.46962, -0.3517]}
+                      56: mixamorig:RightArm_035 {"translation": [0.0, 12.87885, -0.0], "rotation": [-0.01096, 0.00082, -0.07495, 0.99713]}
+                        57: mixamorig:RightForeArm_036 {"translation": [0.0, 27.31258, 0.0], "rotation": [-0.01515, 0.00078, -0.05171, 0.99855]}
+                          58: mixamorig:RightHand_037 {"translation": [0.0, 27.52167, 0.0], "rotation": [0.05286, 0.17538, 0.0312, 0.98259]}
+                            59: mixamorig:RightHandMiddle1_038 {"translation": [1.08651, 12.68532, -0.09514], "rotation": [-0.03916, 0.00071, -0.0182, 0.99907]}
+                              60: mixamorig:RightHandMiddle2_039 {"translation": [0.02262, 3.60179, 0.0], "rotation": [0.06789, -0.0, 0.0, 0.99769]}
+                                61: mixamorig:RightHandMiddle3_040 {"translation": [-0.01129, 3.44778, -0.0], "rotation": [-0.0025, -0.0, -0.0, 1.0]}
+                                  62: mixamorig:RightHandMiddle4_041 {"translation": [-0.01132, 3.66735, -0.0], "rotation": [-0.0, -0.0, 0.0, 1.0]}
+                            63: mixamorig:RightHandThumb1_042 {"translation": [3.30806, 3.52124, 2.12382], "rotation": [0.1486, -0.04261, -0.2723, 0.94971]}
+                              64: mixamorig:RightHandThumb2_043 {"translation": [0.36207, 4.71365, 0.0], "rotation": [0.03447, 0.0, 0.0, 0.99941]}
+                                65: mixamorig:RightHandThumb3_044 {"translation": [-0.27628, 4.35622, -0.0], "rotation": [-0.03326, -0.0, -0.0, 0.99945]}
+                                  66: mixamorig:RightHandThumb4_045 {"translation": [-0.0858, 3.44505, 0.0], "rotation": [0.0, 0.0, -0.0, 1.0]}
+                            67: mixamorig:RightHandIndex1_046 {"translation": [3.84565, 11.94185, 0.13818], "rotation": [0.01718, 7e-05, 0.00418, 0.99984]}
+                              68: mixamorig:RightHandIndex2_047 {"translation": [0.01338, 3.87855, 0.0], "rotation": [0.02606, 0.0, 0.0, 0.99966]}
+                                69: mixamorig:RightHandIndex3_048 {"translation": [-0.00211, 3.40323, 0.0], "rotation": [0.02313, -0.0, 0.0, 0.99973]}
+                                  70: mixamorig:RightHandIndex4_049 {"translation": [-0.01127, 3.06698, -0.0], "rotation": [0.0, -0.0, -0.0, 1.0]}
+                            71: mixamorig:RightHandRing1_050 {"translation": [-1.16792, 12.24944, -0.09982], "rotation": [-0.03289, -0.00014, 0.00411, 0.99945]}
+                              72: mixamorig:RightHandRing2_00 {"translation": [0.01917, 3.58904, -0.0], "rotation": [0.01654, 0.0, 0.0, 0.99986]}
+                                73: mixamorig:RightHandRing3_051 {"translation": [0.01003, 3.29607, -0.0], "rotation": [0.07749, 0.0, 0.0, 0.99699]}
+                                  74: mixamorig:RightHandRing4_052 {"translation": [-0.0292, 3.64693, 0.0], "rotation": [0.0, -0.0, 0.0, 1.0]}
+                            75: mixamorig:RightHandPinky1_053 {"translation": [-3.76424, 11.23401, 0.14468], "rotation": [-0.02501, 0.00056, -0.02235, 0.99944]}
+                              76: mixamorig:RightHandPinky2_054 {"translation": [0.00565, 4.12278, 0.0], "rotation": [0.01326, -0.0, 0.0, 0.99991]}
+                                77: mixamorig:RightHandPinky3_055 {"translation": [-0.00099, 2.58604, 0.0], "rotation": [0.00776, -0.0, 0.0, 0.99997]}
+                                  78: mixamorig:RightHandPinky4_056 {"translation": [-0.00466, 2.91389, 0.0], "rotation": [0.0, -0.0, 0.0, 1.0]}
+              79: mixamorig:RightUpLeg_057 {"translation": [-9.09393, -6.61169, -0.05519], "rotation": [0.0, -0.02183, 0.99976, 0.0]}
+                80: mixamorig:RightLeg_058 {"translation": [0.0, 40.327, -0.0], "rotation": [-0.01814, -0.00011, 0.00594, 0.99982]}
+                  81: mixamorig:RightFoot_059 {"translation": [-0.0, 41.81716, 0.0], "rotation": [0.46178, 0.01619, -0.00843, 0.88681]}
+                    82: mixamorig:RightToeBase_060 {"translation": [-0.0, 16.35424, -0.0], "rotation": [0.33874, -0.02724, 0.00981, 0.94044]}
+                      83: mixamorig:RightToe_End_061 {"translation": [0.0, 9.95882, 0.0], "rotation": [-0.0, -0.0, -0.0, 1.0]}
+              84: mixamorig:LeftUpLeg_062 {"translation": [9.09426, -6.61155, -0.05522], "rotation": [-0.0, -0.02183, 0.99976, -7e-05]}
+                85: mixamorig:LeftLeg_063 {"translation": [0.0, 40.32631, 0.0], "rotation": [-0.01814, 0.00011, -0.00596, 0.99982]}
+                  86: mixamorig:LeftFoot_064 {"translation": [0.0, 41.81716, 0.0], "rotation": [0.46178, -0.0162, 0.00844, 0.88681]}
+                    87: mixamorig:LeftToeBase_065 {"translation": [0.0, 16.35423, 0.0], "rotation": [0.33874, 0.02724, -0.00981, 0.94044]}
+                      88: mixamorig:LeftToe_End_066 {"translation": [0.0, 9.95883, 0.0], "rotation": [0.0, -0.0, 0.0, 1.0]}
+          7: Object_7 [mesh 0: default_Bodymat_0] [skin 0]
+          9: Object_9 [mesh 1: Eyes_Bodymat_0] [skin 0]
+          11: Object_11 [mesh 2: Body_Bodymat_0] [skin 0]
+          13: Object_13 [mesh 3: Gloves_Glovemat_0] [skin 0]
+          15: Object_15 [mesh 4: Eyewear_Eyewearmat_0] [skin 0]
+          17: Object_17 [mesh 5: Hats_Hatmat_0] [skin 0]
+          19: Object_19 [mesh 6: Shoes_Shoesmat_0] [skin 0]
+          20: Object_20 [mesh 7: Bottoms_Bottommat_0] [skin 0]
+          21: Object_21 [mesh 8: Tops_Topmat_0] [skin 0]
+          6: Object_6 {"matrix": [1.0, -0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+          8: Object_8 {"matrix": [1.0, -0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+          10: Object_10 {"matrix": [1.0, 0.0, 0.0, 0.0, -0.0, 1.0, 0.0, 0.0, -0.0, -0.0, 1.0, 0.0, -0.0, 0.0, -0.0, 1.0]}
+          12: Object_12 {"matrix": [1.0, 0.0, 0.0, 0.0, -0.0, 1.0, 0.0, 0.0, -0.0, -0.0, 1.0, 0.0, -0.0, 0.0, -0.0, 1.0]}
+          14: Object_14 {"matrix": [1.0, -0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+          16: Object_16 {"matrix": [1.0, -0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]}
+          18: Object_18 {"matrix": [1.0, -0.0, 0.0, 0.0, 0.0, 1.0, -0.0, 0.0, -0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -0.0, 1.0]}
+          89: default
+          90: Eyes
+          91: Body
+          92: Gloves
+          93: Eyewear
+          94: Hats
+          95: Shoes
+          96: Bottoms
+          97: Tops

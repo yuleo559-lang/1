@@ -32,7 +32,7 @@ export class WeaponRuntime {
   fireMode: FireMode = "auto";
   magazine = 30;
   chambered = 1;
-  reserve = 90;
+  reserve = 120;
   durability = 100;
   lastHit = "";
   shotsFired = 0;

@@ -93,7 +93,7 @@ export const DEFAULT_SETTINGS: ControlSettings = {
   gyroInvertX: false,
   gyroInvertY: false,
   quality: "medium",
-  showFps: true,
+  showFps: false,
   hudLayout: DEFAULT_HUD_LAYOUT.map((b) => ({ ...b })),
 };
 

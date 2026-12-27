@@ -1,0 +1,283 @@
+{
+  "coordinate_system": "glTF default scene, right-handed, Y-up. X=width, Y=height, Z=depth. glTF defines units as meters; values are the unmodified imported coordinates. Skinned meshes use the default rest pose.",
+  "total_optimized_bytes": 13761764,
+  "assets": [
+    {
+      "filename": "military_style_building_with_animations.glb",
+      "title": "Military Style Building (with animations)",
+      "author": "TampaJoey",
+      "author_url": "https://sketchfab.com/TampaJoey",
+      "url": "https://sketchfab.com/3d-models/military-style-building-with-animations-1671685e1dd94b6e9216ead632f08f6e",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "\"Military Style Building (with animations)\" by TampaJoey, https://sketchfab.com/3d-models/military-style-building-with-animations-1671685e1dd94b6e9216ead632f08f6e, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: textures resized and recompressed.",
+      "modifications": "Textures resized and recompressed; identical image data deduplicated. Geometry, hierarchy, materials, skins, and animations preserved.",
+      "original_bytes": 40614156,
+      "optimized_bytes": 4995488,
+      "sha256": "a25711d09eed828d75dceb7bc0cdd7523b52161f79657a6520ab1ea89623e05c",
+      "triangle_count": 16784,
+      "bounding_box": {
+        "min": [
+          -5.87683,
+          -0.09369,
+          -8.32218
+        ],
+        "max": [
+          5.87628,
+          5.89847,
+          11.28625
+        ],
+        "size_xyz": [
+          11.75311,
+          5.99216,
+          19.60843
+        ],
+        "center": [
+          -0.00028,
+          2.90239,
+          1.48204
+        ]
+      },
+      "grounding_offset_y": 0.09369,
+      "animation_clips": [
+        "Camera1",
+        "Camera2",
+        "Front_Door",
+        "Blast_Shutters",
+        "Blast_Doors",
+        "Garage_Door"
+      ],
+      "placement": {
+        "suggested_uniform_scale": 1.0,
+        "note": "Native scale is plausible; no rescaling required.",
+        "scaled_size_xyz": [
+          11.75311,
+          5.99216,
+          19.60843
+        ],
+        "wrapper_translation_to_center_xz_and_ground_y": [
+          0.00028,
+          0.09369,
+          -1.48204
+        ],
+        "instructions": "Place the imported model under a wrapper. Scale the model uniformly, then translate the wrapper so the lowest point is at Y=0 and the bounding-box center is at X=Z=0."
+      }
+    },
+    {
+      "filename": "hesco_barrier_pbr.glb",
+      "title": "Hesco Barrier PBR",
+      "author": "polbrainstorm",
+      "author_url": "https://sketchfab.com/polbrainstorm",
+      "url": "https://sketchfab.com/3d-models/hesco-barrier-pbr-ab21217481094e9a84f989e71fd56a59",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "\"Hesco Barrier PBR\" by polbrainstorm, https://sketchfab.com/3d-models/hesco-barrier-pbr-ab21217481094e9a84f989e71fd56a59, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: textures resized and recompressed.",
+      "modifications": "Textures resized and recompressed; identical image data deduplicated. Geometry, hierarchy, materials, skins, and animations preserved.",
+      "original_bytes": 62135196,
+      "optimized_bytes": 907932,
+      "sha256": "0c1b71e6898beccb3aa8a167959fd92a5d23124b36b9947411cb69d2fb7ac4d7",
+      "triangle_count": 6956,
+      "bounding_box": {
+        "min": [
+          -38.0472,
+          -0.97239,
+          -41.25086
+        ],
+        "max": [
+          34.59415,
+          64.74594,
+          31.04078
+        ],
+        "size_xyz": [
+          72.64135,
+          65.71833,
+          72.29164
+        ],
+        "center": [
+          -1.72653,
+          31.88678,
+          -5.10504
+        ]
+      },
+      "grounding_offset_y": 0.97239,
+      "animation_clips": [],
+      "placement": {
+        "suggested_uniform_scale": 0.02,
+        "note": "Suggested only: scale 0.02 gives a height of about 1.31 m.",
+        "scaled_size_xyz": [
+          1.45283,
+          1.31437,
+          1.44583
+        ],
+        "wrapper_translation_to_center_xz_and_ground_y": [
+          0.03453,
+          0.01945,
+          0.1021
+        ],
+        "instructions": "Place the imported model under a wrapper. Scale the model uniformly, then translate the wrapper so the lowest point is at Y=0 and the bounding-box center is at X=Z=0."
+      }
+    },
+    {
+      "filename": "sandbags_pro.glb",
+      "title": "Sandbags Pro",
+      "author": "00amza",
+      "author_url": "https://sketchfab.com/00amza",
+      "url": "https://sketchfab.com/3d-models/sandbags-pro-3e814da0420b4ccf941e405edb104778",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "\"Sandbags Pro\" by 00amza, https://sketchfab.com/3d-models/sandbags-pro-3e814da0420b4ccf941e405edb104778, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: textures resized and recompressed.",
+      "modifications": "Textures resized and recompressed; identical image data deduplicated. Geometry, hierarchy, materials, skins, and animations preserved.",
+      "original_bytes": 18309700,
+      "optimized_bytes": 822360,
+      "sha256": "3b85f26278f7fbdb15c2045300fcf69813a485f626c27fb6c578ea30924dbbed",
+      "triangle_count": 6204,
+      "bounding_box": {
+        "min": [
+          -3.70444,
+          -0.00862,
+          -1.3758
+        ],
+        "max": [
+          2.72631,
+          0.98369,
+          1.14531
+        ],
+        "size_xyz": [
+          6.43075,
+          0.9923,
+          2.5211
+        ],
+        "center": [
+          -0.48907,
+          0.48754,
+          -0.11524
+        ]
+      },
+      "grounding_offset_y": 0.00862,
+      "animation_clips": [],
+      "placement": {
+        "suggested_uniform_scale": 1.0,
+        "note": "Native scale is plausible; no rescaling required.",
+        "scaled_size_xyz": [
+          6.43075,
+          0.9923,
+          2.5211
+        ],
+        "wrapper_translation_to_center_xz_and_ground_y": [
+          0.48907,
+          0.00862,
+          0.11524
+        ],
+        "instructions": "Place the imported model under a wrapper. Scale the model uniformly, then translate the wrapper so the lowest point is at Y=0 and the bounding-box center is at X=Z=0."
+      }
+    },
+    {
+      "filename": "pine_tree.glb",
+      "title": "Pine Tree",
+      "author": "emarshall",
+      "author_url": "https://sketchfab.com/emarshall",
+      "url": "https://sketchfab.com/3d-models/pine-tree-9dfbe65769c840a0ab366c67d8e6762d",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "\"Pine Tree\" by emarshall, https://sketchfab.com/3d-models/pine-tree-9dfbe65769c840a0ab366c67d8e6762d, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: textures resized and recompressed.",
+      "modifications": "Textures resized and recompressed; identical image data deduplicated. Geometry, hierarchy, materials, skins, and animations preserved.",
+      "original_bytes": 3203964,
+      "optimized_bytes": 3181752,
+      "sha256": "c2f4109fa11270c381be1c87b8ad653505e79af2a79f956359f70ad18d0946f2",
+      "triangle_count": 46443,
+      "bounding_box": {
+        "min": [
+          -120.70029,
+          -2.49304,
+          -405.80316
+        ],
+        "max": [
+          214.74829,
+          374.27695,
+          -94.6511
+        ],
+        "size_xyz": [
+          335.44858,
+          376.76998,
+          311.15206
+        ],
+        "center": [
+          47.024,
+          185.89196,
+          -250.22713
+        ]
+      },
+      "grounding_offset_y": 2.49304,
+      "animation_clips": [],
+      "placement": {
+        "suggested_uniform_scale": 0.02,
+        "note": "Suggested only: scale 0.02 gives a height of about 7.54 m.",
+        "scaled_size_xyz": [
+          6.70897,
+          7.5354,
+          6.22304
+        ],
+        "wrapper_translation_to_center_xz_and_ground_y": [
+          -0.94048,
+          0.04986,
+          5.00454
+        ],
+        "instructions": "Place the imported model under a wrapper. Scale the model uniformly, then translate the wrapper so the lowest point is at Y=0 and the bounding-box center is at X=Z=0."
+      }
+    },
+    {
+      "filename": "soldier.glb",
+      "title": "Soldier",
+      "author": "doctortex",
+      "author_url": "https://sketchfab.com/doctortex",
+      "url": "https://sketchfab.com/3d-models/soldier-2efdbacef9ca4d45846e16bebba05e03",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "\"Soldier\" by doctortex, https://sketchfab.com/3d-models/soldier-2efdbacef9ca4d45846e16bebba05e03, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified: textures resized and recompressed.",
+      "modifications": "Textures resized and recompressed; identical image data deduplicated. Geometry, hierarchy, materials, skins, and animations preserved.",
+      "original_bytes": 23543036,
+      "optimized_bytes": 3854232,
+      "sha256": "c83901af17157dfd024ac6e98b3ff0b49aca2a45849847696b30cedfbe08c612",
+      "triangle_count": 28866,
+      "bounding_box": {
+        "min": [
+          -97.04383,
+          -1e-05,
+          -18.96982
+        ],
+        "max": [
+          97.04007,
+          183.80578,
+          19.75015
+        ],
+        "size_xyz": [
+          194.0839,
+          183.80579,
+          38.71998
+        ],
+        "center": [
+          -0.00188,
+          91.90288,
+          0.39016
+        ]
+      },
+      "grounding_offset_y": 1e-05,
+      "animation_clips": [],
+      "placement": {
+        "suggested_uniform_scale": 0.01,
+        "note": "Suggested: source appears to be in centimeters; scale 0.01 gives a height of about 1.84 m.",
+        "scaled_size_xyz": [
+          1.94084,
+          1.83806,
+          0.3872
+        ],
+        "wrapper_translation_to_center_xz_and_ground_y": [
+          2e-05,
+          0.0,
+          -0.0039
+        ],
+        "instructions": "Place the imported model under a wrapper. Scale the model uniformly, then translate the wrapper so the lowest point is at Y=0 and the bounding-box center is at X=Z=0."
+      }
+    }
+  ]
+}

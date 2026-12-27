@@ -111,7 +111,7 @@ function ensureArt(): Promise<void> {
     button.textContent = "加载写实资源…";
     artReady = game.loadArt().then(() => {
       button.disabled = false;
-      button.textContent = "进入训练场 DEPLOY";
+      button.textContent = "进入前哨 DEPLOY";
     }).catch((error: unknown) => {
       button.disabled = false;
       button.textContent = "资源加载失败，仍可进入";
@@ -129,23 +129,13 @@ async function deploy(): Promise<void> {
   input.beginPlay(touch);
   game.start();
   game.applySettings(settings);
-  game.showHint("训练场已部署 · 左键开火 · B 切换单发/连发 · R 换弹 · V 切换 1P/3P");
   applyCaptureMode();
 }
 
 function applyCaptureMode(): void {
   const mode = new URLSearchParams(window.location.search).get("capture");
   if (!mode) return;
-  if (mode === "3p" || mode === "ads" || mode === "inspect") {
-    game.setFirstPerson(false);
-  }
-  if (mode === "1p") game.setFirstPerson(true);
-  if (mode === "ads") game.beginAds();
-  if (mode === "inspect") game.beginInspect();
-  if (mode === "prone") game.setCapturePose("prone");
-  if (mode === "sprint") game.setCapturePose("sprint");
-  if (mode === "stand") game.setCapturePose("stand");
-  if (mode === "targets") game.setCapturePose("targets");
+  game.setCapturePose(mode);
 }
 
 bindSlider("sens-general", "generalSensitivity");
@@ -213,7 +203,7 @@ function syncGyroHud(): void {
   if (button) button.textContent = settings.gyroMode === "off" ? "陀螺仪 关" : "陀螺仪 开";
   if (live) {
     live.textContent = input.gyroLive;
-    live.classList.toggle("hidden", !playing);
+    live.classList.add("hidden");
   }
 }
 

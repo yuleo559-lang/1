@@ -144,109 +144,191 @@ h2 {
   z-index: 5;
 }
 
+.compass-wrap {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.compass-strip {
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  color: rgba(232, 234, 223, 0.88);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.fire-pips {
+  color: #e24b3b;
+  font-size: 14px;
+  height: 16px;
+}
+
 .crosshair {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 18px;
-  height: 18px;
-  margin: -9px 0 0 -9px;
-  border: 1px solid rgba(232, 234, 223, 0.75);
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 1px solid rgba(232, 234, 223, 0.55);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
 }
 
 .crosshair::before,
 .crosshair::after {
   content: "";
   position: absolute;
-  background: rgba(232, 234, 223, 0.85);
+  background: rgba(232, 234, 223, 0.8);
 }
 
 .crosshair::before {
-  left: 8px;
-  top: -6px;
+  left: 6px;
+  top: -5px;
   width: 1px;
-  height: 28px;
+  height: 22px;
 }
 
 .crosshair::after {
-  top: 8px;
-  left: -6px;
+  top: 6px;
+  left: -5px;
   height: 1px;
-  width: 28px;
+  width: 22px;
 }
 
-.stance-readout,
-.weapon-readout,
 .fps-hud,
-.hint-toast,
-.stamina-wrap {
+.hint-toast {
   position: absolute;
-  background: var(--hud);
-  border: 1px solid rgba(215, 177, 90, 0.22);
+  background: rgba(8, 12, 9, 0.45);
+  border: 1px solid rgba(215, 177, 90, 0.18);
   padding: 6px 10px;
   font-size: 12px;
   letter-spacing: 0.08em;
 }
 
-.stance-readout {
-  left: 16px;
-  bottom: 18px;
-}
-
-.weapon-readout {
-  right: 16px;
-  bottom: 18px;
-  max-width: min(72vw, 640px);
-  text-align: right;
-}
-
 .hit-marker {
+  position: absolute;
   left: 50%;
   top: 50%;
   width: 18px;
   height: 18px;
   margin: -9px 0 0 -9px;
-  border: 2px solid #f2efe4;
-  transform: rotate(45deg);
+  color: #f2efe4;
+  font-weight: 800;
+  font-size: 16px;
+  text-align: center;
+  line-height: 18px;
   background: transparent;
+  border: 0;
+  transform: none;
 }
 
 .hit-marker.pen {
-  border-color: #8dff9a;
+  color: #f2efe4;
 }
 
 .hit-marker.block {
-  border-color: #ff8d7a;
+  color: #ff8d7a;
+}
+
+.kill-marker {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translateX(-50%);
+  color: #f0d48a;
+  letter-spacing: 0.18em;
+  font-size: 12px;
+}
+
+.vitals {
+  position: absolute;
+  left: 18px;
+  bottom: 22px;
+  width: 168px;
+}
+
+.vital-row {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 5px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(232, 234, 223, 0.8);
+}
+
+.vital-bar,
+.stamina-bar {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.stamina-bar.slim {
+  height: 4px;
+  margin-top: 4px;
+}
+
+.vital-fill,
+.stamina-fill {
+  height: 100%;
+  width: 100%;
+}
+
+.vital-fill.hp {
+  background: #d7d2c4;
+}
+
+.vital-fill.armor {
+  background: #7f93a8;
+}
+
+.stamina-fill {
+  background: #8ea36a;
+}
+
+.weapon-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  min-width: 168px;
+  text-align: center;
+  color: rgba(236, 236, 228, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.stance-readout {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  opacity: 0.7;
+}
+
+.weapon-name {
+  font-size: 13px;
+  letter-spacing: 0.18em;
+}
+
+.weapon-ammo {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.weapon-mode {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  opacity: 0.75;
 }
 
 .fps-hud {
   left: 16px;
   top: 16px;
   color: var(--olive);
-}
-
-.stamina-wrap {
-  left: 16px;
-  bottom: 52px;
-  width: 180px;
-}
-
-.stamina-label {
-  color: var(--muted);
-  margin-bottom: 4px;
-}
-
-.stamina-bar {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.stamina-fill {
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg, #6f8a45, #d7b15a);
 }
 
 .hint-toast {

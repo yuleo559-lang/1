@@ -19,33 +19,42 @@
 
       <div id="boot-screen" class="overlay">
         <div class="boot-card">
-          <div class="eyebrow">PHASE 1 · TRAINING COMPOUND</div>
+          <div class="eyebrow">COMBAT SLICE · MILITARY OUTPOST</div>
           <h1>EXTRACTION ZERO</h1>
           <h2>零号撤离</h2>
           <p class="boot-copy">
-            写实军事撤离射击 · 离线单机训练场。Phase 2 可在靶场测试 M4A1 开火、换弹、开镜与护甲穿透。
+            写实军事撤离射击 · 前哨交火切片。M4A1 开火、开镜、换弹、检视，以及两名敌对士兵。
           </p>
           <ul class="boot-list">
-            <li>桌面：WASD 移动 · 鼠标视角 · 左键开火 · 右键 ADS · R 换弹 · B 单发/连发 · F 检视 · Shift 冲刺 · C 蹲 · Z 卧倒 · Space 跳跃/翻越 · Q/E 侧身 · V 切换视角</li>
+            <li>桌面：WASD 移动 · 鼠标视角 · 左键开火 · 右键 ADS · R 换弹 · F 检视 · V 切换视角</li>
             <li>移动端：左侧摇杆 + 右侧视角区 + 可自定义触控按键</li>
-            <li>Esc / 设置：灵敏度、陀螺仪、按键布局、画质与 FPS</li>
           </ul>
-          <button id="btn-deploy" class="primary-btn" type="button">进入训练场 DEPLOY</button>
+          <button id="btn-deploy" class="primary-btn" type="button">进入前哨 DEPLOY</button>
         </div>
       </div>
 
       <div id="hud" class="hud hidden">
-        <div id="crosshair" class="crosshair" aria-hidden="true"></div>
-        <div id="stance-readout" class="stance-readout">STAND</div>
-        <div id="stamina-wrap" class="stamina-wrap">
-          <div class="stamina-label">STAMINA</div>
-          <div class="stamina-bar"><div id="stamina-fill" class="stamina-fill"></div></div>
+        <div id="compass-wrap" class="compass-wrap">
+          <div id="compass-strip" class="compass-strip">NW   N   NE</div>
+          <div id="fire-pips" class="fire-pips"></div>
         </div>
-        <div id="hit-marker" class="hit-marker hidden" aria-hidden="true"></div>
-        <div id="weapon-readout" class="weapon-readout">M4A1 · 训练弹</div>
+        <div id="crosshair" class="crosshair" aria-hidden="true"></div>
+        <div id="hit-marker" class="hit-marker hidden" aria-hidden="true">X</div>
+        <div id="kill-marker" class="kill-marker hidden">ELIMINATED</div>
+        <div id="vitals" class="vitals">
+          <div class="vital-row"><span>HP</span><div class="vital-bar"><div id="hp-fill" class="vital-fill hp"></div></div></div>
+          <div class="vital-row"><span>ARM</span><div class="vital-bar"><div id="armor-fill" class="vital-fill armor"></div></div></div>
+          <div class="stamina-bar slim"><div id="stamina-fill" class="stamina-fill"></div></div>
+        </div>
+        <div id="weapon-panel" class="weapon-panel">
+          <div id="stance-readout" class="stance-readout">STAND</div>
+          <div id="weapon-name" class="weapon-name">M4A1</div>
+          <div id="weapon-ammo" class="weapon-ammo">30 / 120</div>
+          <div id="weapon-mode" class="weapon-mode">AUTO</div>
+        </div>
         <div id="fps-hud" class="fps-hud hidden">FPS -- · -- ms</div>
         <div id="hint-toast" class="hint-toast hidden"></div>
-        <button id="btn-gyro-hud" class="gyro-hud-btn" type="button">陀螺仪 关</button>
+        <button id="btn-gyro-hud" class="gyro-hud-btn hidden" type="button">陀螺仪 关</button>
         <div id="gyro-live" class="gyro-live hidden">陀螺仪状态：未启用</div>
         <div id="touch-hud" class="touch-hud hidden"></div>
       </div>

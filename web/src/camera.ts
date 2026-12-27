@@ -17,7 +17,7 @@ export class PerspectiveCameraRig {
   adsFov = 52;
 
   constructor(aspect: number) {
-    this.camera = new THREE.PerspectiveCamera(72, aspect, 0.06, 280);
+    this.camera = new THREE.PerspectiveCamera(72, aspect, 0.02, 280);
   }
 
   toggle(): void {
@@ -67,6 +67,7 @@ export class PerspectiveCameraRig {
     const right = new THREE.Vector3(cy, 0, -sy).normalize();
 
     const fpPos = head.clone().addScaledVector(forward, 0.08);
+    fpPos.y -= 0.08;
     const fpLook = fpPos.clone().add(forward);
 
     this.pivot.copy(head).addScaledVector(right, 0.42).add(new THREE.Vector3(0, 0.08, 0));

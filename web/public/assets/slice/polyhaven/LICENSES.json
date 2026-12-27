@@ -1,0 +1,871 @@
+{
+  "source": "Poly Haven",
+  "retrieved": "2026-12-27",
+  "license": "CC0-1.0",
+  "license_source": "https://polyhaven.com/license",
+  "format_note": "Poly Haven API supplies 1k models as .gltf with separate .bin and texture files; no GLB was offered. Original files were preserved.",
+  "normal_map_convention": "OpenGL (nor_gl), suitable for Unity and glTF",
+  "total_asset_count": 11,
+  "total_file_count": 46,
+  "total_bytes": 21173249,
+  "assets": {
+    "old_military_crate": {
+      "id": "old_military_crate",
+      "name": "Old Military Crate",
+      "category": "models",
+      "authors": {
+        "Jack Mavar": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/old_military_crate",
+      "files_api_url": "https://api.polyhaven.com/files/old_military_crate",
+      "source_url": "https://polyhaven.com/a/old_military_crate",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "models/old_military_crate/old_military_crate.bin",
+          "role": "model dependency",
+          "bytes": 329004,
+          "md5": "4aa204ebcc401c38206677a808aebea6",
+          "sha256": "80eb5ad690aaa6f4f401df0f8e323666bf8f3f9943c7cb703eb37002f5084ce1",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_military_crate/old_military_crate.bin",
+          "verified": true
+        },
+        {
+          "path": "models/old_military_crate/old_military_crate_1k.gltf",
+          "role": "model",
+          "bytes": 10126,
+          "md5": "4c83b9887a0db6ecd5af18293012c3f0",
+          "sha256": "ef4b69dca61542c4d724c4807233161129150220695742b5137ed65d8d2e1f24",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+          "verified": true
+        },
+        {
+          "path": "models/old_military_crate/textures/old_military_crate_arm_1k.jpg",
+          "role": "model dependency",
+          "bytes": 704105,
+          "md5": "5e877bd1644fe490e9450794aadc3dd7",
+          "sha256": "7b3a94f18f15783d9940fe4bd25316e8daffd0bdcbdfbe3e234b3cbb636bf5da",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_arm_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/old_military_crate/textures/old_military_crate_diff_1k.jpg",
+          "role": "model dependency",
+          "bytes": 709506,
+          "md5": "a679925cb14dbb3ffc39a5d152d23114",
+          "sha256": "9e74a72787364fee09a450e442db97a687d237051e98f8ed709af516434e895d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/old_military_crate/textures/old_military_crate_nor_gl_1k.jpg",
+          "role": "model dependency",
+          "bytes": 742682,
+          "md5": "4403c6773bcc7c0182fac32e750c7231",
+          "sha256": "88935171626be79c4a44d0c52a33bc8d88b7b232ae48157d639a9ada0ab6e92b",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "polycount_api": 10476,
+      "gltf_mesh_triangles": 10476,
+      "gltf_meshes": 5,
+      "gltf_nodes": 10,
+      "total_bytes": 2495423,
+      "author": [
+        "Jack Mavar"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "shrub_03": {
+      "id": "shrub_03",
+      "name": "Shrub 03",
+      "category": "models",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/shrub_03",
+      "files_api_url": "https://api.polyhaven.com/files/shrub_03",
+      "source_url": "https://polyhaven.com/a/shrub_03",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "models/shrub_03/shrub_03.bin",
+          "role": "model dependency",
+          "bytes": 238684,
+          "md5": "c26c6ed23b0034664eab5a0e3ee00f6a",
+          "sha256": "bf4df21e6d2a2bc5f00b4c9142f776171fe7da00cf960001825748067af542b6",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/shrub_03/shrub_03.bin",
+          "verified": true
+        },
+        {
+          "path": "models/shrub_03/shrub_03_1k.gltf",
+          "role": "model",
+          "bytes": 7296,
+          "md5": "2c1ef10ff17e23f81d29c851d1409c9a",
+          "sha256": "b76d7c14bc027e834e82d3f984c32b5d060e62908aa90ff9420a637ca253a8ea",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/shrub_03/shrub_03_1k.gltf",
+          "verified": true
+        },
+        {
+          "path": "models/shrub_03/textures/shrub_03_arm_1k.jpg",
+          "role": "model dependency",
+          "bytes": 396238,
+          "md5": "67faf4c5c213589b41a3bd18d378fa7d",
+          "sha256": "3e2b16812a623037138eedace958210c5f3443a827bbe69663045bba5612f815",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_arm_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/shrub_03/textures/shrub_03_diff_1k.jpg",
+          "role": "model dependency",
+          "bytes": 481841,
+          "md5": "5da9190b7c2837a9e209a3fe774dba3c",
+          "sha256": "3cadc7aba46d3aabbd7d6d2b1d04aa32e2a7da0bc87c2d38ef3cb1ee42cb03ec",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/shrub_03/textures/shrub_03_nor_gl_1k.jpg",
+          "role": "model dependency",
+          "bytes": 504734,
+          "md5": "38956b2171644cfefda2ef542e055100",
+          "sha256": "ff856bacfce859b8a7555dd9a3b92fbd36b2e775d486be71df485afb4235d6c9",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/shrub_03/shrub_03_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "polycount_api": 16955,
+      "gltf_mesh_triangles": 8287,
+      "gltf_meshes": 4,
+      "gltf_nodes": 4,
+      "total_bytes": 1628793,
+      "author": [
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "fern_02": {
+      "id": "fern_02",
+      "name": "Fern 02",
+      "category": "models",
+      "authors": {
+        "Rob Tuytel": "scanning",
+        "Rico Cilliers": "modeling"
+      },
+      "info_url": "https://api.polyhaven.com/info/fern_02",
+      "files_api_url": "https://api.polyhaven.com/files/fern_02",
+      "source_url": "https://polyhaven.com/a/fern_02",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "models/fern_02/fern_02.bin",
+          "role": "model dependency",
+          "bytes": 176176,
+          "md5": "c061e9255f7d36ae9ce0e92ef3e100b2",
+          "sha256": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fern_02/fern_02.bin",
+          "verified": true
+        },
+        {
+          "path": "models/fern_02/fern_02_1k.gltf",
+          "role": "model",
+          "bytes": 6899,
+          "md5": "cf276874d37bfb73c299504a6b355b77",
+          "sha256": "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fern_02/fern_02_1k.gltf",
+          "verified": true
+        },
+        {
+          "path": "models/fern_02/textures/fern_02_arm_1k.jpg",
+          "role": "model dependency",
+          "bytes": 280359,
+          "md5": "1bbb2b22951f450720d28e17d93a2987",
+          "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_arm_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/fern_02/textures/fern_02_diff_1k.jpg",
+          "role": "model dependency",
+          "bytes": 315705,
+          "md5": "82c18a6cfd5ae91c37c0e078f591181c",
+          "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/fern_02/textures/fern_02_nor_gl_1k.jpg",
+          "role": "model dependency",
+          "bytes": 367222,
+          "md5": "43aed63dff79554f6064627515afd9d7",
+          "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fern_02/fern_02_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "polycount_api": 6232,
+      "gltf_mesh_triangles": 6232,
+      "gltf_meshes": 4,
+      "gltf_nodes": 4,
+      "total_bytes": 1146361,
+      "author": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "barrel_03": {
+      "id": "barrel_03",
+      "name": "Barrel 03",
+      "category": "models",
+      "authors": {
+        "Serhii Khromov": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/barrel_03",
+      "files_api_url": "https://api.polyhaven.com/files/barrel_03",
+      "source_url": "https://polyhaven.com/a/barrel_03",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "models/barrel_03/barrel_03.bin",
+          "role": "model dependency",
+          "bytes": 44872,
+          "md5": "6993587e3ef8e0603334e615ab292288",
+          "sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/barrel_03/barrel_03.bin",
+          "verified": true
+        },
+        {
+          "path": "models/barrel_03/barrel_03_1k.gltf",
+          "role": "model",
+          "bytes": 2638,
+          "md5": "204eec2159a38a1dc4b826ef255f9468",
+          "sha256": "80e2faf48b7423bb522b573e459d99c5656a16763285ec8268e957fc7d41f9b8",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/barrel_03/barrel_03_1k.gltf",
+          "verified": true
+        },
+        {
+          "path": "models/barrel_03/textures/barrel_03_arm_1k.jpg",
+          "role": "model dependency",
+          "bytes": 249922,
+          "md5": "3520338e30b4d257745db34848098688",
+          "sha256": "2cec2338b36d7322bef55e6a1d0884b223c5ed383cf986a58bfa461478c64c7e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_arm_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/barrel_03/textures/barrel_03_diff_1k.jpg",
+          "role": "model dependency",
+          "bytes": 149997,
+          "md5": "6e77dc1af60c48787fd80dbbcf125040",
+          "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/barrel_03/textures/barrel_03_nor_gl_1k.jpg",
+          "role": "model dependency",
+          "bytes": 126707,
+          "md5": "fd181365eb7397d55773987d145f0420",
+          "sha256": "ade97c52985047858a4f38226a9b8a888e3a766ba0434700b4618fb25424c4b6",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_03/barrel_03_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "polycount_api": 1473,
+      "gltf_mesh_triangles": 1473,
+      "gltf_meshes": 1,
+      "gltf_nodes": 1,
+      "total_bytes": 574136,
+      "author": [
+        "Serhii Khromov"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "old_tyre": {
+      "id": "old_tyre",
+      "name": "Old Tyre",
+      "category": "models",
+      "authors": {
+        "MP": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/old_tyre",
+      "files_api_url": "https://api.polyhaven.com/files/old_tyre",
+      "source_url": "https://polyhaven.com/a/old_tyre",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "models/old_tyre/old_tyre.bin",
+          "role": "model dependency",
+          "bytes": 84160,
+          "md5": "e29bd9703ad64da8883d8389b0cfb797",
+          "sha256": "659e7982c2de92ca1d13194c97bf112b6dec22d91daecc88e3912d37ce1b7252",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/old_tyre/old_tyre.bin",
+          "verified": true
+        },
+        {
+          "path": "models/old_tyre/old_tyre_1k.gltf",
+          "role": "model",
+          "bytes": 2734,
+          "md5": "e29d7aee130a850f2224ac0dd103617b",
+          "sha256": "ba7b417eb3dc747c356ac3cd1f125754755684eb664737a9f1fc9e490c0b766e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_tyre/old_tyre_1k.gltf",
+          "verified": true
+        },
+        {
+          "path": "models/old_tyre/textures/old_tyre_arm_1k.jpg",
+          "role": "model dependency",
+          "bytes": 776823,
+          "md5": "c9256d0d7cac005512cba4744ab29ab4",
+          "sha256": "3bcf192f5b99a7a574f9e21e75927043e6726c601a5da15e3210a31db05e12d4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_arm_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/old_tyre/textures/old_tyre_diff_1k.jpg",
+          "role": "model dependency",
+          "bytes": 650708,
+          "md5": "f52b712b8373b1d1a7c46702613f76cb",
+          "sha256": "0e34ce658c0844c0c94022233226d495930d514c917a5fa15ffee4760567439e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/old_tyre/textures/old_tyre_nor_gl_1k.jpg",
+          "role": "model dependency",
+          "bytes": 722778,
+          "md5": "e5eb6dd2cf7a8e80813bbc1bc21a6d3d",
+          "sha256": "34b716e140408985ddbab7d4bf1d8d430edf834cd2fd4639d82b14cb393fa73e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_tyre/old_tyre_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "polycount_api": 2880,
+      "gltf_mesh_triangles": 2880,
+      "gltf_meshes": 1,
+      "gltf_nodes": 1,
+      "total_bytes": 2237203,
+      "author": [
+        "MP"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "cement_bag": {
+      "id": "cement_bag",
+      "name": "Cement Bag",
+      "category": "models",
+      "authors": {
+        "PierreB3D": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/cement_bag",
+      "files_api_url": "https://api.polyhaven.com/files/cement_bag",
+      "source_url": "https://polyhaven.com/a/cement_bag",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "models/cement_bag/cement_bag.bin",
+          "role": "model dependency",
+          "bytes": 22280,
+          "md5": "aede43649a3d7b116eb2bdb427e8e593",
+          "sha256": "6f5bb09b0a706d330b208c5a820b23b03d1ddf535fea8c459de398b55bb9e3b0",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/cement_bag/cement_bag.bin",
+          "verified": true
+        },
+        {
+          "path": "models/cement_bag/cement_bag_1k.gltf",
+          "role": "model",
+          "bytes": 2745,
+          "md5": "933abdc5da6f3f59e60a55719ce096e8",
+          "sha256": "60749af5830f8df1bc1388b177763b1ab09b9f40de3577d21a8c88659f6562a7",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cement_bag/cement_bag_1k.gltf",
+          "verified": true
+        },
+        {
+          "path": "models/cement_bag/textures/cement_bag_arm_1k.jpg",
+          "role": "model dependency",
+          "bytes": 409263,
+          "md5": "48a87e3e4cc3e0f2af378c94000219e3",
+          "sha256": "ab39330e5c00b8d8c3febc58076717394d261daea50faba1c9fa90d8c51f06a4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cement_bag/cement_bag_arm_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/cement_bag/textures/cement_bag_diff_1k.jpg",
+          "role": "model dependency",
+          "bytes": 616339,
+          "md5": "68ce7268114b04a53547350c4356e6fa",
+          "sha256": "0f1a45ba37e569b744325976b0a4514bc9e0b073bc12f1adb4d3232f6e90ed3e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cement_bag/cement_bag_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/cement_bag/textures/cement_bag_nor_gl_1k.jpg",
+          "role": "model dependency",
+          "bytes": 397422,
+          "md5": "41aadb053e937f40139d17e8f87cc7a7",
+          "sha256": "4f9b5ff34b029b47744dca27b864d35c167472792073a2141a5f69fc4cb39ddd",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cement_bag/cement_bag_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "polycount_api": 844,
+      "gltf_mesh_triangles": 844,
+      "gltf_meshes": 1,
+      "gltf_nodes": 1,
+      "total_bytes": 1448049,
+      "author": [
+        "PierreB3D"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "rollershutter_door": {
+      "id": "rollershutter_door",
+      "name": "Rollershutter Door",
+      "category": "models",
+      "authors": {
+        "MP": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/rollershutter_door",
+      "files_api_url": "https://api.polyhaven.com/files/rollershutter_door",
+      "source_url": "https://polyhaven.com/a/rollershutter_door",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "models/rollershutter_door/rollershutter_door.bin",
+          "role": "model dependency",
+          "bytes": 46192,
+          "md5": "9df2ea3372b84dca7959d81cd5818d29",
+          "sha256": "155cd44e199d4edd19769503c7ed22b0b4007869166d0193a7e2d5e3134dc38d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rollershutter_door/rollershutter_door.bin",
+          "verified": true
+        },
+        {
+          "path": "models/rollershutter_door/rollershutter_door_1k.gltf",
+          "role": "model",
+          "bytes": 5378,
+          "md5": "e8ad4c4ea26db990d32301cd1f7481cf",
+          "sha256": "913b2689f88f99cb75f8a6575e315ee90437e59976a2a3ce0b260d5636a14d30",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rollershutter_door/rollershutter_door_1k.gltf",
+          "verified": true
+        },
+        {
+          "path": "models/rollershutter_door/textures/rollershutter_door_arm_1k.jpg",
+          "role": "model dependency",
+          "bytes": 626069,
+          "md5": "5fc759f9776f232e6039ec5f847073df",
+          "sha256": "0a45cf8585a339ae542ef891f3aa697258079b98f1755b2d6716ea542d3de14a",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_arm_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/rollershutter_door/textures/rollershutter_door_diff_1k.jpg",
+          "role": "model dependency",
+          "bytes": 600354,
+          "md5": "2903cbe74c5d9d434951ec8625725458",
+          "sha256": "b8cd7ad14fe5c691484fe240213c379bf18f21336afe6622bfa20c731eca010d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/rollershutter_door/textures/rollershutter_door_graffiti_diff_1k.jpg",
+          "role": "model dependency",
+          "bytes": 683274,
+          "md5": "1985c43406b33a7a874ea78041dd44db",
+          "sha256": "7438bee86fc32e3b6ca23ec694f179576749554dff7c3b281f30acd917c250af",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_graffiti_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "models/rollershutter_door/textures/rollershutter_door_nor_gl_1k.jpg",
+          "role": "model dependency",
+          "bytes": 381716,
+          "md5": "bd6f336490c10bdb6ca1a527981054a3",
+          "sha256": "3eaad465ac23e4b3d5fbf2e315b738f8d3039cd244a69ab8adcc7a0e786cdffb",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_door/rollershutter_door_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "polycount_api": 1104,
+      "gltf_mesh_triangles": 1104,
+      "gltf_meshes": 2,
+      "gltf_nodes": 2,
+      "total_bytes": 2342983,
+      "author": [
+        "MP"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "cracked_concrete_wall": {
+      "id": "cracked_concrete_wall",
+      "name": "Cracked Concrete Wall",
+      "category": "textures",
+      "authors": {
+        "Dimitrios Savva": "Photography, processing",
+        "Rico Cilliers": "Guidance"
+      },
+      "info_url": "https://api.polyhaven.com/info/cracked_concrete_wall",
+      "files_api_url": "https://api.polyhaven.com/files/cracked_concrete_wall",
+      "source_url": "https://polyhaven.com/a/cracked_concrete_wall",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "textures/cracked_concrete_wall/cracked_concrete_wall_diff_1k.jpg",
+          "role": "Diffuse",
+          "bytes": 1073985,
+          "md5": "46d9751f0dcd35ea8f40962a577b7ece",
+          "sha256": "f910cbaff5a0fbd778a8c41947ac826f2313e70e9b4077bc39221a417fa8d5b4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cracked_concrete_wall/cracked_concrete_wall_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "textures/cracked_concrete_wall/cracked_concrete_wall_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "bytes": 950747,
+          "md5": "1a3db636c2527165a8902f08dc13a2ee",
+          "sha256": "d247bdc21f3d37eb514d058aaa3c2193a6955d12191d1190cedf5285985f8604",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cracked_concrete_wall/cracked_concrete_wall_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "textures/cracked_concrete_wall/cracked_concrete_wall_rough_1k.jpg",
+          "role": "Rough",
+          "bytes": 591307,
+          "md5": "098a121303fd9fa4d272a1eb7d8d356c",
+          "sha256": "0f18937de6a05b34797d2ddaac5a3996e922696431161d312b7304ac1b110312",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cracked_concrete_wall/cracked_concrete_wall_rough_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "total_bytes": 2616039,
+      "author": [
+        "Dimitrios Savva",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "road_damaged": {
+      "id": "road_damaged",
+      "name": "Road Damaged",
+      "category": "textures",
+      "authors": {
+        "Dimitrios Savva": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/road_damaged",
+      "files_api_url": "https://api.polyhaven.com/files/road_damaged",
+      "source_url": "https://polyhaven.com/a/road_damaged",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "textures/road_damaged/road_damaged_diff_1k.jpg",
+          "role": "Diffuse",
+          "bytes": 857072,
+          "md5": "83a4a1e4ffff72e32b56fbb3e3cfdedb",
+          "sha256": "40286b168d8e2990a68c1a97e0162218cc4222b686f2810b8047783d573eddff",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/road_damaged/road_damaged_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "textures/road_damaged/road_damaged_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "bytes": 962249,
+          "md5": "27b3f8a641bee96f729cb7b26c087717",
+          "sha256": "9510546d571fe98e74ec6ebad0ddb5b3350f72f98aed3b23a80ec7bbc2e0c848",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/road_damaged/road_damaged_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "textures/road_damaged/road_damaged_rough_1k.jpg",
+          "role": "Rough",
+          "bytes": 653334,
+          "md5": "bd8ad1800c6e9db81de6f49e91eb2116",
+          "sha256": "a148f34c1e27a41edc35eab2def3e02bdbff3c15dd655263e8b8de230aaf9bec",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/road_damaged/road_damaged_rough_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "total_bytes": 2472655,
+      "author": [
+        "Dimitrios Savva"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "rusty_metal_04": {
+      "id": "rusty_metal_04",
+      "name": "Rusty Metal 04",
+      "category": "textures",
+      "authors": {
+        "Amal Kumar": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/rusty_metal_04",
+      "files_api_url": "https://api.polyhaven.com/files/rusty_metal_04",
+      "source_url": "https://polyhaven.com/a/rusty_metal_04",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "textures/rusty_metal_04/rusty_metal_04_diff_1k.jpg",
+          "role": "Diffuse",
+          "bytes": 938338,
+          "md5": "91832efd8e5896387e2af18a5b49b895",
+          "sha256": "37c6757c5b6b2229f61423c7e5013f970e4dafb48070d35f53ed6d08958ed288",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_04/rusty_metal_04_diff_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "textures/rusty_metal_04/rusty_metal_04_nor_gl_1k.jpg",
+          "role": "nor_gl",
+          "bytes": 896980,
+          "md5": "25f7f28b3546391532a5567b86e65aeb",
+          "sha256": "9c432bee334e65e73ff0b20676dd3f0efbed3f91d261a13dc03b9c8c1a4f4eec",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_04/rusty_metal_04_nor_gl_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        },
+        {
+          "path": "textures/rusty_metal_04/rusty_metal_04_rough_1k.jpg",
+          "role": "Rough",
+          "bytes": 686008,
+          "md5": "177da306d0543cc56c2df6b51e3d5a8b",
+          "sha256": "02c2fe5dfd5f4f7a692659261b8c99e103f33fb1a4c363c3e763542fae32d4fe",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_04/rusty_metal_04_rough_1k.jpg",
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "format": "JPEG",
+          "verified": true
+        }
+      ],
+      "total_bytes": 2521326,
+      "author": [
+        "Amal Kumar"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    },
+    "abandoned_waterworks": {
+      "id": "abandoned_waterworks",
+      "name": "Abandoned Waterworks",
+      "category": "hdris",
+      "authors": {
+        "Sergej Majboroda": "All"
+      },
+      "info_url": "https://api.polyhaven.com/info/abandoned_waterworks",
+      "files_api_url": "https://api.polyhaven.com/files/abandoned_waterworks",
+      "source_url": "https://polyhaven.com/a/abandoned_waterworks",
+      "resolution": "1k",
+      "files": [
+        {
+          "path": "hdris/abandoned_waterworks/abandoned_waterworks_1k.hdr",
+          "role": "hdri",
+          "bytes": 1690281,
+          "md5": "37316126fae86f8cf765492e6721c862",
+          "sha256": "69af649f2ffbd7750f2cf93cf8834735604c3e98a414d2fb3dd28212ba33728b",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/abandoned_waterworks_1k.hdr",
+          "header": [
+            "#?RADIANCE",
+            "#?RADIANCE",
+            "GAMMA=1",
+            "PRIMARIES=0 0 0 0 0 0 0 0",
+            "FORMAT=32-bit_rle_rgbe",
+            "",
+            "-Y 512 +X 1024",
+            "\u0002\u0002\u0004\u0000\u0001|�}�|�}�~�\u0004�����������������������������~��~��~�}�~�}\u0005��}}}���|�}������\u0003����������}�|\u0005�������"
+          ],
+          "verified": true,
+          "dimensions": [
+            1024,
+            512
+          ],
+          "format": "Radiance HDR"
+        }
+      ],
+      "total_bytes": 1690281,
+      "author": [
+        "Sergej Majboroda"
+      ],
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "license_source": "https://polyhaven.com/license",
+      "license_note": "The Poly Haven info API provides authors but no license field. CC0 is verified from the official Poly Haven license page, which covers all HDRIs, textures and 3D models."
+    }
+  }
+}
