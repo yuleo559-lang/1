@@ -183,8 +183,37 @@ namespace ExtractionZero.Player
             worldCamera.fieldOfView = Mathf.Lerp(worldCamera.fieldOfView, targetFov, 1f - Mathf.Exp(-10f * dt));
 
             bool showFp = _blend < 0.45f;
-            if (firstPersonViewmodel != null) firstPersonViewmodel.SetActive(showFp);
+            if (firstPersonViewmodel != null)
+            {
+                firstPersonViewmodel.SetActive(showFp);
+                if (showFp) AlignViewmodel();
+            }
             if (thirdPersonBody != null) thirdPersonBody.SetActive(!showFp);
+        }
+
+        void AlignViewmodel()
+        {
+            Transform vm = firstPersonViewmodel.transform;
+            Vector3 hip = new Vector3(0.22f, -0.22f, 0.42f);
+            Vector3 ads = new Vector3(0f, 0f, 0.28f);
+            vm.localPosition = Vector3.Lerp(hip, ads, _ads);
+            vm.localRotation = Quaternion.identity;
+            if (_ads < 0.92f || worldCamera == null) return;
+            Transform reticle = FindNamed(vm, "OpticCenter") ?? FindNamed(vm, "RedReticle");
+            if (reticle == null) return;
+            Vector3 local = worldCamera.transform.InverseTransformPoint(reticle.position);
+            vm.position -= worldCamera.transform.right * local.x + worldCamera.transform.up * local.y;
+        }
+
+        static Transform FindNamed(Transform root, string name)
+        {
+            if (root.name == name) return root;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                Transform found = FindNamed(root.GetChild(i), name);
+                if (found != null) return found;
+            }
+            return null;
         }
     }
 }

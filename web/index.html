@@ -19,33 +19,115 @@
 
       <div id="boot-screen" class="overlay">
         <div class="boot-card">
-          <div class="eyebrow">PHASE 1 · TRAINING COMPOUND</div>
+          <div class="eyebrow">COMBAT SLICE · MILITARY OUTPOST</div>
           <h1>EXTRACTION ZERO</h1>
           <h2>零号撤离</h2>
           <p class="boot-copy">
-            写实军事撤离射击 · 离线单机训练场。Phase 2 可在靶场测试 M4A1 开火、换弹、开镜与护甲穿透。
+            写实军事撤离射击 · 前哨交火切片。M4A1 开火、开镜、换弹、检视，以及战术 AI 小队。
           </p>
           <ul class="boot-list">
-            <li>桌面：WASD 移动 · 鼠标视角 · 左键开火 · 右键 ADS · R 换弹 · B 单发/连发 · F 检视 · Shift 冲刺 · C 蹲 · Z 卧倒 · Space 跳跃/翻越 · Q/E 侧身 · V 切换视角</li>
+            <li>桌面：WASD 移动 · 鼠标视角 · 左键开火 · 右键 ADS · R 换弹 · F 检视 · V 切换视角</li>
             <li>移动端：左侧摇杆 + 右侧视角区 + 可自定义触控按键</li>
-            <li>Esc / 设置：灵敏度、陀螺仪、按键布局、画质与 FPS</li>
           </ul>
-          <button id="btn-deploy" class="primary-btn" type="button">进入训练场 DEPLOY</button>
+          <button id="btn-deploy" class="primary-btn" type="button">进入前哨 DEPLOY</button>
+          <button id="btn-stash" class="secondary-btn" type="button">仓库 / 战备 STASH</button>
         </div>
       </div>
 
       <div id="hud" class="hud hidden">
-        <div id="crosshair" class="crosshair" aria-hidden="true"></div>
-        <div id="stance-readout" class="stance-readout">STAND</div>
-        <div id="stamina-wrap" class="stamina-wrap">
-          <div class="stamina-label">STAMINA</div>
-          <div class="stamina-bar"><div id="stamina-fill" class="stamina-fill"></div></div>
+        <div id="compass-wrap" class="compass-wrap">
+          <div id="compass-strip" class="compass-strip">NW   N   NE</div>
+          <div id="fire-pips" class="fire-pips"></div>
         </div>
-        <div id="hit-marker" class="hit-marker hidden" aria-hidden="true"></div>
-        <div id="weapon-readout" class="weapon-readout">M4A1 · 训练弹</div>
+        <div id="crosshair" class="crosshair" aria-hidden="true"></div>
+        <div id="hit-marker" class="hit-marker hidden" aria-hidden="true">X</div>
+        <div id="kill-marker" class="kill-marker hidden">ELIMINATED</div>
+        <div id="vitals" class="vitals">
+          <div class="vital-row"><span>HP</span><div class="vital-bar"><div id="hp-fill" class="vital-fill hp"></div></div></div>
+          <div class="vital-row"><span>ARM</span><div class="vital-bar"><div id="armor-fill" class="vital-fill armor"></div></div></div>
+          <div class="stamina-bar slim"><div id="stamina-fill" class="stamina-fill"></div></div>
+        </div>
+        <div id="weapon-panel" class="weapon-panel">
+          <div id="stance-readout" class="stance-readout">STAND</div>
+          <div id="weapon-name" class="weapon-name">M4A1</div>
+          <div id="weapon-ammo" class="weapon-ammo">30 / 120</div>
+          <div id="weapon-mode" class="weapon-mode">AUTO</div>
+        </div>
         <div id="fps-hud" class="fps-hud hidden">FPS -- · -- ms</div>
         <div id="hint-toast" class="hint-toast hidden"></div>
+        <div id="interact-prompt" class="interact-prompt hidden"></div>
+        <div id="loot-toast" class="loot-toast hidden"></div>
+        <div id="search-progress" class="search-progress hidden"><div id="search-fill" class="search-fill"></div></div>
+        <button id="btn-bag" class="bag-btn" type="button">背包 TAB</button>
+        <button id="btn-gyro-hud" class="gyro-hud-btn hidden" type="button">陀螺仪 关</button>
+        <div id="gyro-live" class="gyro-live hidden">陀螺仪状态：未启用</div>
         <div id="touch-hud" class="touch-hud hidden"></div>
+      </div>
+
+      <div id="stash-screen" class="overlay hidden">
+        <div class="boot-card stash-card">
+          <div class="eyebrow">PRE-RAID STASH</div>
+          <h2>仓库与安全箱</h2>
+          <p id="stash-credits" class="boot-copy">Credits --</p>
+          <div id="stash-list" class="stash-list"></div>
+          <div class="seg" id="secure-size">
+            <button type="button" data-size="secure_2x2">安全箱 2×2</button>
+            <button type="button" data-size="secure_3x3">3×3</button>
+            <button type="button" data-size="secure_3x4">3×4</button>
+          </div>
+          <div class="seg" id="pack-size">
+            <button type="button" data-pack="small">小型 4×4</button>
+            <button type="button" data-pack="tactical">战术 5×6</button>
+            <button type="button" data-pack="military">军用 6×8</button>
+          </div>
+          <button id="btn-stash-deploy" class="primary-btn" type="button">进入战局 DEPLOY RAID</button>
+        </div>
+      </div>
+
+      <div id="raid-summary" class="overlay hidden">
+        <div class="boot-card">
+          <div class="eyebrow" id="summary-eyebrow">RAID SETTLEMENT</div>
+          <h2 id="summary-title">撤离成功</h2>
+          <p id="summary-copy" class="boot-copy"></p>
+          <button id="btn-summary-close" class="primary-btn" type="button">返回仓库</button>
+        </div>
+      </div>
+
+      <div id="extract-hud" class="extract-hud hidden"></div>
+
+      <div id="inventory-panel" class="inventory-panel hidden">
+        <div class="inventory-shell">
+          <header class="inventory-head">
+            <div>
+              <div class="eyebrow">FIELD KIT</div>
+              <h3>装备与搜刮</h3>
+            </div>
+            <div class="inventory-stats">
+              <span>负重 <strong id="inv-weight">0 kg</strong></span>
+              <span>价值 <strong id="inv-value">0</strong></span>
+            </div>
+            <div class="inventory-actions">
+              <button id="btn-inv-rotate" class="ghost-btn" type="button">旋转 R</button>
+              <button id="btn-inv-split" class="ghost-btn" type="button">拆分</button>
+              <button id="btn-inv-sort" class="ghost-btn" type="button">整理</button>
+              <button id="btn-inv-close" class="ghost-btn" type="button">关闭</button>
+            </div>
+          </header>
+          <div class="inventory-columns">
+            <section id="container-column" class="inventory-column hidden">
+              <h4 id="container-title">容器</h4>
+              <div id="grid-container" class="inv-grid"></div>
+            </section>
+            <section class="inventory-column">
+              <h4>战术背包</h4>
+              <div id="grid-backpack" class="inv-grid"></div>
+            </section>
+            <section class="inventory-column secure-column">
+              <h4>安全箱 <span class="secure-badge">LOCK</span></h4>
+              <div id="grid-secure" class="inv-grid secure-grid"></div>
+            </section>
+          </div>
+        </div>
       </div>
 
       <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -81,7 +163,7 @@
             <label>垂直灵敏度 <input id="gyro-y" type="range" min="0.1" max="3" step="0.05" /><span data-for="gyro-y"></span></label>
             <label class="check"><input id="gyro-invert-x" type="checkbox" /> 反转水平 X</label>
             <label class="check"><input id="gyro-invert-y" type="checkbox" /> 反转垂直 Y</label>
-            <button id="btn-gyro-permission" class="secondary-btn" type="button">请求 iOS 陀螺仪权限</button>
+            <button id="btn-gyro-permission" class="secondary-btn" type="button">开启陀螺仪</button>
             <p id="gyro-status" class="status-line">陀螺仪状态：未启用</p>
           </section>
 

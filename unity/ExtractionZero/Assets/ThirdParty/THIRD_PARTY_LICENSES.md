@@ -98,10 +98,38 @@ Poly Haven attribution: textures, HDRI, and scanned props come from [Poly Haven]
 | `unity/ExtractionZero/Assets/ThirdParty/PolyHaven/models/shrub_01/textures/shrub_01_arm_1k.jpg` | Shrub 01 | Rico Cilliers | https://polyhaven.com/a/shrub_01 / https://api.polyhaven.com/files/shrub_01 | CC0 | Yes | Yes | Yes |
 | `unity/ExtractionZero/Assets/ThirdParty/PolyHaven/models/shrub_01/textures/shrub_01_diff_1k.jpg` | Shrub 01 | Rico Cilliers | https://polyhaven.com/a/shrub_01 / https://api.polyhaven.com/files/shrub_01 | CC0 | Yes | Yes | Yes |
 | `unity/ExtractionZero/Assets/ThirdParty/PolyHaven/models/shrub_01/textures/shrub_01_nor_gl_1k.jpg` | Shrub 01 | Rico Cilliers | https://polyhaven.com/a/shrub_01 / https://api.polyhaven.com/files/shrub_01 | CC0 | Yes | Yes | Yes |
-| `web/public/assets/models/Soldier.glb` | Soldier Idle/Walk/Run | Mixamo / Adobe; packaged by Three.js authors | https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb | Mixamo terms (Three.js example asset); Three.js code MIT | Yes, project use under Mixamo FAQ | Yes for project use | Raw Mixamo file redistribution is not a published CC0 grant |
-| `unity/ExtractionZero/Assets/ThirdParty/ThreeJS/Soldier.glb` | Soldier Idle/Walk/Run | Mixamo / Adobe; packaged by Three.js authors | https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb | Mixamo terms (Three.js example asset); Three.js code MIT | Yes, project use under Mixamo FAQ | Yes for project use | Raw Mixamo file redistribution is not a published CC0 grant |
-| `web/public/assets/models/assault_rifle_1.glb` | Assault Rifle 1 | Quaternius | https://models.codelove.in/library/q-guns/assault-rifle-1.glb ; pack https://quaternius.com/packs/ultimategun.html | CC0 | Yes | Yes | Yes |
-| `unity/ExtractionZero/Assets/ThirdParty/Quaternius/assault_rifle_1.glb` | Assault Rifle 1 | Quaternius | https://models.codelove.in/library/q-guns/assault-rifle-1.glb ; pack https://quaternius.com/packs/ultimategun.html | CC0 | Yes | Yes | Yes |
+| `web/public/assets/models/Soldier.glb` | Legacy yellow Soldier, no longer used by the playable preview | Mixamo / Adobe; packaged by Three.js authors | https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb | Mixamo terms (Three.js example asset); Three.js code MIT | Yes, project use under Mixamo FAQ | Yes for project use | Raw Mixamo file redistribution is not a published CC0 grant |
+| `unity/ExtractionZero/Assets/ThirdParty/ThreeJS/Soldier.glb` | Legacy yellow Soldier, no longer used by the Unity bootstrap | Mixamo / Adobe; packaged by Three.js authors | https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb | Mixamo terms (Three.js example asset); Three.js code MIT | Yes, project use under Mixamo FAQ | Yes for project use | Raw Mixamo file redistribution is not a published CC0 grant |
+| `web/public/assets/models/mixamo/Swat.fbx` | Mixamo SWAT tactical character, T-pose mesh and skeleton | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project; do not resell the raw character |
+| `web/public/assets/models/mixamo/Rifle_Idle.fbx` | Rifle idle animation, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Rifle_Walk.fbx` | Rifle walk in place, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Rifle_Run.fbx` | Rifle run in place, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Rifle_Crouch.fbx` | Rifle crouch animation, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Prone_Idle.fbx` | Prone idle animation, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Swat.fbx` | Mixamo SWAT tactical character, T-pose mesh and skeleton | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project; do not resell the raw character |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Rifle_Idle.fbx` | Rifle idle animation, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Rifle_Walk.fbx` | Rifle walk in place, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Rifle_Run.fbx` | Rifle run in place, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Rifle_Crouch.fbx` | Rifle crouch animation, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Prone_Idle.fbx` | Prone idle animation, without skin | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Soldier_Body_diffuse.png` | SWAT body diffuse extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Soldier_head_diffuse.png` | SWAT head diffuse extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Soldier_Body_specular.png` | SWAT body specular extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Soldier_head_specular.png` | SWAT head specular extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Soldier_Body_normal.png` | SWAT body normal extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/mixamo/Soldier_head_normal.png` | SWAT head normal extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Soldier_Body_diffuse.png` | SWAT body diffuse extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Soldier_head_diffuse.png` | SWAT head diffuse extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Soldier_Body_specular.png` | SWAT body specular extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Soldier_head_specular.png` | SWAT head specular extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Soldier_Body_normal.png` | SWAT body normal extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `unity/ExtractionZero/Assets/ThirdParty/Characters/MixamoSwat/Soldier_head_normal.png` | SWAT head normal extracted from Swat.fbx | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free license | Yes | Yes | Use inside the project |
+| `web/public/assets/models/tactical_operator.glb` | Retired Grab3D operator, replaced by Mixamo SWAT | Grab3D; AI-assisted mesh from Meshy, cleaned in Blender | https://grab3d.com/models/characters/soldier/ download https://grab3d.com/dl/soldier-rigged/soldier-rigged.glb | CC0 1.0 | Yes | Yes | Yes |
+| `unity/ExtractionZero/Assets/ThirdParty/Grab3D/tactical_operator.glb` | Rigged modern tactical operator, walk/run | Grab3D; AI-assisted mesh from Meshy, cleaned in Blender | https://grab3d.com/dl/soldier-rigged/soldier-rigged.glb | CC0 1.0 | Yes | Yes | Yes |
+| `web/public/assets/models/m4a1_carbine.glb` | AR-style carbine used as the M4A1, flat-top rail, not an AK | tevy.dev | https://tevy.dev/models/assault-rifle/v1/lod0.glb | CC0 1.0 | Yes | Yes | Yes |
+| `unity/ExtractionZero/Assets/ThirdParty/Tevy/m4a1_carbine.glb` | AR-style carbine used as the M4A1, flat-top rail, not an AK | tevy.dev | https://tevy.dev/models/assault-rifle/v1/lod0.glb | CC0 1.0 | Yes | Yes | Yes |
+| `web/public/assets/models/assault_rifle_1.glb` | Legacy Quaternius rifle, retired because it reads as an AK | Quaternius | https://models.codelove.in/library/q-guns/assault-rifle-1.glb | CC0 | Yes | Yes | Yes |
+| `unity/ExtractionZero/Assets/ThirdParty/Quaternius/assault_rifle_1.glb` | Legacy Quaternius rifle, retired because it reads as an AK | Quaternius | https://models.codelove.in/library/q-guns/assault-rifle-1.glb | CC0 | Yes | Yes | Yes |
 | `web/public/assets/models/submachine_gun_1.glb` | Submachine Gun 1 | Quaternius | https://models.codelove.in/library/q-guns/submachine-gun-1.glb ; pack https://quaternius.com/packs/ultimategun.html | CC0 | Yes | Yes | Yes |
 | `unity/ExtractionZero/Assets/ThirdParty/Quaternius/submachine_gun_1.glb` | Submachine Gun 1 | Quaternius | https://models.codelove.in/library/q-guns/submachine-gun-1.glb ; pack https://quaternius.com/packs/ultimategun.html | CC0 | Yes | Yes | Yes |
 | `web/public/assets/models/pistol_1.glb` | Pistol 1 | Quaternius | https://models.codelove.in/library/q-guns/pistol-1.glb ; pack https://quaternius.com/packs/ultimategun.html | CC0 | Yes | Yes | Yes |
@@ -114,19 +142,47 @@ Poly Haven attribution: textures, HDRI, and scanned props come from [Poly Haven]
 | Vite | Vite contributors | https://vitejs.dev | MIT | Yes | Yes | Yes |
 | TypeScript | Microsoft | https://www.typescriptlang.org | Apache-2.0 | Yes | Yes | Yes |
 
-The Quaternius rifles are verified CC0 downloads. They are stylized low-poly models, not photogrammetry scans. `assault_rifle_1.glb` is the licensed CC0 prototype M4A1 stand-in for Phase 2.1 and is awaiting a high-poly replacement. A higher-detail rifle from a logged-in marketplace can replace it later.
+The playable M4A1 is the CC0 tevy.dev carbine (`m4a1_carbine.glb`): flat-top rail, AR receiver, magazine, and adjustable stock. It is not a factory Colt M4A1 scan. A runtime red-dot with a glowing reticle is attached in EXTRACTION ZERO code. The previous Quaternius `assault_rifle_1.glb` is retained only as a retired AK-like prototype. The playable soldier is the Adobe Mixamo SWAT character with Mixamo rifle idle, walk, run, crouch, and prone clips. Source: https://www.mixamo.com/. Mixamo assets are royalty-free for commercial use and modification inside the project. The M4A1 is parented to the right-hand bone. The retired Grab3D operator remains in the tree only as a legacy file.
+
+## Combat slice assets
+
+Every combat-slice art file below was copied from the verified uploaded archives. Sketchfab models are CC BY 4.0 and require attribution. Poly Haven assets are CC0. Mixamo SWAT and rifle clips remain the playable 1P/3P character source.
+
+| File path | Asset name | Author | Source URL | License | Modification |
+| --- | --- | --- | --- | --- | --- |
+| `unity/ExtractionZero/Assets/ThirdParty/CombatSlice/sketchfab/military_style_building_with_animations.glb` and `web/public/assets/slice/military_style_building_with_animations.glb` | Military Style Building (with animations) | TampaJoey | https://sketchfab.com/3d-models/military-style-building-with-animations-1671685e1dd94b6e9216ead632f08f6e | CC BY 4.0 | Textures resized and recompressed; placed with LICENSES.json scale 1.0 and wrapper translation |
+| `unity/ExtractionZero/Assets/ThirdParty/CombatSlice/sketchfab/hesco_barrier_pbr.glb` and `web/public/assets/slice/hesco_barrier_pbr.glb` | Hesco Barrier PBR | polbrainstorm | https://sketchfab.com/3d-models/hesco-barrier-pbr-ab21217481094e9a84f989e71fd56a59 | CC BY 4.0 | Textures resized and recompressed; placed at scale 0.02 |
+| `unity/ExtractionZero/Assets/ThirdParty/CombatSlice/sketchfab/sandbags_pro.glb` and `web/public/assets/slice/sandbags_pro.glb` | Sandbags Pro | 00amza | https://sketchfab.com/3d-models/sandbags-pro-3e814da0420b4ccf941e405edb104778 | CC BY 4.0 | Textures resized and recompressed; placed at scale 1.0 |
+| `unity/ExtractionZero/Assets/ThirdParty/CombatSlice/sketchfab/pine_tree.glb` and `web/public/assets/slice/pine_tree.glb` | Pine Tree | emarshall | https://sketchfab.com/3d-models/pine-tree-9dfbe65769c840a0ab366c67d8e6762d | CC BY 4.0 | Textures resized and recompressed; placed at scale 0.02 with wrapper translation [-0.94048, 0.04986, 5.00454] |
+| `unity/ExtractionZero/Assets/ThirdParty/CombatSlice/sketchfab/soldier.glb` and `web/public/assets/slice/soldier.glb` | Soldier | doctortex | https://sketchfab.com/3d-models/soldier-2efdbacef9ca4d45846e16bebba05e03 | CC BY 4.0 | Textures resized and recompressed; 68-joint Mixamo skeleton, scale 0.01 |
+| `web/public/assets/models/mixamo/Swat.fbx` | Mixamo SWAT tactical character | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free | Used for 1P/3P player and hostile-tinted AI instances |
+| `web/public/assets/models/mixamo/Rifle_Idle.fbx` | Rifle idle | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free | Combat stance clip |
+| `web/public/assets/models/mixamo/Rifle_Walk.fbx` | Rifle walk | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free | Combat stance clip |
+| `web/public/assets/models/mixamo/Rifle_Run.fbx` | Rifle run | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free | Combat stance clip |
+| `web/public/assets/models/mixamo/Rifle_Crouch.fbx` | Rifle crouch | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free | Combat stance clip |
+| `web/public/assets/models/mixamo/Prone_Idle.fbx` | Prone idle | Adobe Mixamo | https://www.mixamo.com/ | Mixamo royalty-free | Combat stance clip |
+| `unity/ExtractionZero/Assets/ThirdParty/CombatSlice/polyhaven/models/old_military_crate/**` and `web/public/assets/slice/polyhaven/models/old_military_crate/**` | Old Military Crate | Jack Mavar | https://polyhaven.com/a/old_military_crate | CC0 | Unmodified 1K glTF |
+| `.../polyhaven/models/shrub_03/**` | Shrub 03 | Rico Cilliers | https://polyhaven.com/a/shrub_03 | CC0 | Unmodified 1K glTF |
+| `.../polyhaven/models/fern_02/**` | Fern 02 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fern_02 | CC0 | Unmodified 1K glTF |
+| `.../polyhaven/models/barrel_03/**` | Barrel 03 | Serhii Khromov | https://polyhaven.com/a/barrel_03 | CC0 | Unmodified 1K glTF |
+| `.../polyhaven/models/old_tyre/**` | Old Tyre | MP | https://polyhaven.com/a/old_tyre | CC0 | Unmodified 1K glTF |
+| `.../polyhaven/models/cement_bag/**` | Cement Bag | PierreB3D | https://polyhaven.com/a/cement_bag | CC0 | Unmodified 1K glTF |
+| `.../polyhaven/models/rollershutter_door/**` | Rollershutter Door | MP | https://polyhaven.com/a/rollershutter_door | CC0 | Unmodified 1K glTF |
+| `.../polyhaven/textures/cracked_concrete_wall/**` | Cracked Concrete Wall | Dimitrios Savva, Rico Cilliers | https://polyhaven.com/a/cracked_concrete_wall | CC0 | 1K PBR maps, tiled in scene |
+| `.../polyhaven/textures/road_damaged/**` | Road Damaged | Dimitrios Savva | https://polyhaven.com/a/road_damaged | CC0 | 1K PBR maps, tiled in scene |
+| `.../polyhaven/textures/rusty_metal_04/**` | Rusty Metal 04 | Amal Kumar | https://polyhaven.com/a/rusty_metal_04 | CC0 | 1K PBR maps |
+| `.../polyhaven/hdris/abandoned_waterworks/abandoned_waterworks_1k.hdr` | Abandoned Waterworks | Sergej Majboroda | https://polyhaven.com/a/abandoned_waterworks | CC0 | 1K HDRI used for lighting |
 
 ## Open-source Unity integration
 
-| Integrated path | Source repository | Commit | Author | License | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `Assets/ThirdParty/UnityCoreUtilities/Runtime/**` | https://github.com/fuchsteufelswild/Unity-Core-Utilities | `bc27be59856dc40d571221e999fd532de9d61d65` | Alper Canal | MIT | Runtime save/pool/input/audio/animation utilities only |
-| `Assets/ThirdParty/UnityCoreUtilities/External/OdinSerializer/**` | vendored by Unity-Core-Utilities; upstream https://github.com/TeamSirenix/odin-serializer | same clone | Sirenix IVS | Apache-2.0 | Required by Nexora save serialization |
-| `Assets/ThirdParty/UnityCoreUtilities/External/EditorToolboxRuntime/**` | vendored by Unity-Core-Utilities | same clone | Miłosz Matkowski | MIT | Runtime attributes referenced by Nexora.Core |
-| `Assets/ThirdParty/UnityFPSFoundation/FPSDemoRuntime/**` | https://github.com/fuchsteufelswild/Unity-FPS-Foundation | `061da7c76651a630afa3e552e9f20be69b806f8d` | Alper Canal | MIT | Weapon, recoil, reload, ammo, character, surface scripts |
-| `Assets/ThirdParty/UnityFPSFoundation/InventoryRuntime/**` | same | same | Alper Canal | MIT | Inventory runtime only |
-| `Assets/ThirdParty/UnityFPSFoundation/InteractionRuntime/**` | same | same | Alper Canal | MIT | Interaction runtime only |
-| `Assets/ThirdParty/FreeSurvivalZombieKit/AdaptedSurvivalSystems.cs` | rewrite inspired by https://github.com/leandrovieiraa/FreeSurvivalZombieKit | `622965fe995be252303598d38aafd83c3a07aef9` | EXTRACTION ZERO rewrite | Project code | Original repo has no LICENSE file; original scripts and models were not copied |
-| FPS Sample patterns only | https://github.com/Unity-Technologies/FPSSample | `c8375e7cf29cd0bcc3764b0650028a99aecb7475` | Unity Technologies | Unity Companion License | No FPS Sample files copied; LFS assets were pointers in the shallow clone |
+| Integrated path | Source repository | Author | License | Notes |
+| --- | --- | --- | --- | --- |
+| `Assets/Core/**` | https://github.com/fuchsteufelswild/Unity-FPS-Foundation (vendors Unity-Core-Utilities) | Alper Canal | MIT, Copyright (c) 2025 Alper Canal | Full Core tree copied with original `.meta` files |
+| `Assets/FPSDemo/**` | https://github.com/fuchsteufelswild/Unity-FPS-Foundation | Alper Canal | MIT | Full FPSDemo tree including AutomaticRifle_02 Get/Hide/Idle/Reload/Shot clips and Motion_AR |
+| `Assets/InteractionSystem/**` | same | Alper Canal | MIT | Full InteractionSystem tree |
+| `Assets/InventorySystem/**` | same | Alper Canal | MIT | Full InventorySystem tree, including `ItemDefinition` |
+| `Assets/TextMesh Pro/**` | same | Unity / Alper Canal packaging | Unity / MIT as packaged upstream | Copied with original `.meta` files |
+| `Assets/LICENSE.UnityFPSFoundation.txt` | same | Alper Canal | MIT | Upstream LICENSE preserved |
+| `Assets/ThirdParty/FreeSurvivalZombieKit/AdaptedSurvivalSystems.cs` | rewrite inspired by https://github.com/leandrovieiraa/FreeSurvivalZombieKit | EXTRACTION ZERO rewrite | Project code | Original repo has no LICENSE file; original scripts and models were not copied |
 
-Commercial use, modification, and redistribution of the MIT and Apache-2.0 code above are allowed when the license notices are kept. FPS Sample Companion License code was not copied.
+The previous half-copied `Assets/ThirdParty/UnityCoreUtilities/` and `Assets/ThirdParty/UnityFPSFoundation/` trees were removed to eliminate the duplicate GUID conflict. Commercial use, modification, and redistribution of the MIT code above are allowed when the license notices are kept.

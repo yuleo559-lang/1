@@ -115,6 +115,8 @@ export interface SharedGameData {
   factions: AiFactionDefinition[];
   inventory: InventoryRules;
   extraction: ExtractionRules;
+  enemies: unknown;
+  lootTables: unknown;
   source: "json" | "defaults";
 }
 
@@ -198,6 +200,8 @@ const DEFAULT_DATA: SharedGameData = {
     keepEquippedOnExtract: true,
     extractionPoints: [],
   },
+  enemies: { enemies: [] },
+  lootTables: { tables: [] },
   source: "defaults",
 };
 
@@ -303,7 +307,7 @@ function parseArmor(raw: unknown): ArmorDefinition | null {
 export async function loadSharedGameData(): Promise<SharedGameData> {
   if (cached) return cached;
   try {
-    const [weaponsRaw, ammoRaw, armorRaw, itemsRaw, factionsRaw, inventoryRaw, extractionRaw] = await Promise.all([
+    const [weaponsRaw, ammoRaw, armorRaw, itemsRaw, factionsRaw, inventoryRaw, extractionRaw, enemiesRaw, lootRaw] = await Promise.all([
       fetchJson("./data/weapons.json"),
       fetchJson("./data/ammo.json"),
       fetchJson("./data/armor.json"),
@@ -311,6 +315,8 @@ export async function loadSharedGameData(): Promise<SharedGameData> {
       fetchJson("./data/ai_factions.json"),
       fetchJson("./data/inventory_rules.json"),
       fetchJson("./data/extraction_rules.json"),
+      fetchJson("./data/ai_enemies.json"),
+      fetchJson("./data/ai_loot_tables.json"),
     ]);
 
     const weapons = isRecord(weaponsRaw) && Array.isArray(weaponsRaw.weapons)
@@ -375,6 +381,8 @@ export async function loadSharedGameData(): Promise<SharedGameData> {
         : [],
       inventory,
       extraction,
+      enemies: enemiesRaw,
+      lootTables: lootRaw,
       source: "json",
     };
     return cached;

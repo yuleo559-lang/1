@@ -5,6 +5,8 @@ import type { PlayerController } from "./player";
 export class PerspectiveCameraRig {
   readonly camera: THREE.PerspectiveCamera;
   firstPerson = true;
+  sideView = false;
+  frontView = false;
   private blend = 0;
   private readonly desired = new THREE.Vector3();
   private readonly lookAt = new THREE.Vector3();
@@ -15,7 +17,7 @@ export class PerspectiveCameraRig {
   adsFov = 52;
 
   constructor(aspect: number) {
-    this.camera = new THREE.PerspectiveCamera(72, aspect, 0.06, 280);
+    this.camera = new THREE.PerspectiveCamera(72, aspect, 0.02, 280);
   }
 
   toggle(): void {
@@ -64,13 +66,15 @@ export class PerspectiveCameraRig {
     const forward = new THREE.Vector3(-sy * cp, sp, -cy * cp).normalize();
     const right = new THREE.Vector3(cy, 0, -sy).normalize();
 
-    const fpPos = head.clone().addScaledVector(forward, 0.08);
+    const fpPos = head.clone().addScaledVector(forward, 0.06);
     const fpLook = fpPos.clone().add(forward);
 
     this.pivot.copy(head).addScaledVector(right, 0.42).add(new THREE.Vector3(0, 0.08, 0));
     const arm = THREE.MathUtils.lerp(2.55, 1.85, this.ads);
-    this.desired.copy(this.pivot).addScaledVector(forward, -arm).addScaledVector(right, 0.18);
-    this.desired.y += 0.18;
+    if (this.sideView) this.desired.copy(this.pivot).addScaledVector(right, arm).addScaledVector(forward, -0.2);
+    else if (this.frontView) this.desired.copy(this.pivot).addScaledVector(forward, arm).addScaledVector(right, 0.12);
+    else this.desired.copy(this.pivot).addScaledVector(forward, -arm).addScaledVector(right, 0.18);
+    this.desired.y += this.sideView ? 0.02 : 0.18;
 
     const toCam = this.desired.clone().sub(this.pivot);
     const dist = toCam.length();
@@ -80,7 +84,7 @@ export class PerspectiveCameraRig {
       this.desired.copy(this.pivot).addScaledVector(dir, Math.max(0.35, hit.dist - 0.18));
     }
 
-    this.lookAt.copy(this.pivot).addScaledVector(forward, 6);
+    this.lookAt.copy(this.pivot).addScaledVector(forward, this.sideView || this.frontView ? 0.2 : 6);
 
     this.camera.position.lerpVectors(fpPos, this.desired, this.blend);
     const look = new THREE.Vector3().lerpVectors(fpLook, this.lookAt, this.blend);

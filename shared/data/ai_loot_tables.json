@@ -1,0 +1,178 @@
+{
+  "tables": [
+    {
+      "id": "ai_scav",
+      "rolls": 3,
+      "entries": [
+        {
+          "itemId": "bandage_army",
+          "weight": 18,
+          "min": 1,
+          "max": 3
+        },
+        {
+          "itemId": "medkit_ai2",
+          "weight": 12,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "ammo_9x19_pst",
+          "weight": 12,
+          "min": 8,
+          "max": 24
+        },
+        {
+          "itemId": "food_crackers",
+          "weight": 10,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "itemId": "loot_cpu_fan",
+          "weight": 10,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "itemId": "weapon_mp5",
+          "weight": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "armor_scav_vest",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "loot_gold_chain",
+          "weight": 2,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "id": "ai_pmc",
+      "rolls": 4,
+      "entries": [
+        {
+          "itemId": "ammo_556_m855",
+          "weight": 16,
+          "min": 20,
+          "max": 40
+        },
+        {
+          "itemId": "medkit_ifak",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "weapon_m4a1",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "armor_pmc_plate",
+          "weight": 7,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "attach_red_dot",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "attach_foregrip",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "loot_intel_folder",
+          "weight": 3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "quest_dogtag",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    },
+    {
+      "id": "ai_blackwatch",
+      "rolls": 5,
+      "entries": [
+        {
+          "itemId": "ammo_556_m855a1",
+          "weight": 14,
+          "min": 24,
+          "max": 48
+        },
+        {
+          "itemId": "weapon_m4a1",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "armor_blackwatch_plate",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "helmet_blackwatch",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "attach_suppressor",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "attach_holo",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "medkit_salewa",
+          "weight": 7,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "loot_nvg",
+          "weight": 4,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "quest_keycard_black",
+          "weight": 2,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "itemId": "loot_bitcoin",
+          "weight": 1,
+          "min": 1,
+          "max": 1
+        }
+      ]
+    }
+  ]
+}

@@ -111,7 +111,7 @@ function ensureArt(): Promise<void> {
     button.textContent = "加载写实资源…";
     artReady = game.loadArt().then(() => {
       button.disabled = false;
-      button.textContent = "进入训练场 DEPLOY";
+      button.textContent = "进入前哨 DEPLOY";
     }).catch((error: unknown) => {
       button.disabled = false;
       button.textContent = "资源加载失败，仍可进入";
@@ -129,19 +129,13 @@ async function deploy(): Promise<void> {
   input.beginPlay(touch);
   game.start();
   game.applySettings(settings);
-  game.showHint("训练场已部署 · 左键开火 · B 切换单发/连发 · R 换弹 · V 切换 1P/3P");
   applyCaptureMode();
 }
 
 function applyCaptureMode(): void {
   const mode = new URLSearchParams(window.location.search).get("capture");
   if (!mode) return;
-  if (mode === "3p" || mode === "ads" || mode === "inspect") {
-    game.setFirstPerson(false);
-  }
-  if (mode === "1p") game.setFirstPerson(true);
-  if (mode === "ads") game.beginAds();
-  if (mode === "inspect") game.beginInspect();
+  game.setCapturePose(mode);
 }
 
 bindSlider("sens-general", "generalSensitivity");
@@ -193,8 +187,38 @@ document.querySelectorAll("#quality-mode button").forEach((btn) => {
     persist();
   });
 });
+async function enableGyroFromGesture(): Promise<void> {
+  await input.requestGyroPermission();
+  if (input.gyroPermission === "granted") {
+    settings.gyroMode = "always";
+    persist();
+  }
+  syncGyroHud();
+  syncSettingsUi();
+}
+
+function syncGyroHud(): void {
+  const button = document.getElementById("btn-gyro-hud");
+  const live = document.getElementById("gyro-live");
+  if (button) button.textContent = settings.gyroMode === "off" ? "陀螺仪 关" : "陀螺仪 开";
+  if (live) {
+    live.textContent = input.gyroLive;
+    live.classList.add("hidden");
+  }
+}
+
 document.getElementById("btn-gyro-permission")!.addEventListener("click", () => {
-  void input.requestGyroPermission().then(() => syncSettingsUi());
+  void enableGyroFromGesture();
+});
+document.getElementById("btn-gyro-hud")!.addEventListener("click", () => {
+  if (settings.gyroMode === "off" || input.gyroPermission !== "granted") {
+    void enableGyroFromGesture();
+    return;
+  }
+  settings.gyroMode = "off";
+  persist();
+  input.gyroLive = "陀螺仪状态：已关闭";
+  syncGyroHud();
 });
 document.getElementById("btn-open-layout")!.addEventListener("click", () => {
   settingsModal.classList.add("hidden");
@@ -216,10 +240,15 @@ document.getElementById("btn-layout-reset")!.addEventListener("click", () => {
 });
 
 window.addEventListener("keydown", (event) => {
-  if (event.code === "Escape" && playing) {
+    if (event.code === "Escape" && playing) {
     if (!layoutEditorEl.classList.contains("hidden")) {
       layoutEditor.close();
       openSettings();
+      return;
+    }
+    const inv = document.getElementById("inventory-panel");
+    if (inv && !inv.classList.contains("hidden")) {
+      game.closeInventory();
       return;
     }
     if (settingsOpen) closeSettings();
@@ -228,10 +257,9 @@ window.addEventListener("keydown", (event) => {
 });
 
 window.setInterval(() => {
-  if (settingsOpen) {
-    const status = document.getElementById("gyro-status");
-    if (status) status.textContent = input.gyroLive;
-  }
+  const status = document.getElementById("gyro-status");
+  if (status) status.textContent = input.gyroLive;
+  syncGyroHud();
 }, 200);
 
 canvas.addEventListener("contextmenu", (event) => event.preventDefault());

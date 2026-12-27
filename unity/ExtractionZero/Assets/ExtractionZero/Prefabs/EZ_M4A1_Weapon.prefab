@@ -1,0 +1,243 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100002}
+  - component: {fileID: 100003}
+  - component: {fileID: 100004}
+  - component: {fileID: 100005}
+  - component: {fileID: 100006}
+  - component: {fileID: 100007}
+  - component: {fileID: 100008}
+  - component: {fileID: 100009}
+  m_Layer: 0
+  m_Name: EZ_M4A1_Weapon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 100011}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &100003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 128f31d90a50f0b4890386bf39816026, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _hipAccuracyModifier: 0.72
+--- !u!114 &100004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6912cfd6a30815429f0737582a9966f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _activationMethod: 0
+  _isAttached: 1
+  _capacity: 30
+  _reloadProcessor:
+    rid: 1001001
+  _reloadEffectors: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1001001
+      type: {class: FullMagazineReloadProcessor, ns: Nexora.FPSDemo.Handhelds.RangedWeapon, asm: Nexora.FPSDemo}
+      data:
+        _reloadConfig:
+          _reloadDuration: 2.15
+          _reloadAnimationSpeed: 1
+          _hasEmptyReload: 1
+          _emptyReloadDuration: 2.85
+          _emptyReloadAnimationSpeed: 1
+--- !u!114 &100005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a41b37a256492a46b00972e3bd39e7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _activationMethod: 0
+  _isAttached: 1
+  _recoilConfig:
+    _heatPerShot: 1
+    _heatRecoveryRate: 0.75
+    _heatRecoveryDelay: 0.18
+    _hipfireAccuracyKick: 0.22
+    _hipfireAccuracyRecoveryRate: 0.7
+    _aimAccuracyKick: 0.08
+    _aimAccuracyRecoveryRate: 0.85
+--- !u!114 &100006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22e0e1fa44a1d2e4f86207e9f292d62d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _activationMethod: 0
+  _isAttached: 1
+  _shotStrategy:
+    rid: 1001002
+  _effectors:
+  - rid: 1001003
+  references:
+    version: 2
+    RefIds:
+    - rid: 1001002
+      type: {class: ProjectileShotStrategy, ns: Nexora.FPSDemo.Handhelds.RangedWeapon, asm: Nexora.FPSDemo}
+      data:
+        _shotCount: 1
+        _spreadRange: {x: 0.32, y: 2.35}
+        _projectilePrefab: {fileID: 8719569915383239310, guid: 021d5944a0377504791c4c86c1a7c63c, type: 3}
+        _spawnPositionOffset: {x: 0, y: 0, z: 0.05}
+        _spawnRotationOffset: {x: 0, y: 0, z: 0}
+        _characterSpeedWeight: 0
+        _projectileSpeed: 910
+        _projectileTorque: {x: 0, y: 0, z: 0}
+        _gravity: 9.81
+    - rid: 1001003
+      type: {class: ConsumeAmmoEffect, ns: Nexora.FPSDemo.Handhelds.RangedWeapon, asm: Nexora.FPSDemo}
+      data:
+        _ammoPerShot: 1
+--- !u!114 &100007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e01bb3a47bda59e44a503de03af759ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _activationMethod: 0
+  _isAttached: 1
+  _accuracyModifier: 0.97
+  _effectors: []
+--- !u!114 &100008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f66ecd002f13ec48b0e657a0a31eb9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &100009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5baa770096b9c38e2671e4e133fa26ba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gun: {fileID: 100003}
+  magazine: {fileID: 100004}
+  recoil: {fileID: 100005}
+  firingMechanism: {fileID: 100006}
+  aimBehaviour: {fileID: 100007}
+  itemDefinition: {fileID: 11400000, guid: df22ac69cbe79097682e165fea8d49ac, type: 2}
+  weaponId: m4a1
+--- !u!1 &100010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 100011}
+  - component: {fileID: 100012}
+  - component: {fileID: 100013}
+  m_Layer: 0
+  m_Name: AutomaticRifle_02_Mesh
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &100011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 100002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &100012
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100010}
+  m_Mesh: {fileID: 4300000, guid: 32dd2a79e61c2da46867b51fe4d996a1, type: 3}
+--- !u!23 &100013
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100010}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_Materials:
+  - {fileID: 2100000, guid: 32dd2a79e61c2da46867b51fe4d996a1, type: 3}

@@ -15,7 +15,10 @@ namespace ExtractionZero.Data
         static ArmorCatalog _armor;
         static ItemCatalog _items;
         static AiFactionCatalog _factions;
+        static AiEnemyCatalog _enemies;
+        static AiLootCatalog _lootTables;
         static InventoryRules _inventory;
+        static ContainerLootCatalog _lootContainers;
         static ExtractionRules _extraction;
 
         public static WeaponCatalog Weapons
@@ -43,9 +46,24 @@ namespace ExtractionZero.Data
             get { EnsureLoaded(); return _factions; }
         }
 
+        public static AiEnemyCatalog Enemies
+        {
+            get { EnsureLoaded(); return _enemies; }
+        }
+
+        public static AiLootCatalog LootTables
+        {
+            get { EnsureLoaded(); return _lootTables; }
+        }
+
         public static InventoryRules Inventory
         {
             get { EnsureLoaded(); return _inventory; }
+        }
+
+        public static ContainerLootCatalog ContainerLoot
+        {
+            get { EnsureLoaded(); return _lootContainers; }
         }
 
         public static ExtractionRules Extraction
@@ -62,7 +80,10 @@ namespace ExtractionZero.Data
             _armor = LoadCatalog("Data/armor", DefaultArmor(), ValidateArmor);
             _items = LoadCatalog("Data/items", DefaultItems(), ValidateItems);
             _factions = LoadCatalog("Data/ai_factions", DefaultFactions(), ValidateFactions);
+            _enemies = LoadCatalog("Data/ai_enemies", DefaultEnemies(), ValidateEnemies);
+            _lootTables = LoadCatalog("Data/ai_loot_tables", DefaultLootTables(), ValidateLootTables);
             _inventory = LoadCatalog("Data/inventory_rules", DefaultInventory(), ValidateInventory);
+            _lootContainers = LoadCatalog("Data/loot_tables", DefaultContainerLoot(), ValidateContainerLoot);
             _extraction = LoadCatalog("Data/extraction_rules", DefaultExtraction(), ValidateExtraction);
         }
 
@@ -189,6 +210,16 @@ namespace ExtractionZero.Data
             return catalog.factions != null && catalog.factions.Length > 0;
         }
 
+        static bool ValidateEnemies(AiEnemyCatalog catalog)
+        {
+            return catalog.enemies != null && catalog.enemies.Length >= 16;
+        }
+
+        static bool ValidateLootTables(AiLootCatalog catalog)
+        {
+            return catalog.tables != null && catalog.tables.Length > 0;
+        }
+
         static bool ValidateInventory(InventoryRules rules)
         {
             if (rules.defaultBackpackColumns <= 0) rules.defaultBackpackColumns = 6;
@@ -301,6 +332,31 @@ namespace ExtractionZero.Data
                     new AiFactionDefinition { id = "patrol", displayName = "Patrol", hp = 80f, armorTier = 1, visionRangeM = 42f, hearingRangeM = 28f, reactionSec = 0.55f, accuracy = 0.38f, weaponPool = new[] { "mp5", "m9" } }
                 }
             };
+        }
+
+        static AiEnemyCatalog DefaultEnemies()
+        {
+            return new AiEnemyCatalog
+            {
+                mapDifficulty = "normal",
+                enemies = new AiEnemyDefinition[0],
+                factions = new AiFactionRosterEntry[0]
+            };
+        }
+
+        static AiLootCatalog DefaultLootTables()
+        {
+            return new AiLootCatalog { tables = new AiLootTable[0] };
+        }
+
+        static bool ValidateContainerLoot(ContainerLootCatalog catalog)
+        {
+            return catalog.tables != null && catalog.tables.Length > 0;
+        }
+
+        static ContainerLootCatalog DefaultContainerLoot()
+        {
+            return new ContainerLootCatalog { tables = new ContainerLootTable[0] };
         }
 
         static InventoryRules DefaultInventory()

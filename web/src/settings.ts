@@ -88,12 +88,12 @@ export const DEFAULT_SETTINGS: ControlSettings = {
   floatingJoystick: true,
   forceTouchHud: false,
   gyroMode: "off",
-  gyroSensitivityX: 1,
-  gyroSensitivityY: 1,
+  gyroSensitivityX: 1.35,
+  gyroSensitivityY: 1.35,
   gyroInvertX: false,
   gyroInvertY: false,
   quality: "medium",
-  showFps: true,
+  showFps: false,
   hudLayout: DEFAULT_HUD_LAYOUT.map((b) => ({ ...b })),
 };
 

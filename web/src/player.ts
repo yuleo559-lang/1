@@ -29,7 +29,7 @@ const PRONE_HEIGHT = 0.52;
 const RADIUS = 0.34;
 
 export class PlayerController {
-  readonly position = new THREE.Vector3(0, 0, 22);
+  readonly position = new THREE.Vector3(0.2, 0, 20.5);
   yaw = 0;
   pitch = 0;
   stance: Stance = "stand";
@@ -43,6 +43,7 @@ export class PlayerController {
   ads = false;
   weaponHook: WeaponHook = "none";
   weaponSlot: 1 | 2 | 3 = 1;
+  speedMul = 1;
 
   private vy = 0;
   private slideTimer = 0;
@@ -130,6 +131,7 @@ export class PlayerController {
     if (sprinting) maxSpeed = 6.15;
     if (this.sliding) maxSpeed = 7.2;
     if (this.ads) maxSpeed *= 0.62;
+    maxSpeed *= this.speedMul;
 
     const sin = Math.sin(this.yaw);
     const cos = Math.cos(this.yaw);

@@ -68,6 +68,18 @@ namespace ExtractionZero.Player
             }
         }
 
+        void OnGUI()
+        {
+            ControlSettingsData settings = ControlSettingsData.Current;
+            string label = settings != null && settings.gyroMode != GyroAimMode.Off ? "陀螺仪 开" : "陀螺仪 关";
+            if (GUI.Button(new Rect(Screen.width - 150f, 16f, 130f, 36f), label) && settings != null)
+            {
+                settings.gyroMode = settings.gyroMode == GyroAimMode.Off ? GyroAimMode.Always : GyroAimMode.Off;
+                EnableSensors();
+            }
+            GUI.Label(new Rect(Screen.width - 360f, 54f, 340f, 24f), _status);
+        }
+
         void Update()
         {
             ControlSettingsData settings = ControlSettingsData.Current;
