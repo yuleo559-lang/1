@@ -164,6 +164,12 @@ export interface QualityConfig {
   foliageCount: number;
   targetFps: number;
   anisotropy: number;
+  drawDistance: number;
+  dynamicLights: number;
+  postProcessing: boolean;
+  aiTickScale: number;
+  weatherParticles: number;
+  casingPool: number;
 }
 
 export function qualityConfig(preset: QualityPreset): QualityConfig {
@@ -177,6 +183,12 @@ export function qualityConfig(preset: QualityPreset): QualityConfig {
       foliageCount: 40,
       targetFps: 30,
       anisotropy: 1,
+      drawDistance: 140,
+      dynamicLights: 1,
+      postProcessing: false,
+      aiTickScale: 0.55,
+      weatherParticles: 80,
+      casingPool: 8,
     };
   }
   if (preset === "high") {
@@ -188,6 +200,12 @@ export function qualityConfig(preset: QualityPreset): QualityConfig {
       foliageCount: 140,
       targetFps: 60,
       anisotropy: 8,
+      drawDistance: 280,
+      dynamicLights: 4,
+      postProcessing: true,
+      aiTickScale: 1,
+      weatherParticles: 420,
+      casingPool: 32,
     };
   }
   return {
@@ -198,5 +216,11 @@ export function qualityConfig(preset: QualityPreset): QualityConfig {
     foliageCount: 90,
     targetFps: 60,
     anisotropy: 4,
+    drawDistance: 210,
+    dynamicLights: 2,
+    postProcessing: true,
+    aiTickScale: 0.8,
+    weatherParticles: 220,
+    casingPool: 16,
   };
 }

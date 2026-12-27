@@ -17,9 +17,9 @@ export class ShellCasingPool {
   });
   private readonly geometry = new THREE.CylinderGeometry(0.008, 0.009, 0.028, 8);
 
-  constructor(scene: THREE.Scene) {
+  constructor(scene: THREE.Scene, poolSize = 24) {
     scene.add(this.group);
-    for (let i = 0; i < 24; i += 1) {
+    for (let i = 0; i < poolSize; i += 1) {
       const mesh = new THREE.Mesh(this.geometry, this.material);
       mesh.visible = false;
       mesh.castShadow = false;

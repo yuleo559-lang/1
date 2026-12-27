@@ -12,8 +12,9 @@ import { WeaponViewmodel } from "./viewmodel";
 import { WeaponAudio } from "./weapons/audio";
 import { ShellCasingPool } from "./weapons/casings";
 import { WeaponRuntime, type WeaponSnapshot } from "./weapons/weaponRuntime";
-import { applyArtToWorld, applyWorldQuality, buildWorld, type WorldBuild } from "./world";
+import { applyArtToWorld, buildWorld, type WorldBuild } from "./world";
 import { EnvironmentDirector } from "./environment";
+import { QualityRuntime } from "./performance";
 import { InventoryPanel, RaidInventorySession } from "./inventory";
 import { ExtractionSession, fillGrid, loadExtractPoints, spawnExtractBeacons } from "./extraction";
 import { loadStash as loadStashFromExtraction } from "./extraction/stash";
@@ -81,6 +82,7 @@ export class Game {
   private skins: SkinDef[] = [];
   private casings: ShellCasingPool | null = null;
   private environment: EnvironmentDirector | null = null;
+  private readonly qualityRuntime = new QualityRuntime();
   private readonly audio = new WeaponAudio();
   private readonly raycaster = new THREE.Raycaster();
   private readonly clock = new THREE.Clock();
@@ -178,7 +180,7 @@ export class Game {
     const quality = qualityConfig(this.settings.quality);
     this.sharedData = await loadSharedGameData();
     this.weapons = new WeaponRuntime(this.sharedData);
-    this.casings = new ShellCasingPool(this.scene);
+    this.casings = new ShellCasingPool(this.scene, qualityConfig(this.settings.quality).casingPool);
     this.rig.adsFov = this.weapons.definition.adsFov;
     this.exposeDebug();
     this.art = await loadArtAssets(quality.anisotropy);
@@ -268,8 +270,7 @@ export class Game {
 
   applySettings(settings: ControlSettings): void {
     this.settings = settings;
-    const quality = qualityConfig(settings.quality);
-    applyWorldQuality(this.world, quality, this.renderer);
+    this.qualityRuntime.apply(settings.quality, this.world, this.renderer, this.rig, this.environment, this.ai);
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.hud.fps.classList.toggle("hidden", !settings.showFps && !this.debugHud);
     const touch = settings.forceTouchHud || matchMedia("(pointer: coarse)").matches;
@@ -1309,6 +1310,11 @@ export class Game {
         return mod.probeOfflineSave();
       }),
       recoverSave: () => import("./save").then((mod) => mod.recoverOfflineSave()),
+      qualityProbe: () => this.qualityRuntime.probe(this.renderer, this.rig),
+      setQuality: (preset: "low" | "medium" | "high") => {
+        this.settings.quality = preset;
+        return this.qualityRuntime.apply(preset, this.world, this.renderer, this.rig, this.environment, this.ai);
+      },
       settleAgain: () => {
         if (!this.extraction?.ledger && !this.extraction?.summary) return this.extraction?.summary ?? null;
         const backpack = this.inventory?.backpack;

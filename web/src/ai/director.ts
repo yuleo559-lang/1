@@ -46,6 +46,7 @@ export class CombatAiDirector {
   lastHitEnemy: HostileSoldier | null = null;
   lastHeadshot = false;
   lastKill = false;
+  tickScale = 1;
 
   constructor(private readonly scene: THREE.Scene) {
     this.flash = new THREE.PointLight(0xffc27a, 0, 6, 2);
@@ -145,7 +146,7 @@ export class CombatAiDirector {
       if (!enemy.alive) continue;
       const pos = enemy.avatar.group.position;
       const dist = pos.distanceTo(playerPos);
-      const hz = tickHzForDistance(this.roster?.distanceTickTiers ?? [], dist);
+      const hz = Math.max(1, tickHzForDistance(this.roster?.distanceTickTiers ?? [], dist) * this.tickScale);
       enemy.tickAccum += dt;
       const step = 1 / hz;
       if (enemy.tickAccum < step && dist > 18) {
